@@ -8,7 +8,6 @@ question: "Why does hardware cost per operation matter to model scale?"
 essence: "A run costs its operation count divided by the operations bought per dollar, which depends on the chip's peak speed, the share of it the run achieves and the hourly price. Spending rises when compute grows faster than work per dollar, and two costs compare only if they count the same items in the same number format."
 graph-edges:
   needs: [training-compute]
-  coveredBy: [training-compute]
   sameIdea:
     - { to: roofline, why: "The share of peak speed you reach is a factor in every bill." }
 research:

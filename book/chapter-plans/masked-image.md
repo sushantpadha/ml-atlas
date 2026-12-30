@@ -8,7 +8,6 @@ question: "What can hidden patches teach an encoder without labels?"
 essence: "A masked autoencoder hides most patches of an image, encodes only the visible ones and trains a small decoder to predict the pixels of the hidden ones. Under squared error the best prediction is their mean given what is visible, so the visible patches lower the loss only where they change that mean."
 graph-edges:
   needs: [representation, vit]
-  coveredBy: [representation]
   sameIdea:
     - { to: autoencoders, why: "Both train an encoder and a decoder to reconstruct an input. A masked autoencoder shows the encoder only a quarter of the patches, so copying cannot solve the task." }
     - { to: bert, why: "Both hide part of the input and train the model to predict it from the rest. BERT selects about 15 percent of the tokens and classifies each, while a masked autoencoder hides 75 percent of the patches and regresses their pixels." }

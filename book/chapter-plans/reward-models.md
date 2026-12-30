@@ -8,7 +8,6 @@ question: "How can pairwise preferences guide response quality?"
 essence: "A reward model gives each response a score, fitted so that the sigmoid of the difference between two scores predicts which one a judge prefers. Comparisons fix only differences within a prompt, and the score rewards whatever separates winners from losers in the data, including cues such as length."
 graph-edges:
   needs: [sft]
-  coveredBy: [rlhf]
   sameIdea:
     - { to: metric-learning, why: "Both learn a scale from comparisons and never see an absolute value." }
     - { to: logistic, why: "A comparison is a yes or no label on the difference between two scores." }

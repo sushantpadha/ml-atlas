@@ -8,7 +8,6 @@ question: "How can written principles supply training feedback?"
 essence: "Constitutional AI has a model revise its own harmful answers under written principles and judge pairs of answers against them, so these judgments replace human harmlessness labels. The developer's tests found the result less harmful, though not under matching conditions, and the judge can only be as good as its reading of the principles."
 graph-edges:
   needs: [sft, rlhf]
-  coveredBy: [rlhf]
   sameIdea:
     - { to: soft-labels, why: "The judge's probability is a target that carries doubt, as in distillation." }
 research:

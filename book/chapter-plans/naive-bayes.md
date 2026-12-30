@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: discriminative-generative
 question: "How can we classify using simple class-conditional feature counts?"
-essence: "Assume features are conditionally independent given the class and compare class posterior probabilities."
+essence: "Naive Bayes assumes that the features are independent given the class, so every probability it needs can be estimated by counting, and for binary features its log odds are linear. Features that repeat one another are then counted as separate evidence, which pushes its probabilities towards 0 and 1."
 graph-edges:
   needs: [discriminative-generative, bayes]
   sameIdea:
@@ -18,10 +18,14 @@ research:
 ## Topics
 
 - words: Classification by counting words
-- zero: Smoothing and the linear score
+- zero: Smoothing and the linear score (main result)
 - twice: Correlated features are counted twice
 - next: Event models and word order
 
-## Old plan, to trim
+## Left to other chapters
 
-Add word evidence under conditional independence. Address unseen words before comparing logistic scores.
+- discriminative-generative: sample efficiency against logistic regression
+- logistic: fitting the linear score to the labels, and calibration
+- softmax: turning K scores into probabilities
+- priors-map: smoothing as a prior on the frequencies
+- gpt: predicting each token from the ones before it

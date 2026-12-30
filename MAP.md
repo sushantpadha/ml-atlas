@@ -29,7 +29,7 @@ Start at the top and stop at the first level that answers the question. A chapte
 | The whole book, and what is missing | `book/book-plan.md` | about 15 KB |
 | What sits near a chapter | `book/part-plans/part-<n>.md` | 2 to 15 KB |
 | What a chapter covers | `book/chapter-plans/<id>.md` | about 1 KB |
-| Its research | `book/packs/<id>.md`. Part 8 shares `tinyclip.md`, and `attention` and `infonce` have a `pilot-` prefix. | about 38 KB |
+| Its research | `book/packs/<id>.md`. Part 8 shares `tinyclip.md`, and `attention` and `infonce` have a `pilot-` prefix. `part-<n>-notes.md` holds notes for chapters with no pack. | about 38 KB |
 | Its text | `book/chapters/<id>.mdx` | |
 | Its exercises | `book/exercises/<id>.yaml`. `apply` is in the text, under Check yourself. | |
 | Its last check and review | `book/reviews/<id>.md` | |

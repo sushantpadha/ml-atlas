@@ -4,7 +4,7 @@ A clean plan says what the chapter covers and where to look, and leaves out the 
 
 **Read** the old plan, the chapter text, the pack if there is one, the part-plan and `docs/style/graph-edges.md`. For Parts 4, 5 and 8, also read the first notes in `dropped.md`. An old plan may have a second "to trim" section, `## Old frame lines that differ`. Read it too.
 
-1. **Scope.** The finished text decides what the chapter covers. If the old plan lists a topic the text lacks, leave it out of Topics, add it to "Topics the text lacks" in your findings file.
+1. **Scope.** The finished text decides what the chapter covers. If the old plan lists a topic the text lacks, leave it out of Topics, add it to "Topics the text lacks" in `docs/migration/findings.md`.
 2. **Essence.** Merge the two versions into one or two exact sentences without LaTeX. Check each claim against the text's core statement. Say what the method does and what that achieves, with any condition. Avoid "Add the squared norm". If the text contradicts a sibling chapter, write what is true of both and report the sentence.
 3. **Question.** Keep it unless the old plan has a sharper one or the text contradicts it. It is plain text too.
 4. **Topics.** `npm run plans` writes Topics and Appendix for a written chapter. Add ` (main result)` to one topic. It is the section that proves the core statement, or explains the step the method depends on. For an unwritten chapter, write the topics as `docs/steps/scope.md` says.
@@ -42,7 +42,7 @@ The text derives the update, its unrolled form and the queue size, and has the f
 
 ## Finish
 
-Write `docs/migration/findings/part-<n>.md` with four lists: topics the text lacks, proposed text changes with file and line, changes to plans outside your part, and open doubts. `part-4.md` shows the form.
+Add topics the text lacks and proposed text changes, with file and line, to the lists in `docs/migration/findings.md`. Report changes to plans outside your part and open doubts.
 
 Parts are cleaned in parallel, and an edge changes the part-plans at both ends. After a merge, rerun `npm run plans` instead of resolving conflicts in generated files.
 

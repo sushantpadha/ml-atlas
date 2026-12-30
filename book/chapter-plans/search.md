@@ -8,7 +8,6 @@ question: "How can a model explore alternatives before answering?"
 essence: "Search keeps several partial solutions, asks a judge which can still succeed and spends more computation on those. With a perfect judge and independent steps drawing b proposals at each step succeeds at least as often as b independent full attempts, but a judge that passes bad steps sets a ceiling that more proposals cannot raise."
 graph-edges:
   needs: [chain-of-thought]
-  coveredBy: [test-time-compute]
   sameIdea:
     - { to: decoding, why: "Both keep several partial answers and extend the promising ones." }
     - { to: process-rewards, why: "A score for a partial solution decides which branch gets more work." }

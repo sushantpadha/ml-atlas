@@ -9,7 +9,6 @@ question: "Must the smaller tower start from scratch?"
 essence: "A student that is a cut-down copy of its teacher can start from the teacher's weights at the positions it keeps, chosen by a fixed rule or by trained gates. The copy does not compute the teacher's function and needs further training, and a cut on the residual stream must be the same throughout an encoder."
 graph-edges:
   needs: [learned-masks, affinity]
-  coveredBy: [affinity]
   sameIdea:
     - { to: gqa, why: "Both start a smaller model from a trained larger one and train it a little further." }
 research:

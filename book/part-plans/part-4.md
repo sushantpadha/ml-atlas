@@ -8,21 +8,21 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 A representation is a vector computed from an input, meant to keep the differences that later tasks need and ignore the rest. Augmented views of one image can say what to ignore without labels, but a constant output also makes views agree, so training needs a further mechanism that prevents this collapse.
 - full, reviewed. Has text.
 - teaches: Representation learning, Contrastive learning.
-- graph-edges: needs dot, variance; needed by triplet, infonce, masked-image; covers metric-learning, augmentation, triplet, simclr, moco, dino, masked-image.
+- graph-edges: needs dot, variance; needed by triplet, infonce, masked-image.
 
 ## triplet: Triplet loss
 
 The triplet loss asks that an anchor be closer to an example of its own identity than to one of another identity by a set margin, and charges any shortfall. A triplet that meets the margin gives no gradient, so training depends on how triplets are chosen.
 - standard, reviewed. Has text.
 - teaches: Triplet loss, Hard negative.
-- graph-edges: needs representation; covered by representation; same idea as svm, metric-learning; fixed by infonce.
+- graph-edges: needs representation; same idea as svm, metric-learning; fixed by infonce.
 
 ## infonce: InfoNCE
 
 InfoNCE places the true partner of a query among K candidates and trains a score to identify its position by softmax cross-entropy. When the other candidates are independent draws from the marginal, the best score is the log ratio of the partner's probability given the query to its probability in general, plus any function of the query.
 - full, done. Has text.
 - teaches: InfoNCE, Contrastive loss.
-- graph-edges: needs representation, softmax, cross-entropy; needed by temperature, infonce-bound, simclr, moco, rag; covers infonce-bound, noise; same idea as softmax, crd; fixes triplet.
+- graph-edges: needs representation, softmax, cross-entropy; needed by temperature, infonce-bound, simclr, moco, rag; covers noise; same idea as softmax, crd; fixes triplet.
 
 ## temperature: Temperature
 
@@ -36,42 +36,42 @@ Dividing the scores by a temperature before a softmax keeps their ranking and ch
 When the negatives are drawn independently from the marginal, log K minus the expected InfoNCE loss over K candidates is a lower bound on the mutual information of the pair. A better score can close only the part of the shortfall that comes from its errors, while the data and K fix the rest.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs infonce, kl; covered by infonce.
+- graph-edges: needs infonce, kl.
 
 ## simclr: SimCLR
 
 SimCLR learns image features without labels by asking each augmented view of an image to pick out its other view among all the views in a batch. The augmentations decide what the features may ignore, and without colour distortion crops can be matched by their colours alone, which gives much weaker features.
 - standard, reviewed. Has text.
 - teaches: Data augmentation, Projection head, SimCLR.
-- graph-edges: needs infonce; covered by representation; trades off with moco, dino.
+- graph-edges: needs infonce; trades off with moco, dino.
 
 ## moco: MoCo
 
 MoCo compares each query with a queue of keys from recent batches, so the number of negatives does not depend on the batch size. A slow moving average of the query encoder produces the keys, which keeps old and new keys comparable.
 - standard, reviewed. Has text.
 - teaches: MoCo, Momentum encoder, Exponential moving average.
-- graph-edges: needs infonce; needed by dino; covered by representation; same idea as adam; trades off with simclr.
+- graph-edges: needs infonce; needed by dino; same idea as adam; trades off with simclr.
 
 ## dino: Self-distillation and DINO
 
 DINO trains a network, without labels or negatives, to match from one view of an image the output that a moving average of its own past weights gives for another view. Centring and sharpening that target work against the two kinds of constant output, though nothing proves that training will not collapse.
 - standard, reviewed. Has text.
 - teaches: Self-distillation, DINO.
-- graph-edges: needs moco, cross-entropy; covered by representation; same idea as soft-labels; trades off with simclr, masked-image.
+- graph-edges: needs moco, cross-entropy; same idea as soft-labels; trades off with simclr, masked-image.
 
 ## masked-image: Masked image modelling
 
 A masked autoencoder hides most patches of an image, encodes only the visible ones and trains a small decoder to predict the pixels of the hidden ones. Under squared error the best prediction is their mean given what is visible, so the visible patches lower the loss only where they change that mean.
 - short, reviewed. Has pack, text.
 - teaches: Masked autoencoder.
-- graph-edges: needs representation, vit; covered by representation; same idea as autoencoders, bert; trades off with dino.
+- graph-edges: needs representation, vit; same idea as autoencoders, bert; trades off with dino.
 
 ## clip: CLIP and its two towers
 
 CLIP scores an image and a caption by the scaled dot product of two separately computed unit vectors, and trains both encoders to pick the true partner in each row and column of the batch.
 - full, reviewed. Has pack, text.
 - teaches: Logit scale, CLIP.
-- graph-edges: needs temperature, vit, block; needed by zero-shot, noise, siglip, vlm, affinity, mobileclip, effective-batch; covers zero-shot, metrics, noise, siglip; same idea as softmax, discriminative-generative, metric-learning, rag; fixed by siglip, affinity; made practical by paper.
+- graph-edges: needs temperature, vit, block; needed by zero-shot, noise, siglip, vlm, affinity, mobileclip, effective-batch; covers zero-shot, noise, siglip; same idea as softmax, discriminative-generative, metric-learning, rag; fixed by siglip, affinity; made practical by paper.
 
 ## zero-shot: Zero-shot classification
 
@@ -85,7 +85,7 @@ A zero-shot classifier takes the text embedding of a sentence about each class a
 Top-1 accuracy is the share of images whose highest-scored class is correct, and recall at K is the share of queries with at least one relevant item among their first K results. Recall figures can be compared only when the query direction, the gallery, the relevance labels and the tie rule all agree.
 - full, reviewed. Has text.
 - teaches: Recall at K.
-- graph-edges: needs generalisation; needed by noise, clip-kd, a1, data, results; covered by clip; same idea as nearest-neighbours, emergence, rag.
+- graph-edges: needs generalisation; needed by noise, clip-kd, a1, data, results; same idea as nearest-neighbours, emergence, rag.
 
 ## noise: Web pairs and false negatives
 

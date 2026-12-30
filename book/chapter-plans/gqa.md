@@ -8,7 +8,6 @@ question: "How can a model trade key-value cache size against the flexibility of
 essence: "Grouped-query attention splits the query heads into groups and gives each group one key and value head, so the cache scales with the number of groups. A trained multi-head model can be converted by averaging each group's key and value projections and training briefly."
 graph-edges:
   needs: [mqa, heads]
-  coveredBy: [kv-cache]
   fixes:
     - { to: mqa, why: "MQA can lose quality and train unstably. In the T5-XXL comparison, eight groups came close to multi-head quality at nearly the speed of MQA.", source: gqa }
 research:

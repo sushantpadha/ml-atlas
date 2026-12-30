@@ -43,7 +43,7 @@ research:
 - heads: splitting the width into heads, and what trained heads do
 - positions: how token order enters the rows
 - masks: hiding future and padding keys
-- gpt: why the whole network stays causal
+- redundancy: the arithmetic of one block, and the length at which attention costs more than the MLP
 - layernorm: the norm, its gradient and its invariances
 - checkpointing: which activations training stores and which it recomputes
 - structured: pruning heads and hidden units

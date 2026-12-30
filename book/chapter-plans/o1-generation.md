@@ -8,7 +8,6 @@ question: "What changed when reasoning time became a visible model capability?"
 essence: "OpenAI reported that o1, trained by reinforcement learning to reason at length, improved with both more training and more thinking, but did not disclose its size, reward or data. Choosing among more samples raised scores at steeply rising cost: halving a later model's error on one puzzle test took about 170 times the tokens."
 graph-edges:
   needs: [test-time-compute]
-  coveredBy: [test-time-compute]
   sameIdea:
     - { to: self-consistency, why: "The vote of 64 samples is the same method on top of a trained reasoner." }
 research:

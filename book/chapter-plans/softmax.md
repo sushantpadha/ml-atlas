@@ -5,12 +5,12 @@ tier: full
 status: reviewed
 tour: true
 map-parent: logistic
-question: "How can a linear classifier choose among several classes?"
-essence: "Compute one score per class, normalize their exponentials, and fit with cross-entropy."
+question: "Why turn K scores into probabilities by exponentiating and normalising, and what does that choice commit you to?"
+essence: "Softmax regression gives K exclusive classes probabilities proportional to the exponentials of their linear scores and fits them by cross-entropy, a convex problem whose gradient in each score is the predicted probability minus the target. Only differences between scores matter, and the probabilities compare only the classes that were listed."
 graph-edges:
   needs: [logistic, cross-entropy, matmul]
   generalises:
-    - { to: logistic, why: "Softmax regression extends binary logistic regression to any finite number of mutually exclusive classes.", source: d2lsoftmax }
+    - { to: logistic, why: "The softmax function is a multiclass generalisation of the logistic sigmoid. With two classes it is the sigmoid of the difference of the two scores.", source: bishop }
 research:
   pack: true
   sources: [bishop, d2lsoftmax, clip, blanchard-lse, blanc-rendle, softmax-bottleneck]
@@ -22,7 +22,7 @@ research:
 - history: From statistical mechanics to neural networks
 - map: Invariances of the softmax map
 - derivations: Four derivations of the exponential form
-- step: Cross-entropy and the log-partition function
+- step: Cross-entropy and the log-partition function (main result)
 - linear-fit: Fitting the linear model
 - numerics: Stable evaluation by log-sum-exp
 - large: Large output spaces
@@ -39,22 +39,13 @@ research:
 - gumbel: The Gumbel integral
 - proof-sampled: The sampled gradient under softmax proposals
 
-## Old plan, to trim
+## Left to other chapters
 
-- **Essence.** Softmax is the gradient of the log-sum-exp function. That one fact gives its convex loss, the error signal p - t, and the freedom to shift all scores together.
-- **Question.** Why turn K scores into probabilities by exponentiating and normalising, and what does that choice commit you to?
-- **Main result.** For the log-partition function A(s): its gradient is p and its Hessian is the covariance diag(p) - pp', with only the shift direction in the null space. Cross-entropy is then the target entropy plus a KL divergence, and is least at t = p. For a linear model the fitted probabilities match the label-weighted feature sums.
-- **Sections.**
-  1. Introduction and history: Boltzmann and Gibbs, Luce, McFadden, then Bridle's name for it.
-  2. The softmax map and its invariances.
-  3. Four derivations of the exponential form: maximum entropy, choice axiom, Gumbel noise, Gaussian classes.
-  4. The log-partition function and cross-entropy: the main result.
-  5. Fitting the linear model: moment matching, existence and separable data.
-  6. Numerical evaluation by log-sum-exp.
-  7. Large output spaces: hierarchical, sampled and noise-contrastive losses.
-  8. Rank limits of the output layer.
-  9. Confidence, label smoothing and neural collapse.
-  10. Alternatives: independent sigmoids, squared loss and sparse maps.
-  11. Classes computed from data, which leads to `infonce` and `clip`.
-- **Appendix.** The bound of one half on the Hessian eigenvalues, the sampled-softmax correction, and the Gumbel integral.
-- **Neighbours.** `attention` owns the entropy-regularised view, `temperature` the scale, and `infonce` candidate sampling.
+- logistic: two classes, and calibration
+- cross-entropy: what the cross-entropy loss measures
+- attention: softmax over keys as the maximiser of score plus entropy
+- temperature: the gradient and limits at a temperature
+- infonce: the position of a true partner among candidates as the class
+- online-softmax: one-pass evaluation of the softmax
+- soft-labels: a teacher's probabilities as targets
+- zero-shot: class rows computed from text

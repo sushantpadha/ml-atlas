@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: null
 question: "Why add hidden layers to a linear model?"
-essence: "Nonlinear hidden layers learn features that a single linear map cannot express."
+essence: "A multilayer perceptron alternates learned affine maps with a fixed nonlinear function applied to each entry, so its last affine map reads features that were learned with it. Without the nonlinearity the whole stack is one affine map, which cannot compute exclusive or."
 graph-edges:
   needs: [matmul, shapes, linear]
   sameIdea:
@@ -21,9 +21,14 @@ research:
 
 - features: From fixed features to learned features
 - affine: Composition of affine maps
-- hidden: XOR with two hidden features
+- hidden: XOR with two hidden features (main result)
 - limits: What width and depth guarantee
 
-## Old plan, to trim
+## Left to other chapters
 
-Compose affine maps and nonlinearities. Transformer-mlp shares one such map across positions.
+- backprop: computing the gradient that training follows
+- activations: saturation and the choice of nonlinearity
+- initialisation: the scale of the weights at the first step
+- kernels: features that are fixed before training
+- ntk: very wide networks whose features stay where they started
+- transformer-mlp: one MLP shared across the tokens of a transformer

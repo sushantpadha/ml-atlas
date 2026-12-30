@@ -5,7 +5,7 @@ tier: full
 status: reviewed
 map-parent: rlvr
 question: "How can policy updates use several responses to one prompt?"
-essence: "GRPO samples several responses to a prompt and takes each reward minus the group mean, divided by the group's standard deviation, as its advantage, so it needs no critic. At the sampling policy and with summed token scores, subtracting the mean of G rewards only scales the expected gradient by (G-1)/G, while dividing by the spread or by response length changes what is optimised."
+essence: "GRPO samples several responses to a prompt and takes each reward minus the group mean, divided by the group's standard deviation, as its advantage, so it needs no critic, a network trained to predict the reward. At the sampling policy and with summed token scores, subtracting the mean of G rewards only scales the expected gradient by (G-1)/G, while dividing by the spread or by response length changes what is optimised."
 graph-edges:
   needs: [rlhf, rlvr]
   sameIdea:

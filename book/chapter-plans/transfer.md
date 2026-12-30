@@ -8,7 +8,6 @@ question: "Where does the teacher respond most strongly?"
 essence: "Attention transfer matches the normalised map of how strongly each location of a hidden layer responds, summed over channels, between teacher and student layers that share a grid. It needs no learned adapter, but a perfect match says nothing about which features each location holds."
 graph-edges:
   needs: [fitnets]
-  coveredBy: [fitnets]
   tradesOff:
     - { to: fitnets, why: "Attention transfer needs no learned map and ignores the number and order of channels, but a perfect match says nothing about which features each location holds." }
 research:

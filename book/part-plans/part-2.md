@@ -5,161 +5,161 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 
 ## mlp: MLPs as learned features
 
-Nonlinear hidden layers learn features that a single linear map cannot express.
+A multilayer perceptron alternates learned affine maps with a fixed nonlinear function applied to each entry, so its last affine map reads features that were learned with it. Without the nonlinearity the whole stack is one affine map, which cannot compute exclusive or.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Multilayer perceptron, Universal approximation.
-- graph-edges: needs matmul, shapes, linear; needed by backprop, activations, initialisation, residual, batchnorm, layernorm, regularisation, rnn, autoencoders, gan, transformer-mlp, fitnets, interpretability; same idea as kernels, ntk.
+- graph-edges: needs matmul, shapes, linear; needed by backprop, activations, initialisation, lenet, residual, batchnorm, regularisation, rnn, autoencoders, gan, transformer-mlp, fitnets, interpretability; same idea as kernels, ntk.
 
 ## backprop: Backprop and autodiff
 
-Reverse-mode differentiation reuses intermediate derivatives while passing gradients backward through the computation graph.
+Reverse-mode differentiation gets the derivative of one scalar output with respect to every value in a program from one evaluation and one sweep back through it, adding the contributions of all the uses of a value. If the backward rule of every operation costs at most a constant multiple of the operation, the whole gradient costs a constant multiple of the output, but the sweep must store or recompute the forward values.
 - full, reviewed. Has pack, text.
 - teaches: Vector-Jacobian product, Computational graph, Backpropagation, Automatic differentiation, Reverse mode.
 - graph-edges: needs gradients, chain, mlp; needed by residual, batchnorm, layernorm, rnn, lstm, autoencoders, gan, diffusion, learned-masks, qat, loss-scaling, checkpointing, flashattention-backward, lora; covers chain, checkpointing; special case of chain.
 
 ## activations: Activations and saturation
 
-Activations make composed layers nonlinear. Saturated units have small derivatives and pass little gradient backward.
+Stacked affine layers compute only an affine map, so a network puts a nonlinear function between them. Backpropagation multiplies the gradient at each unit by the derivative of that function, so a saturated unit, where the derivative is near zero, passes little gradient back.
 - full, reviewed. Has text, exercises.
 - teaches: Activation function, ReLU, Saturation.
 - graph-edges: needs mlp, gradients; needed by initialisation, alexnet, transformer-mlp, swiglu; covered by initialisation; same idea as lasso.
 
 ## initialisation: Initialisation and variance
 
-Weights that are too large or small make signals and gradients explode or vanish across layers.
+In a wide random network, backpropagation changes the mean squared gradient by a factor at each layer, so any factor other than one compounds exponentially with depth. Initialisation chooses the weight variance that makes the factor one, two over the number of inputs for ReLU without bias, which controls the average over random networks and not the spread around it.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Initialisation.
 - graph-edges: needs mlp, activations, variance; needed by lottery; covers activations, residual; fixed by residual.
 
 ## convolution: Convolution
 
-A convolution applies the same local weights across spatial positions, sharing parameters and preserving spatial structure.
+A convolutional layer computes each output from a small window of the input, with one set of weights used at every position. The number of weights therefore depends on the window and the channels and not on the size of the image.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs matmul, shapes; needed by lenet, alexnet; same idea as transformer-mlp, sliding-window; replaced by vit.
 
 ## lenet: LeNet
 
-LeNet combined local convolutions, subsampling and a classifier for handwritten digits.
+LeNet-5 alternates convolutional layers with subsampling and feeds the result to a small classifier, and gradient descent trains the convolutional layers together with it on images of handwritten digits. Its features are therefore learned from pixels instead of designed by hand.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs convolution.
+- graph-edges: needs convolution, mlp.
 
 ## alexnet: AlexNet and the 2012 shift
 
-Large labelled data, GPU training, ReLUs and regularisation let a deeper convolutional network learn useful image features.
+AlexNet, a convolutional network with ReLU units, was trained on GPUs with augmentation and dropout on 1.2 million labelled images. An average of seven such networks, two pretrained on more images, won the 2012 ImageNet competition by a wide margin. Architecture, data and computing speed all changed at once, so the competition result alone does not say how much each one contributed.
 - full, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs convolution, activations, sgd; needed by vgg, inception; same idea as compute-milestones.
 
 ## vgg: VGG
 
-Stacks of 3 by 3 convolutions increased receptive field and depth while keeping a simple architecture.
+VGG makes a convolutional network deep by stacking many small 3 by 3 convolutions in one uniform design. With equal channel counts, such a stack sees as wide a window as one larger filter, with fewer weights and more nonlinearities.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs alexnet.
 
 ## inception: Inception
 
-Inception combines parallel filter paths and uses 1 by 1 projections to control channel cost.
+An Inception module applies filters of several sizes to the same input in parallel and concatenates their outputs. Convolutions of size one first reduce the number of channels, which keeps the cost of the larger filters under control.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs alexnet.
 
 ## residual: Residual connections
 
-A residual block adds its input to a learned update, so identity behavior remains available.
+A residual block returns its input plus the output of a small network, so a zero network gives the identity and the gradient has a direct term that no weight matrix multiplies. The gradient stays bounded if the Jacobian of every such network has norm of order one over the depth, while large corrections can cancel the direct term or make the gradient grow exponentially with depth.
 - full, reviewed. Has text, exercises.
 - teaches: Residual connection.
-- graph-edges: needs mlp, backprop; needed by block; covered by initialisation; same idea as boosting; fixes initialisation.
+- graph-edges: needs mlp, backprop; needed by block; covered by initialisation; same idea as boosting, lstm; fixes initialisation.
 
 ## batchnorm: Batch norm
 
-Batch norm standardises each feature using batch statistics, then learns a scale and offset.
+Batch norm standardises each feature with the mean and variance of the current batch and then applies a learned scale and offset. With the small constant epsilon set to zero, the loss ignores the length of each weight vector that feeds a normaliser, and that length only sets how far a plain gradient step turns the vector.
 - standard, planned. Has pack.
 - teaches: no glossary terms.
-- graph-edges: needs mlp, variance, backprop; covers layernorm; same idea as grpo; trades off with layernorm.
+- graph-edges: needs mlp, variance, backprop; same idea as grpo; trades off with layernorm.
 
 ## layernorm: Layer norm
 
-Layer norm standardises features within each token and learns a scale and offset.
+Layer norm subtracts the mean of one token's features, divides by their standard deviation and applies a learned gain and offset. No statistic is shared between tokens or examples, so a token is normalised the same way alone or in a batch, during training and after it.
 - full, reviewed. Has text, exercises.
 - teaches: Batch normalisation, Layer normalisation.
-- graph-edges: needs mlp, variance, backprop; needed by block, rmsnorm; covered by batchnorm; trades off with batchnorm, rmsnorm.
+- graph-edges: needs variance, backprop; needed by block, rmsnorm; trades off with batchnorm, rmsnorm.
 
 ## regularisation: Regularisation
 
-Regularisation changes training so solutions that generalise better become more likely.
+Regularisation is a change to training that aims at a lower error on held-out data, such as a penalty on the weights, random removal of units or stopping early. It can raise the training loss, and only held-out data can show whether it helped.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs generalisation, mlp; needed by augmentation; covered by generalisation.
+- graph-edges: needs generalisation, mlp.
 
 ## augmentation: Data augmentation
 
-Label-preserving transformations expose a model to variations it should treat alike.
+Data augmentation trains on randomly transformed copies of each input while keeping its target. This tells the model which changes to ignore, and it is safe only for transformations that leave the correct answer unchanged.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs generalisation, regularisation; needed by patient; covered by representation.
+- graph-edges: needs generalisation; needed by patient.
 
 ## word2vec: Word2vec
 
-Predicting nearby words or their contexts trains embeddings that reflect co-occurrence patterns.
+Word2vec learns a vector for each word by training it to predict, or be predicted by, the words around it. In the version that predicts context words by telling true pairs from k random ones, if the random words follow word frequency and the vectors have enough dimensions, the best dot product of a word and a context vector is their pointwise mutual information minus log k.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs matmul, sgd; covered by embeddings; same idea as embeddings.
+- graph-edges: needs matmul, sgd, softmax; same idea as embeddings.
 
 ## rnn: RNNs
 
-An RNN updates a shared hidden state using the current input and previous state.
+A recurrent network updates a hidden state from the current input and the previous state, with the same weights at every step, so it accepts sequences of any length. The gradient across many steps is a product of one Jacobian per step, which can shrink or grow exponentially with the distance.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs mlp, backprop; needed by lstm, seq2seq; same idea as linear-attention, chain-of-thought; fixed by lstm.
 
 ## lstm: LSTMs
 
-An LSTM uses gates and a cell state to control writing, keeping and reading information.
+An LSTM keeps a cell state that it changes by addition, with learned gates that decide what to write, keep and read. Along this direct path the gradient is scaled at each step only by the gate that keeps the state, so it can survive many steps while that gate stays near one.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs rnn, backprop; needed by seq2seq; same idea as swiglu; fixes rnn.
+- graph-edges: needs rnn, backprop; needed by seq2seq; same idea as residual, swiglu; fixes rnn.
 
 ## seq2seq: Sequence to sequence models
 
-An encoder represents the input and a decoder generates output tokens conditioned on that representation.
+A sequence to sequence model encodes the input into a state of fixed size, and a decoder produces the output one token at a time from that state and the tokens before. Input and output can then differ in length, but everything about the input must pass through the one state.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs rnn, lstm; needed by bahdanau-attention.
 
 ## bahdanau-attention: Bahdanau attention
 
-The decoder scores encoder states and uses their softmax-weighted sum as a step-specific context.
+Bahdanau attention keeps an encoder state for every source position and, before each output token, scores each one against the decoder state with a small network. The softmax of the scores weights the encoder states into a context vector for that step.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs seq2seq, softmax; covered by attention; same idea as attention.
 
 ## autoencoders: Autoencoders
 
-An encoder compresses an input and a decoder reconstructs it from the code.
+An autoencoder trains an encoder and a decoder to reconstruct each input through a restricted code, such as one with fewer numbers than the input. With linear maps, biases, squared error and a smaller code, the best reconstruction projects the data onto the subspace that principal component analysis finds.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs mlp, backprop; needed by vae; same idea as pca, bert, masked-image, interpretability.
+- graph-edges: needs mlp, backprop, pca; needed by vae; same idea as pca, bert, masked-image, interpretability.
 
 ## vae: VAEs
 
-A VAE trains a probabilistic encoder and decoder with reconstruction and latent regularisation terms.
+A variational autoencoder models data as decoded from a random code with a fixed prior, and trains the decoder and an encoder that guesses the code by raising one lower bound on the log likelihood. The bound is a reconstruction term minus the divergence of each guessed code distribution from the prior, and new samples come from decoding draws from the prior.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs autoencoders, variance; same idea as em.
+- graph-edges: needs autoencoders, kl, em, gaussians; same idea as em.
 
 ## gan: GANs
 
-A generator learns against a discriminator that tries to distinguish generated samples from real ones.
+A generative adversarial network trains a generator to fool a discriminator that learns to tell its samples from real ones, without ever computing the likelihood of a sample. Against the best possible discriminator, the original objective is the Jensen-Shannon divergence between the real and the generated distributions, up to a constant factor and shift.
 - short, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs mlp, backprop.
+- graph-edges: needs mlp, backprop, logistic, kl.
 
 ## diffusion: Diffusion models
 
-A denoiser learns to remove noise at successive levels so decoder-sampling can turn noise into data.
+A diffusion model adds Gaussian noise to data in small steps until almost none of the data is left, and trains a network to estimate the noise at each level. Applying this denoiser step by step turns pure noise into a new sample.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs variance, backprop.
+- graph-edges: needs variance, backprop, gaussians.

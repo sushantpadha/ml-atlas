@@ -5,7 +5,7 @@ tier: short
 status: planned
 map-parent: alexnet
 question: "What did repeated small convolutions buy VGG?"
-essence: "Stacks of 3 by 3 convolutions increased receptive field and depth while keeping a simple architecture."
+essence: "VGG makes a convolutional network deep by stacking many small 3 by 3 convolutions in one uniform design. With equal channel counts, such a stack sees as wide a window as one larger filter, with fewer weights and more nonlinearities."
 graph-edges:
   needs: [alexnet]
 research:
@@ -13,6 +13,18 @@ research:
   sources: [d2l]
 ---
 
-## Old plan, to trim
+## Topics
 
-Compare stacked small filters by receptive field and count. Inception uses parallel scales.
+- introduction: Depth as the question after AlexNet
+- stacks: Stacked small filters against one large filter (main result)
+- design: The VGG configurations and their parameter counts
+- evidence: Measured error against depth
+- limits: The cost of the large layers and the difficulty of more depth
+
+## Left to other chapters
+
+- convolution: receptive fields and parameter counts
+- alexnet: the network that it deepened
+- inception: parallel filters of several sizes
+- initialisation: the weight scale that deep stacks need
+- residual: training much deeper stacks

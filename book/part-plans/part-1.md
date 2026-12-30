@@ -36,14 +36,14 @@ The lasso adds the sum of the absolute weights, times a penalty strength, to hal
 Logistic regression takes a linear score of the features to be the log odds of a yes or no label and fits it by maximum likelihood. Its output is a probability only to the extent that the log odds really are linear and the data are plentiful for the number of features.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Logistic regression, Logistic loss, Log odds, Sigmoid, Expected calibration error.
-- graph-edges: needs linear, mle, gradients; needed by softmax, discriminative-generative, siglip; covers gda; same idea as naive-bayes, gda, siglip, reward-models, dpo, verifiers; fixes linear; generalised by softmax.
+- graph-edges: needs linear, mle, gradients; needed by softmax, discriminative-generative, gan, siglip; covers gda; same idea as naive-bayes, gda, siglip, reward-models, dpo, verifiers; fixes linear; generalised by softmax.
 
 ## softmax: Softmax regression
 
 Softmax regression gives K exclusive classes probabilities proportional to the exponentials of their linear scores and fits them by cross-entropy, a convex problem whose gradient in each score is the predicted probability minus the target. Only differences between scores matter, and the probabilities compare only the classes that were listed.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Probit model, Softmax, Softmax regression, Softmax bottleneck, One-hot vector, Exponential family, Negative sampling, Sampled softmax, Neural collapse, Calibration, Label smoothing.
-- graph-edges: needs logistic, cross-entropy, matmul; needed by bahdanau-attention, attention, scaling, masks, decoder-sampling, moe, infonce, soft-labels, softmax-tiling-problem; same idea as attention, infonce, clip, zero-shot, flashattention-backward; generalises logistic.
+- graph-edges: needs logistic, cross-entropy, matmul; needed by word2vec, bahdanau-attention, attention, scaling, masks, decoder-sampling, moe, infonce, soft-labels, softmax-tiling-problem; same idea as attention, infonce, clip, zero-shot, flashattention-backward; generalises logistic.
 
 ## discriminative-generative: Discriminative and generative models
 
@@ -127,14 +127,14 @@ K-means alternates between assigning each point to its nearest centre and moving
 Expectation-maximization fits a model with hidden variables by alternately computing the posterior of the hidden values under the current parameters and refitting the parameters with those probabilities as weights. No exact iteration lowers the likelihood of the observed data, but the limit can be a poor local maximum or a saddle point, and some mixture likelihoods have no maximum.
 - standard, reviewed. Has text, exercises.
 - teaches: Expectation-maximisation.
-- graph-edges: needs mle, expectation, kl; same idea as kl, vae, rlvr; generalises k-means.
+- graph-edges: needs mle, expectation, kl; needed by vae; same idea as kl, vae, rlvr; generalises k-means.
 
 ## pca: Principal component analysis
 
 Principal component analysis finds the r orthogonal directions that keep the most variance of centred data, which are also those that lose the least in squared reconstruction error, the leading right singular vectors of the data matrix. Variance is the only criterion, so the result depends on the units of each feature and ignores any labels.
 - standard, reviewed. Has text, exercises.
 - teaches: Principal component analysis.
-- graph-edges: needs svd, variance; same idea as linear, autoencoders, mla, lora.
+- graph-edges: needs svd, variance; needed by autoencoders; same idea as linear, autoencoders, mla, lora.
 
 ## trees: Decision trees
 
@@ -155,7 +155,7 @@ Gradient boosting builds a predictor as a sum of small regression trees, each fi
 A predictor chosen to fit a sample usually does better on that sample than on new data from the same source. The gap can be bounded by how many predictors the choice could have produced, or by how much it depends on any one example, and neither bound covers data from a changed distribution.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Generalisation, Test error.
-- graph-edges: needs recipe, sampling; needed by bias-variance-tradeoff, regularisation, augmentation, metrics, evaluation; covers regularisation; same idea as pretraining-data, evaluation, contamination.
+- graph-edges: needs recipe, sampling; needed by bias-variance-tradeoff, regularisation, augmentation, metrics, evaluation; same idea as pretraining-data, evaluation, contamination.
 
 ## bias-variance-tradeoff: Bias-variance tradeoff
 

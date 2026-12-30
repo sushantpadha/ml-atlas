@@ -99,14 +99,14 @@ The expectation of a quantity weights each of its values by its probability, and
 The variance of a random variable with a finite second moment is its expected squared distance from its mean. The variance of a sum is the sum of all pairwise covariances, so an average of B uncorrelated terms of equal variance has that variance divided by B, and correlated terms need not.
 - full, reviewed. Has pack, text.
 - teaches: Variance, Correlation, Covariance.
-- graph-edges: needs expectation; needed by gaussians, monte-carlo, mle, statistical-bias-variance, sgd, adam, linear, pca, initialisation, batchnorm, layernorm, vae, diffusion, scaling, rmsnorm, representation, results; same idea as evaluation.
+- graph-edges: needs expectation; needed by gaussians, monte-carlo, mle, statistical-bias-variance, sgd, adam, linear, pca, initialisation, batchnorm, layernorm, diffusion, scaling, rmsnorm, representation, results; same idea as evaluation.
 
 ## gaussians: Gaussians
 
 A Gaussian with a positive definite covariance matrix has a density fixed entirely by its mean vector and that matrix. The density depends on a point only through its squared distance from the mean measured with the inverse covariance, so its level sets are ellipsoids.
 - standard, planned. Has nothing yet.
 - teaches: Gaussian.
-- graph-edges: needs matmul, variance; needed by gda.
+- graph-edges: needs matmul, variance; needed by gda, vae, diffusion.
 
 ## bayes: Bayes' rule
 
@@ -148,7 +148,7 @@ The log loss charges a forecast the negative logarithm of the probability it gav
 The KL divergence from p to q is the extra log loss that the forecast q pays on average when outcomes follow p. It is zero only when the two laws agree and cannot grow when both pass through the same random map, but it is not symmetric and is not a distance.
 - full, reviewed. Has text, exercises.
 - teaches: KL divergence, Total variation distance.
-- graph-edges: needs cross-entropy, entropy; needed by em, infonce-bound, t-squared, reverse-kl; covered by cross-entropy; same idea as em.
+- graph-edges: needs cross-entropy, entropy; needed by em, vae, gan, infonce-bound, t-squared, reverse-kl; covered by cross-entropy; same idea as em.
 
 ## mle: Maximum likelihood
 

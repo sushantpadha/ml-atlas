@@ -2,9 +2,9 @@
 
 Results, corrections and page numbers that left a chapter-plan and are in neither the text nor a pack. None was checked again while moving.
 
-## embeddings
+## Notes for word2vec
 
-The old plan made factorised co-occurrence the main result. The text does not cover it.
+The old `embeddings` plan made factorised co-occurrence the main result. The `embeddings` text does not cover it.
 
 - Score "token v follows u" by the inner product e_u . w_v and train softmax cross-entropy. If the width d does not restrict the score matrix, the optimum is log p(v|u) + c_u.
 - With k negative samples from the unigram distribution, the optimum is PMI(u,v) - log k (Levy and Goldberg). Proof: treat each score x as free and set the derivative of a log s(x) + b log s(-x) to zero, with s the logistic function. This gives x = log(a/b).

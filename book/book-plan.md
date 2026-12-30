@@ -76,7 +76,7 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 - vgg: VGG [planned]
 - inception: Inception [planned]
 - batchnorm: Batch norm [planned] pack
-  - layernorm: Layer norm [reviewed, tour 34] text exercises
+- layernorm: Layer norm [reviewed, tour 34] text exercises
 - regularisation: Regularisation [planned]
 - augmentation: Data augmentation [planned]
 - word2vec: Word2vec [planned]

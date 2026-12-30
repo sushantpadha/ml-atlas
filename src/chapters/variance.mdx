@@ -1,4 +1,4 @@
-Two random quantities can have the same mean and differ greatly in how far they stray from it. The variance is the expected squared distance of a variable from its mean. The variance of a sum is the sum of all pairwise covariances, so an average of $B$ terms with common variance $\sigma^2$ has variance near $\sigma^2/B$ only when the covariances between different terms are negligible. Variance is a single number about spread. It bounds tail probabilities without determining them, its companion covariance misses nonlinear dependence, and it need not be finite when the mean is.
+Two random quantities can have the same mean and differ greatly in how far they stray from it. The variance is the expected squared distance of a variable from its mean. The variance of a sum is the sum of all pairwise covariances, so an average of $B$ terms with common variance $\sigma^2$ has variance near $\sigma^2/B$ only when the covariances between different terms sum to something small beside $B\sigma^2$. Variance is a single number about spread. It bounds tail probabilities without determining them, its companion covariance misses nonlinear dependence, and it need not be finite when the mean is.
 
 <Section id="history" title="Two laws with one mean">
 
@@ -10,9 +10,9 @@ The interesting questions concern sums. A training step averages a loss over a b
 
 > **Variance of an average.** $\operatorname{Var}\big(\frac1B\sum_iX_i\big)=\frac1{B^2}\sum_i\sum_j\operatorname{Cov}(X_i,X_j)$. For a common variance $\sigma^2$ and pairwise correlation $\rho$ this is $\rho\sigma^2+(1-\rho)\sigma^2/B$, which for $\rho\gt0$ decreases to $\rho\sigma^2$ and not to zero.
 
-The sum has $B$ diagonal terms and $B(B-1)$ others. Most wrong error bars, over repeated runs that share a data split or over batch losses that share negatives, come from leaving out the others.
+The sum has $B$ diagonal terms and $B(B-1)$ others. An error bar over repeated runs that share a data split, or over batch losses that share negatives, is wrong when it leaves out others that are not zero.
 
-Parts of this theory are old. Jacob Bernoulli proved a law of large numbers in *Ars Conjectandi* (1713) by much more laborious means than are now needed. The inequality that bounds tail probabilities by variance appeared in work of Bienayme before Chebyshev used it, and was long known by both names ([Grinstead and Snell](https://math.dartmouth.edu/~prob/prob/prob.pdf), PDF p. 318). The word "variance" for the mean squared deviation was introduced by Fisher in 1918, in a paper on inheritance that divided the variability of a trait among its causes ([Charlesworth and Edwards 2018](https://1siecledefisher.sciencesconf.org/data/pages/Charlesworth_et_Edwards_2018_Significance_A_century_of_variance.pdf), PDF p. 2). The standard deviation is an older notion. The division of variability among causes returns below as total variance.
+Parts of this theory are old. Jacob Bernoulli proved a law of large numbers in *Ars Conjectandi* (1713) by much more laborious means than are now needed. The inequality that bounds tail probabilities by variance appeared in work of Bienayme before Chebyshev used it, and was long known by both names ([Grinstead and Snell](https://math.dartmouth.edu/~prob/prob/prob.pdf), PDF p. 318). The word "variance" for the mean squared deviation was introduced by Fisher in 1918, in a paper on inheritance that divided the variability of a trait among its causes ([Charlesworth and Edwards 2018](https://1siecledefisher.sciencesconf.org/data/pages/Charlesworth_et_Edwards_2018_Significance_A_century_of_variance.pdf), PDF p. 2). The division of variability among causes returns below as total variance.
 
 We ask how spread is computed, how the spreads of sums combine, when averaging $B$ draws divides the variance by $B$, what dependence does to that, and how much of a spread is explained by a grouping.
 
@@ -135,7 +135,7 @@ Small correlations matter at large $B$. At $B=32{,}768$, a correlation of $0.001
 
 One simple source of equal correlation is a **shared effect**. Let $X_i=S+e_i$, where $S$ is common to all terms, the $e_i$ are uncorrelated with each other and with $S$, $\operatorname{Var}S=s^2$ and $\operatorname{Var}e_i=t^2$. Then $\operatorname{Var}\bar X=s^2+t^2/B$, and $\rho=s^2/(s^2+t^2)$. Adding terms removes $t^2$ and leaves $s^2$. In a benchmark, $S$ might be the effect of one data split shared by all runs that use it.
 
-The floor $\rho\sigma^2$ belongs to this model. In general the limit of $\operatorname{Var}\bar X$ is that of $B^{-2}\sum_{ij}\operatorname{Cov}(X_i,X_j)$, and correlations that decay fast enough with the distance $\lvert i-j\rvert$ still give a variance of order $1/B$.
+The floor $\rho\sigma^2$ belongs to this model. Suppose instead that $\lvert\operatorname{Corr}(X_i,X_j)\rvert\le r_{\lvert i-j\rvert}$ for $i\ne j$, with $R=\sum_{k\ge1}r_k\lt\infty$, and that each variance is $\sigma^2$. Each term then has at most two partners at every distance $k$, so Theorem 1 gives $\operatorname{Var}\bar X\le\sigma^2(1+2R)/B$, which is still of order $1/B$.
 
 ### Sampling without replacement
 
@@ -177,7 +177,7 @@ The bound cannot be improved without more information: the variable equal to $\p
 
 The bound is often loose. For 100 Bernoulli trials with $p=0.3$ and $\varepsilon=0.1$ it gives $0.21$, while the exact probability that the fraction of successes differs from $0.3$ by at least $0.1$ is about $0.037$.
 
-A benchmark score is a sample mean. If correctness on $n$ questions is independent with probability $p$ each, the score has standard deviation $\sqrt{p(1-p)/n}$, which is 0.0126 at $p=0.8$ and $n=1000$. This is the variation over the draw of questions for a fixed model. Questions that share a passage or a template add positive covariance, and variation between training runs is a separate source altogether. Turning a standard deviation into an interval is the subject of <Link id="monte-carlo">Monte Carlo estimation</Link>.
+A benchmark score is a sample mean. If correctness on $n$ questions is independent with probability $p$ each, the score has standard deviation $\sqrt{p(1-p)/n}$, which is 0.0126 at $p=0.8$ and $n=1000$. This is the variation over the draw of questions for a fixed model. Questions that share a passage or a template can add positive covariance, and variation between training runs is a separate source altogether. Turning a standard deviation into an interval is the subject of <Link id="monte-carlo">Monte Carlo estimation</Link>.
 
 </Section>
 
@@ -209,7 +209,7 @@ Theorem 2 with a shared effect is an instance. Let the $e_i$ have mean zero, be 
 
 <Section id="batch" title="Batch losses with shared negatives">
 
-A contrastive loss is an average over a batch whose terms share data. In <Link id="clip">CLIP</Link>-style training each row of the loss is normalised over every caption in the batch, and TinyCLIP's affinity loss is the cross-entropy of the student's row softmax against the teacher's ([Wu et al. 2023](https://arxiv.org/pdf/2309.12314), eqs. 1-3). The pairs may be drawn independently, but the row losses are not independent, since each depends on all the pairs. Expectation is still linear, but Corollary 2 does not apply.
+A contrastive loss is an average over a batch whose terms share data. In <Link id="clip">CLIP</Link>-style training each row of the loss is normalised over every caption in the batch, and TinyCLIP's affinity loss is the cross-entropy of the student's row softmax against the teacher's ([Wu et al. 2023](https://arxiv.org/pdf/2309.12314), eqs. 1-3). The pairs may be drawn independently, but each row loss depends on all the pairs, so nothing makes the row losses uncorrelated. Expectation is still linear, but the hypothesis of Corollary 2 is not available.
 
 We reuse the toy batch of the <Link id="expectation">expectation</Link> chapter; it is our construction and not TinyCLIP's data or scores. Concepts $a$ and $b$ have probabilities $3/4$ and $1/4$, a batch holds $B$ independent pairs, the student logit is $\ln3$ for matching concepts and 0 otherwise, the teacher's is $\ln9$ or 0, and $\ell_i$ is the image-to-text loss of row $i$.
 
@@ -248,7 +248,7 @@ $$
 
 where $V$ is the variance of one measurement given the choice and $\rho$ is the average correlation (eq. 7). This is Theorem 2 with their $k$ as our $B$. The cheaper estimator is also biased for the unconditional mean, so variance, bias and mean squared error have to be considered separately, as in <Link id="statistical-bias-variance">statistical bias and variance</Link>.
 
-<figure><img src="figures/variance/bouthillier-standard-error.webp" alt="Two panels of standard deviation against the number of samples k: curves for estimators with fixed hyperparameters flatten at a floor, while the ideal estimator keeps falling." /><figcaption>The standard deviation of a mean of k accuracy measurements on two tasks. Curves that flatten are correlated repetitions, and the ideal estimator keeps falling; the bands show the uncertainty of the standard deviation. Bouthillier et al., <a href="https://arxiv.org/pdf/2103.03098">Accounting for variance in machine learning benchmarks</a>, Figure 5, CC BY 4.0.</figcaption></figure>
+<figure><img src="figures/variance/bouthillier-standard-error.webp" alt="Two panels of standard deviation against the number of samples k: curves for estimators with fixed hyperparameters flatten at a floor, while the ideal estimator keeps falling." /><figcaption>The standard deviation of a mean of k performance measurements on two tasks. Curves that flatten are correlated repetitions, and the ideal estimator keeps falling; the bands show the uncertainty of the standard deviation. Bouthillier et al., <a href="https://arxiv.org/pdf/2103.03098">Accounting for variance in machine learning benchmarks</a>, Figure 5, CC BY 4.0.</figcaption></figure>
 
 They report that redrawing only the weight initialisation gives only a small improvement beyond one measurement: in its best task it is worth about two ideal samples, however large $k$ is, up to the 100 they checked. Redrawing only the data splits is worth two to ten ideal samples, and redrawing all sources except hyperparameters is worth two to a hundred, depending on the task (PDF p. 7). Against that, an ideal estimator with $k=100$ cost 1,070 hours, compared with 21 for the fixed-hyperparameter version. The study shows that more repetitions of one kind of randomness can reach a floor. It does not supply a universal $\rho$, and it does not show that every benchmark behaves this way.
 
@@ -258,7 +258,7 @@ The same identity motivates random forests. Adding trees cannot reduce the varia
 
 <Section id="limits" title="What variance does not measure">
 
-Variance may be infinite when the mean exists, and then the results above do not apply. It says little about skewness or about the frequency of extreme values beyond the Chebyshev bound, and the standard deviation can be moved arbitrarily far by one outlier. Zero covariance is not independence. The equicorrelated model describes exchangeable terms only. Finally, variances add under uncorrelatedness, which is a definite property to be checked; the word "random" does not supply it.
+Variance may be infinite when the mean exists, and then the results above do not apply. It says little about skewness or about the frequency of extreme values beyond the Chebyshev bound, and the standard deviation can be moved arbitrarily far by one outlier. Zero covariance is not independence. The equicorrelated model assumes one variance for every term and one correlation for every pair. Finally, variances add under uncorrelatedness, which is a definite property to be checked; the word "random" does not supply it.
 
 </Section>
 
@@ -309,7 +309,7 @@ $$
 \sum_i(X_i-\bar X)^2=\sum_i(X_i-\mu)^2-n(\bar X-\mu)^2,
 $$
 
-and its expectation is $n\sigma^2-n\operatorname{Var}\bar X$. For uncorrelated terms this equals $(n-1)\sigma^2$, so $s^2$ is unbiased; the divisor $n-1$ accounts for the deviations being measured from the sample's own mean. With a common correlation $\rho$, the expectation of $s^2$ is instead $(1-\rho)\sigma^2$. Correlated runs can therefore show a small spread among themselves while their mean has a large error. Even for independent draws, $s$ is not an unbiased estimate of $\sigma$, by <Link id="expectation">Jensen's inequality</Link>.
+and its expectation is $n\sigma^2-n\operatorname{Var}\bar X$. For uncorrelated terms this equals $(n-1)\sigma^2$, so $s^2$ is unbiased; the divisor $n-1$ accounts for the deviations being measured from the sample's own mean. With a common correlation $\rho$, the expectation of $s^2$ is instead $(1-\rho)\sigma^2$. Correlated runs can therefore show a small spread among themselves while their mean has a large error. Even for independent draws, <Link id="expectation">Jensen's inequality</Link> gives $\mathbb{E}s\le\sigma$, strictly unless $s$ is constant, so $s$ is in general a biased estimate of $\sigma$.
 
 </Section>
 

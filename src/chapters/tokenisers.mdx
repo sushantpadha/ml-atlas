@@ -1,4 +1,4 @@
-<Section id="there" title="There and back again">
+<Section id="there" title="Encoding and decoding text">
 
 A model reads integers and people write text. Something has to translate in both directions, and it has to do it before the first layer and after the last one. That program is the tokeniser. It is usually trained once and then frozen, and a model works only with the tokeniser it grew up with.
 
@@ -8,7 +8,7 @@ The first requirement sounds trivial. Turn text into ids, turn the ids back, and
 
 </Section>
 
-<Section id="stages" title="Four stages">
+<Section id="stages" title="Normalisation and segmentation">
 
 Most tokenisers do the same four jobs. They clean the text, split it roughly, cut each part into pieces and look up the ids. The first stage can lose information on purpose. CLIP's text encoder lowercases everything, so its model can never tell "May" from "may".
 
@@ -55,7 +55,7 @@ walk back from the end to read off the pieces
 
 </Section>
 
-<Section id="list" title="How long should the list be?">
+<Section id="list" title="Vocabulary size">
 
 A larger vocabulary can allow shorter segmentations. Dense self-attention computes a number of scores quadratic in the resulting sequence length. A longer list also costs weights. Each entry needs a row in the embedding table and a score at the output. Growing the list from $32000$ to $50257$ entries at width $4096$ adds about $75$ million numbers to each of those tables.
 
@@ -65,9 +65,9 @@ At the other end you need a floor that never fails. Bytes provide it. UTF-8 repr
 
 </Section>
 
-<Section id="blame" title="Suspect it early">
+<Section id="blame" title="Diagnosing segmentation errors">
 
-Think of the tokeniser as a lens in front of the model. The model cannot see anything the lens merges. Ask how many times the letter r appears in "ferry" and the model may receive two pieces, "ferr" and "y". The letters are not in its input. It can answer only if training taught it how pieces are spelled.
+When a tokeniser maps two strings to the same ids, the model receives identical inputs. Ask how many times the letter r appears in "ferry" and the model may receive two pieces, "ferr" and "y". The letters are not in its input. It can answer only if training taught it how pieces are spelled.
 
 Many strange failures start here. A leading space usually produces a different id, so "pier" and " pier" are different tokens. Long numbers may be cut at uneven places, which makes column addition awkward. A prompt that ends in a space can leave the model in a spot it rarely saw in training.
 

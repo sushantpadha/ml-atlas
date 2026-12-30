@@ -1,6 +1,6 @@
 Training a model requires the partial derivative of one scalar loss with respect to every weight, and a network has from thousands to billions of weights. Reverse-mode differentiation, of which backpropagation is the case of a neural network, obtains all of them from one evaluation of the program followed by one sweep through it in the opposite order. The derivative with respect to each intermediate value is assembled from the derivatives of the operations that use it. If the backward rule of every elementary operation costs at most a constant multiple of the operation, the loss and its whole gradient together cost a constant multiple of the loss, whatever the number of weights.
 
-The price is memory. The sweep needs intermediate values from the forward evaluation in reverse order, so they must be stored or computed again. The bound counts arithmetic and says nothing about memory traffic, about functions with many outputs, or about whether the resulting gradient is useful for optimisation.
+The backward rules use intermediate values in reverse order, so the sweep must store them or compute them again. The bound counts arithmetic and says nothing about memory traffic, about functions with many outputs, or about whether the resulting gradient is useful for optimisation.
 
 <Section id="problem" title="Gradients of programs with many inputs">
 
@@ -8,7 +8,7 @@ The price is memory. The sweep needs intermediate values from the forward evalua
 
 The chain rule promises something better, and for a composition $f=f_K\circ\dots\circ f_1$ it is easy to apply: multiply the Jacobians of the layers. Two difficulties remain. A product of matrices can be bracketed in many ways with very different costs, and the chain rule does not say which to use. More seriously, a program is rarely a plain composition. A value computed once may be used in several places, as when one weight matrix embeds tokens and also scores them, or when a residual block adds its input to its output. We then need to know how the derivatives from the different uses combine, what the whole computation costs, and what has to be kept in memory to carry it out.
 
-The first idea that a careful student might try is to expand the chain rule completely, writing the derivative as one product of local derivatives for each route from the input to the output, and adding the products. The formula is correct. The number of routes can grow exponentially in the number of operations, so the method is unusable. The repair is to notice that routes share their tails, and to compute each shared tail once, starting from the output.
+Expanding the chain rule gives one product of local derivatives for each route from the input to the output. Summing these products explicitly can take exponential time in the number of operations, because many routes may reach the same intermediate value. All routes reaching that value share the same continuations to the output, so we can sum those continuations once by starting at the output.
 
 > **Reverse accumulation.** In a program with a scalar output, the derivative of the output with respect to any value is the sum, over the operations that use that value, of the derivative with respect to the operation's result times the operation's local derivative, so one sweep from the output back to the inputs yields every partial derivative at a cost proportional to that of the program.
 
@@ -51,14 +51,14 @@ $$
 
 Here $\mathrm{Pa}(i)\subseteq\{1,\dots,i-1\}$ is the set of **parents** of node $i$, $v_{\mathrm{Pa}(i)}$ is the list of their values, and $\varphi_i$ is a differentiable operation from a fixed library, such as addition, multiplication, $\exp$ or a matrix product. The last value $v_m$ is the output and is a scalar. Weights and data are both inputs. The **computational graph** has one node for each value and an edge $j\to i$ when $j\in\mathrm{Pa}(i)$. The graph is acyclic, and the numbering is a topological order of it. The **consumers** of node $i$ are the nodes that have it as a parent, $\mathrm{Ch}(i)=\{j: i\in\mathrm{Pa}(j)\}$.
 
-A program with loops and branches also fits this description, one input at a time. Running it on a particular input executes a finite straight sequence of operations, called the trace, and differentiation applies to that sequence. The derivative obtained is that of the branch actually taken.
+A program with loops and branches also fits this description, one input at a time. Running it on a particular input executes a finite straight sequence of operations, called the trace, and differentiation applies to that sequence. The derivative obtained is that of the fixed trace. It agrees with the derivative of the whole program where that trace remains valid in a neighbourhood and its operations are differentiable.
 
 <figure>
 <img src="figures/backprop/baydin-graph.webp" alt="A directed graph with two inputs and one output. The first input feeds a logarithm node and a product node. The second input feeds the product node and a sine node. A sum node and a difference node combine the three results." />
 <figcaption>The graph of f(x1, x2) = ln x1 + x1 x2 - sin x2. The two nodes that copy the inputs, here numbered -1 and 0, each have two consumers, so the derivative with respect to each is a sum of two terms. Baydin et al. (2018), [figure 4](https://arxiv.org/pdf/1502.05767).</figcaption>
 </figure>
 
-If no value had more than one consumer, the graph would be a tree, and there would be exactly one route from each input to the output. Reuse is what makes the graph differ from a tree. In the general case the chain rule gives
+If every value that reaches the output were used at most once, the subgraph of those values would be a tree, with exactly one route from each of its inputs to the output. Reuse is what makes the graph differ from a tree. In the general case the chain rule gives
 
 $$
 \frac{\partial v_m}{\partial v_i}=\sum_{\text{paths } i\to m}\ \prod_{(j\to k)\text{ on the path}}\frac{\partial\varphi_k}{\partial v_j},
@@ -78,7 +78,7 @@ $$
 J_f=J_KJ_{K-1}\cdots J_1 .
 $$
 
-Matrix multiplication is associative, so the product has the same value in any order, but not the same cost. Forming full Jacobians is usually out of the question. An elementwise activation on $\mathbb R^N$ has an $N\times N$ Jacobian, $\operatorname{diag}\varphi'(z)$, although only $N$ of its entries are nonzero. What we can afford is to multiply the Jacobian by a vector, from one side or the other.
+Matrix multiplication is associative, so the product has the same value under every parenthesisation, but not the same cost. Forming full Jacobians is usually out of the question. An elementwise activation on $\mathbb R^N$ has an $N\times N$ Jacobian, $\operatorname{diag}\varphi'(z)$, although at most $N$ of its entries are nonzero. What we can afford is to multiply the Jacobian by a vector, from one side or the other.
 
 A **Jacobian-vector product** $J_fv=J_K(\cdots(J_2(J_1v)))$ is computed from the inside out, in the order in which the program runs. It answers the question of how the output moves when the input moves along $v$. Carrying it out on a graph is called **forward mode**: alongside each value $v_i$ compute its tangent $\dot v_i$, the derivative of $v_i$ along $v$, by
 
@@ -108,7 +108,7 @@ To write this down, let $G_i(u_1,\dots,u_i)$ be the output obtained when the fir
 > $$
 > Then $\bar v_i=\partial v_m/\partial v_i$ for every $i$. In particular $(\bar v_1,\dots,\bar v_p)$ is the gradient of the program.
 
-**Proof.** Giving the values $u_1,\dots,u_{i}$ to the first $i$ nodes and then computing node $i+1$ and the rest is the same as computing node $i+1$ first and applying $G_{i+1}$:
+**Proof.** First consider $i\ge p$. Giving the values $u_1,\dots,u_{i}$ to the first $i$ nodes and then computing node $i+1$ and the rest is the same as computing node $i+1$ first and applying $G_{i+1}$:
 
 $$
 G_i(u_1,\dots,u_i)=G_{i+1}\big(u_1,\dots,u_i,\ \varphi_{i+1}(u_{\mathrm{Pa}(i+1)})\big).
@@ -120,7 +120,7 @@ $$
 \frac{\partial G_i}{\partial u_j}=\underbrace{\frac{\partial G_{i+1}}{\partial u_j}}_{\text{direct}}+\underbrace{\frac{\partial G_{i+1}}{\partial u_{i+1}}\,\frac{\partial\varphi_{i+1}}{\partial u_j}}_{\text{through node }i+1},
 $$
 
-where the second term is zero unless $j\in\mathrm{Pa}(i+1)$. Now keep one array $a$ of accumulators. Start with zeros except $a_m=1$, which is the gradient of $G_m$. The identity says that the gradient of $G_i$ is obtained from that of $G_{i+1}$ by taking the last entry, $a_{i+1}$, and adding $a_{i+1}\,\partial\varphi_{i+1}/\partial u_j$ to the entry of each parent $j$. By reverse induction, after nodes $m,\dots,i+1$ have been processed in this way, $a_j=\partial G_i/\partial u_j$ for all $j\le i$. At that moment $a_i=\partial v_m/\partial v_i$. All consumers of node $i$ have index above $i$, so all their contributions have arrived and no later step changes $a_i$. Its final value is the sum in the theorem. $\square$
+where the second term is zero unless $j\in\mathrm{Pa}(i+1)$. Now keep one array $a$ of accumulators. Start with zeros except $a_m=1$, which is the gradient of $G_m$. The identity says that the gradient of $G_i$ is obtained from that of $G_{i+1}$ by taking the last entry, $a_{i+1}$, and adding $a_{i+1}\,\partial\varphi_{i+1}/\partial u_j$ to the entry of each parent $j$. By reverse induction, after nodes $m,\dots,i+1$ have been processed in this way, $a_j=\partial G_i/\partial u_j$ for all $j\le i$. At that moment $a_i=\partial v_m/\partial v_i$. All consumers of node $i$ have index above $i$, so all their contributions have arrived and no later step changes $a_i$. Its final value is the sum in the theorem. For an input $i\le p$, its derivative is already the $i$th entry of the gradient of $G_p$. Setting the other inputs to their given values identifies that partial derivative with the one defined using $G_i$. $\square$
 
 Two remarks fix the reading of the formula. If an operation uses the same node in two argument positions, as in $v\cdot v$, then $\partial\varphi_j/\partial v_i$ is the sum over the positions. If nodes are vectors or matrices, $\bar v_i$ has the shape of $v_i$ and each term of the sum is a vector-Jacobian product.
 
@@ -293,7 +293,7 @@ Each forward operation costs one, so counting every arithmetic operation the wor
 
 For the network with widths 784, 256, 256 and 10, count the multiplications inside matrix products for one example. The forward pass takes 268,800. The recursion for $\Delta$ needs $W_3$ and $W_2$ but not $W_1$, for $2{,}560+65{,}536=68{,}096$. The outer products for the weight gradients take another 268,800. The total is 605,696, about $2.25$ times the forward pass. Asking also for the gradient with respect to the input adds $784\cdot256$ and makes the total exactly $3\times268{,}800$. Each matrix product has one backward product per input, hence the 3. Compare this with the 268,801 forward passes of finite differences.
 
-The bound does not extend to Jacobians. A function with $q$ outputs needs $q$ sweeps, for at most $q\,\omega$ times the cost, and the dependence on $q$ cannot be removed in general. [Griewank (2012, p. 396)](https://ftp.gwdg.de/pub/EMIS/journals/DMJDMV/vol-ismp/52_griewank-andreas-b.pdf) gives $F(x)=b\sin(a^\top x)$ with $a\in\mathbb R^p$ and $b\in\mathbb R^q$. Evaluating it takes about $p+q$ multiplications, while its Jacobian has $pq$ entries, in general all distinct.
+The bound does not extend to Jacobians. Computing a full Jacobian by one reverse sweep per output takes $q$ sweeps, for at most $q\,\omega$ times the cost, and the dependence on $q$ cannot be removed in general. [Griewank (2012, p. 396)](https://ftp.gwdg.de/pub/EMIS/journals/DMJDMV/vol-ismp/52_griewank-andreas-b.pdf) gives $F(x)=b\sin(a^\top x)$ with $a\in\mathbb R^p$ and $b\in\mathbb R^q$. Evaluating it takes about $p+q$ multiplications, while its Jacobian has $pq$ entries, in general all distinct.
 
 The theorem also counts arithmetic only. Moving values to and from memory is not in it, and measured ratios of running time can exceed the arithmetic constant for that reason.
 
@@ -384,7 +384,7 @@ The ratios are close to the 3 and 4 predicted by counting matrix products. One r
 
 The central error falls as $h^2$ until rounding in the two nearly equal losses takes over, so both very large and very small steps mislead. A check of this kind costs two evaluations per direction, which is why it tests an implementation and does not train a model. PyTorch's [`gradcheck`](https://docs.pytorch.org/docs/stable/notes/gradcheck.html) automates it with central differences and expects double precision. <Link id="gradients" /> introduces the two-sided difference.
 
-**What the 1986 experiments showed.** Rumelhart, Hinton and Williams trained small networks to detect whether a binary string of length 6 is mirror symmetric. Two hidden units sufficed, after 1,425 passes through all 64 patterns. The weights they found are opposite in sign about the middle, so that a symmetric input sends zero net input to both hidden units.
+**Learned representations in the 1986 experiments.** Rumelhart, Hinton and Williams trained small networks to detect whether a binary string of length 6 is mirror symmetric. Two hidden units sufficed, after 1,425 passes through all 64 patterns. The weights they found are opposite in sign about the middle, so that a symmetric input sends zero net input to both hidden units.
 
 <figure>
 <img src="figures/backprop/rhw-symmetry.webp" alt="A network with six input units, two hidden units and one output unit. Each hidden unit has weights on the inputs that are equal in size and opposite in sign at mirror positions, in proportions of about one, two and four." />
@@ -401,9 +401,9 @@ A second task trained on 100 of 104 facts about two family trees, and the networ
 
 **Kinks.** The theorem assumes differentiability at the computed values. At a kink a system returns whatever its rule was written to return, which need not be a derivative or a subgradient of the function being computed. For example, $\operatorname{ReLU}(x)$ and $x+\operatorname{ReLU}(-x)$ are the same function, but PyTorch returns 0 as the derivative of the first at zero and 1 for the second.
 
-**Exact and useless.** A correct gradient can be vanishingly small or enormous, because it is built from long products of local derivatives. This is a property of the network and its initialisation, addressed in <Link id="initialisation" />, <Link id="residual">residual connections</Link> and <Link id="lstm">gated recurrent networks</Link>.
+**Gradient magnitude.** A correct gradient can be vanishingly small or enormous, because it is built from long products of local derivatives. This is a property of the network and its initialisation, addressed in <Link id="initialisation" />, <Link id="residual">residual connections</Link> and <Link id="lstm">gated recurrent networks</Link>.
 
-**Long recurrences.** Backpropagation through $T$ time steps stores $T$ states. Truncating the sweep to short windows saves memory but omits long-range dependences, and the resulting estimate is biased. [Tallec and Ollivier (2017)](https://arxiv.org/pdf/1705.08209) show that truncated training can diverge even on simple problems with long truncation, and propose random truncation lengths with compensating factors, which removes the bias and adds variance.
+**Long recurrences.** Backpropagation through $T$ time steps stores $T$ states. Truncating the sweep to short windows saves memory and omits long-range contributions, which generally biases the resulting estimate. [Tallec and Ollivier (2017)](https://arxiv.org/pdf/1705.08209) show that truncated training can diverge even on simple problems with long truncation, and propose random truncation lengths with compensating factors, which removes the bias and adds variance.
 
 **Biological plausibility.** The recursion multiplies errors by $W_l$ in the reverse direction, which would require each backward connection of a brain to know the strength of the corresponding forward one. Rumelhart, Hinton and Williams wrote that their procedure is not a plausible model of learning in brains. [Lillicrap et al. (2014)](https://arxiv.org/pdf/1411.0247) found that the transpose can be replaced by a fixed random matrix on a three-layer network for MNIST, where the forward weights adapt until the two directions agree well enough to learn, with test error 2.1% against 2.4% for backpropagation. The observation did not carry over to difficult vision tasks, where [Akrout et al. (2019)](https://arxiv.org/pdf/1904.05391) report that random feedback performs poorly and learn the feedback weights instead.
 
@@ -473,7 +473,7 @@ the first sum taken over the valid indices of $\bar y$. The adjoint of the input
 
 Apply the segment idea inside each segment. With two segments at every level, the procedure to backpropagate a chain of length $n$ from its stored input is as follows: advance to the midpoint and store that value, recurse on the second half, free the midpoint, then recurse on the first half from the original input. A chain of length one is evaluated and differentiated.
 
-For $n=2^r$ the recursion holds one stored value per level besides the input, $r+1$ in all. The number of layer evaluations satisfies $T(n)=n/2+2T(n/2)$ with $T(1)=1$, so $T(n)=\tfrac n2\log_2n+n$. For $n=1024$ this is 11 stored values instead of 1,024, for 6,144 layer evaluations instead of 1,024. [Chen et al. (section 4.4)](https://arxiv.org/pdf/1604.06174#page=7) give the general form: splitting into $k+1$ parts at each level uses $k\log_{k+1}n$ memory. When the memory available is fixed in advance, dynamic programming finds the best schedule. [Gruslys et al. (2016)](https://arxiv.org/pdf/1606.03401) report, for recurrent networks on sequences of length 1,000, a saving of 95% of the memory for 33% more time per iteration, assuming that a backward step costs twice a forward step.
+For $n=2^r$ the recursion holds one stored value per level besides the input, $r+1$ in all. The number of layer evaluations satisfies $T(n)=n/2+2T(n/2)$ with $T(1)=1$, so $T(n)=\tfrac n2\log_2n+n$. For $n=1024$ this is 11 stored values instead of 1,024, for 6,144 layer evaluations instead of 1,024. [Chen et al. (section 4.4)](https://arxiv.org/pdf/1604.06174#page=7) give the general form: splitting into $k+1$ parts at each level uses $k\log_{k+1}n$ memory. When the memory available is fixed in advance, dynamic programming finds the best schedule. [Gruslys et al. (2016)](https://arxiv.org/pdf/1606.03401) report, for recurrent networks on sequences of length 1,000, a saving of 95% of the memory, excluding input vectors, for 33% more time per iteration, assuming that a backward step costs twice a forward step.
 
 </Section>
 
@@ -491,6 +491,6 @@ $$
 (\partial_xF)^\top u=\bar x,
 $$
 
-then set $\bar\theta=-(\partial_\theta F)^\top u$. Only vector-Jacobian products of $F$ at the solution are required, and the iterates of the solver need not be stored. Differentiating through the iterations instead costs memory proportional to their number. [Blondel et al. (2021)](https://arxiv.org/pdf/2105.15183) automate the construction and bound the error of the gradient when the solver has not fully converged; the formula itself assumes an exact solution.
+then set $\bar\theta=-(\partial_\theta F)^\top u$. Only vector-Jacobian products of $F$ at the solution are required, and the iterates of the solver need not be stored. Storing the forward values for every iteration instead gives memory cost proportional to the number of iterations when each stores a fixed amount. [Blondel et al. (2021)](https://arxiv.org/pdf/2105.15183) automate the construction and bound the error of the gradient when the solver has not fully converged; the formula itself assumes an exact solution.
 
 </Section>

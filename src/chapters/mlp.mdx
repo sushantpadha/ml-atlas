@@ -2,7 +2,7 @@ A linear model predicts from a weighted sum of features that somebody chose befo
 
 <Section id="features" title="From fixed features to learned features">
 
-A <Link id="linear">linear model</Link> with a feature map computes $\phi(x)W+b$. It is linear in the parameters $W$ and $b$, and it can be nonlinear in the input $x$, but only in the ways that $\phi$ allows. <Link id="kernels">Kernel methods</Link> permit a very large $\phi$, which is still fixed before any label is seen. The alternative is to give $\phi$ parameters of its own and train them along with the output weights ([Bishop 2006](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 5.1). The simplest useful choice makes each feature an affine function of $x$ passed through a scalar function $\varphi$.
+A <Link id="linear">linear model</Link> with a feature map computes $\phi(x)W+b$. It is linear in the parameters $W$ and $b$, and it can be nonlinear in the input $x$, but only in the ways that $\phi$ allows. <Link id="kernels">Kernel methods</Link> permit a very large $\phi$, whose features remain fixed when the readout is fitted for a chosen kernel. The alternative is to give $\phi$ parameters of its own and train them along with the output weights ([Bishop 2006](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 5.1). The simplest useful choice makes each feature an affine function of $x$ passed through a scalar function $\varphi$.
 
 > **The MLP.** An MLP alternates learned affine maps with a fixed elementwise nonlinearity, so that the final affine readout acts on features that were themselves learned.
 
@@ -14,9 +14,9 @@ $$
 
 where $W_1\in\mathbb{R}^{d\times m}$, $b_1\in\mathbb{R}^{1\times m}$, $W_2\in\mathbb{R}^{m\times k}$ and $b_2\in\mathbb{R}^{1\times k}$. The row $z$ holds the **hidden features**, and the last affine map is the **readout**. The function $\varphi$ acts on each entry separately, so only the matrices mix coordinates. A deeper network repeats the first equation, feeding each $z$ into the next layer. A sigmoid or softmax placed after the readout turns its output into probabilities, and we count it as part of the loss.
 
-The layer has $(d+1)m+(m+1)k$ parameters. For a batch of $B$ rows, its two <Link id="matmul">matrix products</Link> take $Bm(d+k)$ multiplications. The name is historical. A perceptron thresholds its input with a step function, whereas an MLP trained by gradients uses a $\varphi$ that is differentiable, at least piecewise ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), pp. 226 and 229).
+The network has $(d+1)m+(m+1)k$ parameters. For a batch of $B$ rows, its two <Link id="matmul">matrix products</Link> take $Bm(d+k)$ multiplications. The name is historical. A perceptron thresholds its input with a step function, whereas an MLP trained by gradients uses a $\varphi$ that is differentiable, at least piecewise ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), pp. 226 and 229).
 
-Why must $\varphi$ be there at all, and what does it buy?
+Why does composing affine maps alone fail on XOR, and what changes when we insert $\varphi$ between them?
 
 </Section>
 
@@ -63,9 +63,9 @@ The network matches all four targets. ReLU changed only one number in the table,
 
 <figure><img src="figures/mlp/xor-features.webp" alt="Left: the four XOR inputs, with the classes on opposite diagonals. Right: in hidden coordinates the two class-1 inputs coincide and a line separates them from class 0." /><figcaption>No line separates the classes in the input x. In the hidden features z the line z_1 - 2 z_2 = 1/2 does. Weights from Goodfellow, Bengio and Courville (2016), section 6.1; drawing ours.</figcaption></figure>
 
-In the coordinates $z$, the two inputs of class 1 coincide at $(1,0)$, and the line $z_1-2z_2=1/2$ separates them from the other two. The readout is still affine. What changed is the representation it reads.
+In the coordinates $z$, the two inputs of class 1 coincide at $(1,0)$, and the line $z_1-2z_2=1/2$ separates them from the other two. The readout is affine in $z$, so the separation comes from the change of coordinates.
 
-These weights were chosen by hand, so the example shows only that the network can represent XOR. Training has to find weights from data by following the gradient, which <Link id="backprop" /> computes. Gradient descent would usually not arrive at such tidy integers ([Goodfellow et al.](https://www.deeplearningbook.org/contents/mlp.html), section 6.1).
+These weights establish representability because we constructed them directly. Training has to find weights from data by following the gradient, which <Link id="backprop" /> computes. Gradient descent would usually not arrive at such tidy integers ([Goodfellow et al.](https://www.deeplearningbook.org/contents/mlp.html), section 6.1).
 
 </Section>
 
@@ -77,9 +77,9 @@ The exclusion of polynomials follows from degrees. If $\varphi$ is a polynomial 
 
 The theorem is about existence. It does not say how many units a given accuracy needs, whether gradient descent finds the weights, or how the fitted network behaves on new data. Depth is a separate matter. Experiments and theoretical arguments favour deep networks, whose later layers reuse the features of earlier ones ([Murphy](https://probml.github.io/pml-book/book1.html), section 13.2.5), although this does not hold as a theorem for every target.
 
-Learning the features is what separates an MLP from a kernel method, but training need not move them much. In the limit of infinite width under one particular scaling, the features stay as they were at initialisation, and the network behaves as the <Link id="ntk">tangent kernel</Link> predicts.
+Learning the features is what separates an MLP from a kernel method, but training need not move them much. Under the infinite-width scaling studied in the <Link id="ntk">neural tangent kernel</Link> chapter, the network follows the dynamics of its linearisation at initialisation.
 
-Later chapters take up the choices left open here: the <Link id="activations">activation</Link>, the <Link id="initialisation">scale of the initial weights</Link> and, inside a transformer, an <Link id="transformer-mlp">MLP shared across tokens</Link>.
+The design still requires an <Link id="activations">activation</Link> and an <Link id="initialisation">initial weight scale</Link>. Inside a transformer, the same <Link id="transformer-mlp">MLP is shared across tokens</Link>.
 
 </Section>
 

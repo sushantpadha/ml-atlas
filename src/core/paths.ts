@@ -1,6 +1,8 @@
 import { byId, route, type Chapter } from "./graph";
 
 export type View = "llm" | "tour" | "all";
+export const isView = (v: string | null): v is View =>
+  v === "llm" || v === "tour" || v === "all";
 
 // Chapters in reading order. Every prerequisite in Parts 3 and 7 comes before the chapter that needs it.
 const llm: [stage: string, ids: string[]][] = [

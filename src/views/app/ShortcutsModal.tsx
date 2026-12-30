@@ -7,7 +7,11 @@ const groups: {
   {
     heading: "Global",
     items: [
-      { keys: ["Cmd / Ctrl", "K"], sep: " + ", action: "Open command & notation palette" },
+      {
+        keys: ["Cmd / Ctrl", "K"],
+        sep: " + ",
+        action: "Open command & notation palette",
+      },
       { keys: ["/"], action: "Focus search" },
       { keys: ["?"], action: "Toggle keyboard shortcuts" },
       { keys: ["Esc"], action: "Close palette, modal, or phone minimap" },

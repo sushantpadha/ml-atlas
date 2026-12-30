@@ -30,7 +30,7 @@ research:
 
 - distribution-shift: Robustness under natural distribution shift
 - concept-frequency: Concept frequency
-- transfer-studies: Transfer and scaling studies
+- transfer-studies: Transfer, scaling, written words and the modality gap
 
 ## Left to other chapters
 

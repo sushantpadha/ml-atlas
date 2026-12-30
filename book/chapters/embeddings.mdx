@@ -124,7 +124,7 @@ Tying changes the gradient of the previous section. The output softmax raises th
 
 <Section id="limits" title="One vector for each token">
 
-The lookup depends on the id alone. If "left" the verb and "left" the direction share an id, they start from the same row, and only the layers above can separate them by using the neighbouring tokens. The table also gives an answer only for ids that exist. A token added to the vocabulary after training has a row that no example has shaped.
+The lookup depends on the id alone. If "left" the verb and "left" the direction share an id, they start from the same row, and only the layers above can separate them by using the neighbouring tokens. The table also gives an answer only for ids that exist. A token added to the vocabulary after training has a row that no example has shaped. If two tokens swap behaviour, check that the current ids match the training vocabulary.
 
 Closeness of rows should be read with care. The vectors are determined by the objective only as far as the rest of the network uses them. If the next operation multiplies by a learned matrix $W$, replacing $E$ by $ES$ and $W$ by $S^{-1}W$ for an invertible $S$ leaves the network unchanged and changes every cosine between rows. A tied output matrix, which uses the rows in dot products, removes part of this freedom.
 

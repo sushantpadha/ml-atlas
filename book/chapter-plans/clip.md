@@ -29,7 +29,7 @@ research:
 - classification: Zero-shot classification under a uniform prior
 - cost: Computational cost of the pairwise scores
 - variants: Alternative objectives and training designs
-- evidence: Transfer accuracy and scaling with compute
+- evidence: Transfer accuracy
 - shift: Robustness under natural distribution shift
 - failures: Word order and attribute binding
 - limits: Limits and open questions

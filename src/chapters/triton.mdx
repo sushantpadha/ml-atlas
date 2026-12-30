@@ -32,7 +32,7 @@ $$
 \underbrace{MN+M}_{\max}+\underbrace{2MN+M}_{\text{subtract}}+\underbrace{2MN}_{\exp}+\underbrace{MN+M}_{\text{sum}}+\underbrace{2MN+M}_{\text{divide}}=8MN+4M.
 $$
 
-A fused kernel reads each entry once and writes it once, $2MN$ words. For long rows the ratio is $4$. The Triton tutorial expects this factor of four and measures about that, $1405$ against $338$ GB/s for rows of $4096$.
+A fused kernel reads each entry once and writes it once, $2MN$ words. For long rows the ratio is $4$. The Triton tutorial expects this factor of four and measures about that, $1405$ against $338$ GB/s for rows of $4096$. PyTorch's built-in softmax, itself a single operation, reaches $1314$ GB/s in the same table, so the factor separates the fused kernel from the chain of five, not from the library.
 
 ~~~text
 program for one row:
@@ -105,7 +105,7 @@ Checked in the interpreter against ordinary attention for 50 tokens with tiles o
 
 Notice how the keys are loaded. The addresses form a tile of shape $[D,B]$, so the tile arrives transposed and is ready for the product. Triton has no separate notion of a matrix in memory. It has tiles of addresses, and you compute them.
 
-There are no barriers in this program and no shared memory. The compiler put them in. It also saw that neighbouring entries of a tile have neighbouring addresses, and arranged the loads to share packets.
+The program names no barrier and no shared memory. Placing them, and coalescing the loads, is the compiler's task ([OpenAI, 2021](https://openai.com/index/triton/)). We have not inspected what it generates for this kernel.
 
 </Section>
 
@@ -113,9 +113,9 @@ There are no barriers in this program and no shared memory. The compiler put the
 
 You still pick $B$. Too small and the keys are loaded too often. Too large and the tile needs more registers than there are, so values spill to device memory. Triton comes with a tool that times a list of settings and keeps the best one for each input size.
 
-You also choose the order in which programs run. The matmul tutorial groups output tiles so that neighbouring programs share input tiles in the L2 cache. For a $9$ by $9$ grid this cuts the tile loads from $90$ to $54$, and the tutorial saw more than $10\%$ gain on some hardware. The kernel itself does not change.
+You also choose the order in which programs run. The matmul tutorial groups output tiles so that neighbouring programs share input tiles in the L2 cache. With $9$ by $9$ tiles, the first $9$ output blocks need $90$ input blocks in row-major order and $54$ in grouped order. The tutorial reports more than $10\%$ gain on some hardware. The kernel itself does not change.
 
-And there is a ceiling. The third FlashAttention needed one team of warps to compute while another did its softmax. A model of one program per tile hides warps from you, so the authors wrote that kernel at a lower level. The fourth one reports up to $2.7$ times the speed of a Triton version on a B200. Use Triton for the first kernel that proves the idea. Go lower when you know which unit is idle.
+And there is a ceiling. The third FlashAttention lets one group of warps run matrix products while another computes a softmax, and is written with NVIDIA's CUTLASS primitives ([Shah et al., 2024](https://arxiv.org/pdf/2407.08608), sections 3 and 4). A program of one tile has no name for a group of warps. The authors of the fourth report a forward pass $2.1$ to $2.7$ times faster than a Triton version on a B200 in BF16 ([Dao et al., 2026](https://tridao.me/blog/2026/flash4/)). Use Triton for the first kernel that proves the idea. Go lower when you know which unit is idle.
 
 <details>
 <summary>Why must a tile dimension be fixed when the kernel is compiled?</summary>

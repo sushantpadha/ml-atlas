@@ -110,7 +110,7 @@ for (const c of book.chapters.filter(written)) {
   for (const [, id, title] of text.matchAll(
     /<Section\s+id="([^"]+)"\s+title="([^"]+)"/g,
   )) {
-    if (title === "Check yourself") continue;
+    if (/^Check your/.test(title)) continue;
     // A note such as "(main result)" is written by hand, so carry it over.
     const note =
       new RegExp(`^- ${id}: .*?( \\([^()]*\\))$`, "m").exec(old)?.[1] ?? "";

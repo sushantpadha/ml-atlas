@@ -21,7 +21,6 @@ research:
 - sources: Read the two formats
 - fixture: A fixture you can check by hand
 - hints: Graded hints
-- check: Check your understanding
 
 ## Old plan, to trim
 

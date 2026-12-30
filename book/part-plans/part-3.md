@@ -36,7 +36,7 @@ If the coordinates of a query and a key are independent with mean zero and varia
 A single attention head weights every feature of its output with the same weights. Several heads that split the model width, each with its own weights and mixed by one output matrix, lift this restriction without adding projection weights.
 - full, reviewed. Has text, exercises.
 - teaches: Multi-head attention, Induction head.
-- graph-edges: needs attention, matmul, shapes; needed by block, mqa, gqa, structured, a0; covered by block; same idea as low-rank; trades off with mqa.
+- graph-edges: needs attention, matmul, shapes; needed by block, mqa, gqa, mla, structured, a0; covered by block; same idea as low-rank; trades off with mqa.
 
 ## masks: Causal and padding masks
 
@@ -138,63 +138,63 @@ SwiGLU replaces the MLP's hidden layer by the product of two linear projections,
 
 ## mqa: Multi-query attention
 
-MQA shares one key head and one value head across all query heads.
+Multi-query attention keeps a query projection per head but lets all heads read one shared key and value projection. At fixed head width this divides the key-value cache by the number of heads, which speeds token-by-token decoding far more than training.
 - standard, reviewed. Has text, exercises.
 - teaches: Multi-query attention.
 - graph-edges: needs heads, attention; needed by gqa; covered by kv-cache; same idea as kv-cache; fixed by gqa; trades off with heads.
 
 ## gqa: Grouped-query attention
 
-GQA shares each key-value head among a group of query heads.
+Grouped-query attention splits the query heads into groups and gives each group one key and value head, so the cache scales with the number of groups. A trained multi-head model can be converted by averaging each group's key and value projections and training briefly.
 - standard, reviewed. Has text, exercises.
 - teaches: Grouped-query attention.
-- graph-edges: needs mqa, heads; needed by mla; covered by kv-cache; same idea as inheritance; fixes mqa; trades off with mla.
+- graph-edges: needs mqa, heads; covered by kv-cache; same idea as inheritance; fixes mqa; trades off with mla.
 
 ## mla: Multi-head latent attention
 
-MLA caches a lower-dimensional latent state and reconstructs head-specific key and value information when needed.
+Multi-head latent attention caches one short vector per token and lets each head derive its keys and values from it by learned matrices, scoring against the vector directly. This shrinks the cache many times at the cost of more arithmetic per cached token.
 - short, reviewed. Has text, exercises.
 - teaches: Multi-head latent attention.
-- graph-edges: needs gqa, attention; covered by kv-cache; same idea as low-rank, pca; trades off with gqa.
+- graph-edges: needs heads, attention; covered by kv-cache; same idea as low-rank, pca; trades off with gqa.
 
 ## sliding-window: Sliding-window attention
 
-Each query attends only to nearby positions, limiting interactions to a fixed window per token.
+Each query reads only itself and a fixed number of positions just before it, so the number of scored pairs grows linearly with the length, if the kernel skips the rest. Stacked layers reach further, but a path between two positions does not guarantee that information survives along it.
 - standard, reviewed. Has text, exercises.
 - teaches: Sliding-window attention.
 - graph-edges: needs attention, masks; needed by sparse-attention; covered by kv-cache, linear-attention; same idea as convolution.
 
 ## sparse-attention: Sparse attention
 
-A sparse pattern computes attention only for chosen query-key pairs, reducing work when the pattern stays sparse.
+A sparse pattern scores only chosen query-key pairs. A local-window layer followed by one that reads at intervals of about the square root of the length gives every earlier position a path to each later one with far fewer pairs, though a path does not mean a trained model uses it.
 - standard, reviewed. Has text, exercises.
 - teaches: Sparse attention.
 - graph-edges: needs sliding-window, attention; covered by linear-attention; same idea as moe.
 
 ## linear-attention: Linear attention
 
-A factorised positive kernel lets the model aggregate keys and values before applying each query, with a different normalisation from softmax attention.
+If the weight of a key is a dot product of nonnegative features of query and key, keys and values can be summed once before any query arrives, so cost grows linearly with length and causal decoding keeps a state of fixed size. This is a different kernel from softmax attention, and a fixed state cannot keep arbitrarily many tokens apart.
 - standard, reviewed. Has text, exercises.
 - teaches: Linear attention.
-- graph-edges: needs attention, kernel-regression; covers sliding-window, sparse-attention, state-space-models, hybrids; same idea as kernels, kernel-approximation, kernel-regression, rnn, state-space-models, attention-tiling.
+- graph-edges: needs attention; covers sliding-window, sparse-attention, state-space-models, hybrids; same idea as kernels, kernel-approximation, kernel-regression, rnn, state-space-models, attention-tiling.
 
 ## state-space-models: State space models
 
-A learned state update compresses past inputs, and structured versions support parallel training scans.
+A state space model keeps a fixed-size summary of past inputs, updated by a rule that is linear in that state, so a whole training sequence can be evaluated in parallel and decoding needs constant memory. A state with finitely many values cannot copy arbitrary sequences longer than it can encode.
 - standard, reviewed. Has text, exercises.
 - teaches: State space model.
-- graph-edges: needs rnn, matmul; needed by hybrids; covered by linear-attention; same idea as momentum, linear-attention, online-softmax, kv-cache.
+- graph-edges: needs matmul; needed by hybrids; covered by linear-attention; same idea as momentum, linear-attention, online-softmax, kv-cache.
 
 ## hybrids: Attention and state space hybrids
 
-Attention supplies direct content-based retrieval while state space layers carry history with bounded state size.
+A hybrid keeps full attention in a few layers and fixed-size state space layers in the rest, so its cache shrinks in proportion while some layers can still look up any earlier token. The saving is a constant factor, and the cache still grows with the text.
 - short, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs state-space-models, attention; covered by linear-attention; same idea as long-context.
 
 ## moe: Mixture of experts
 
-A router sends each token to a small subset of expert MLPs, so active compute grows slower than total parameters.
+A router sends each token to a few of many expert MLPs, so stored weights can grow while arithmetic per token stays fixed. This needs tokens spread evenly over experts, and all weights must still be held in memory.
 - standard, reviewed. Has text, exercises.
 - teaches: Mixture of experts.
 - graph-edges: needs transformer-mlp, softmax; needed by expert-parallel; covers expert-parallel; same idea as k-means, trees, attention, sparse-attention; generalises transformer-mlp.

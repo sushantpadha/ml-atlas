@@ -99,7 +99,7 @@ The gradients of the output define a kernel that governs training. In a certain 
 Take a nonnegative kernel-weighted average of training targets, normalized by the total weight.
 - full, reviewed. Has text, exercises.
 - teaches: Kernel regression, Leave-one-out.
-- graph-edges: needs kernels, expectation; needed by linear-attention; covered by attention; same idea as nearest-neighbours, attention, masks, linear-attention, temperature.
+- graph-edges: needs kernels, expectation; covered by attention; same idea as nearest-neighbours, attention, masks, linear-attention, temperature.
 
 ## nearest-neighbours: Nearest neighbours
 

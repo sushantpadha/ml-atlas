@@ -34,3 +34,26 @@ The text does not have these. `decoder-sampling` covers truncation and temperatu
 - `zhang-tradeoff`, sec. 3, pp. 3-4: local against global temperature.
 - `pml-book`, sec. 5.1, pp. 197-199: decision theory. `bishop`, sec. 13.2.5, pp. 649-651: Viterbi. `cs229`, pp. 206-207: sampling rules.
 - Not opened: MacKay sec. 4.4 (typicality), Lowerre 1976 (beam search), Goel and Byrne 2000, the min-p paper.
+
+## linear-attention
+
+The text does not have these. Part of the old plan's material now lives in `state-space-models` and `hybrids`.
+
+- `alman-song`, p. 3, theorems 1.3-1.4: hardness of approximating softmax attention. It assumes SETH, width d of order log n and entries of order sqrt(log n). It is not unconditional.
+- `performer`, pp. 3-6, lemmas 1-2: positive random features and their variance.
+- Mamba-2 relates a state space recurrence to a kind of attention. The relation does not cover every state space model, so state its restriction. `mamba2`, pp. 13-18 (recheck: the page numbers were shifted when first written).
+- `zoology`, pp. 4-8: recall in practice. `lra`: an early benchmark.
+- Murphy (`pml-book`), pp. 563-567, sec. 15.6: taxonomy. Bishop, sec. 13.3: linear dynamical systems.
+
+## moe
+
+The text does not have these.
+
+- In the classical mixture likelihood the gradient of the gate score of expert i is g_i - r_i, the prior minus the responsibility. An expert that explains the data better than the others gains more gate weight.
+- Modern layers sum gated outputs inside a network, so the 1991 likelihood argument does not transfer directly. Hard selection does the separating.
+- The Poisson overflow figures in the text assume independent routing. Real routing is correlated within a sequence, so overflow is worse.
+- "Seven times faster" in the Switch paper is time to a fixed quality against T5-Base.
+- The scaling limits of Clark et al. come from fixed data and early routers. Look for a later study that revises them.
+- `moe-scaling`, pp. 5-10: gains shrink as the base model grows.
+- `deepseekv3`, p. 9, eq. 16: balance by adjusting a bias. `gshard`, pp. 4-6.
+- Bishop, pp. 692-694, sec. 14.5.3, and Murphy (`pml-book`), pp. 491-494, sec. 13.6.2: the classical model.

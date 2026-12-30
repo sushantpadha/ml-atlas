@@ -15,6 +15,8 @@ I made these while you slept. Each one can be reversed.
 | 9 | The bibliography page shows ids such as `adamw` in place of numbers such as `1.2.805`. | A number changes when a source becomes core, so it is a second name that can go out of date. | The old numbers stay in git history |
 | 10 | When two surveys need the same result, the earlier one in book order proves it, unless a chapter-plan says otherwise. | The old rule used the order of a table that no longer exists. | Edit `docs/style/graph-edges.md` |
 | 11 | Every chapter gets a pack before it is drafted, and Connect is part of the workflow. | It follows from your approved steps. The old docs allowed writing without a pack and ran prompts only on request. | Edit `docs/workflow.md` |
+| 12 | Leftover details from old plans go in the pack, or in `book/packs/part-<n>-notes.md` when a chapter has no pack. | A review file is replaced by the next Check, and a few notes are not a pack. | |
+| 13 | Planned topics that the finished text lacks leave the plan and go on a list in `docs/next.md`. | The plan should match the text. | Pick the ones worth writing |
 
 ## Open questions
 

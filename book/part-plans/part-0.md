@@ -190,7 +190,7 @@ It adds a geometrically weighted sum of past gradients to each update.
 Adam divides a bias-corrected first-moment estimate by the square root of a bias-corrected second-moment estimate.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Hessian, Adam.
-- graph-edges: needs momentum, variance; needed by adamw; covers adamw, warmup; fixed by adamw.
+- graph-edges: needs momentum, variance; needed by adamw; covers adamw, warmup; same idea as moco; fixed by adamw.
 
 ## adamw: AdamW
 

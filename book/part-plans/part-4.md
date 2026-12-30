@@ -47,10 +47,10 @@ Two random crops of one image supply a pair, while views of other images compete
 
 ## moco: MoCo
 
-Queue keys across steps and update the key encoder slowly to limit drift.
+MoCo compares each query with a queue of keys from recent batches, so the number of negatives does not depend on the batch size. A slow moving average of the query encoder produces the keys, which keeps old and new keys comparable.
 - standard, reviewed. Has text.
 - teaches: MoCo, Momentum encoder, Exponential moving average.
-- graph-edges: needs infonce; needed by dino; covered by representation; trades off with simclr.
+- graph-edges: needs infonce; needed by dino; covered by representation; same idea as adam; trades off with simclr.
 
 ## dino: Self-distillation and DINO
 

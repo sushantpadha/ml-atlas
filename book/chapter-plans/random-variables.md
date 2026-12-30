@@ -11,7 +11,7 @@ graph-edges:
   needs: []
 research:
   pack: true
-  sources: [kolmogorov1933, grinstead-snell, murphy, durrett-probability, ross-probability, shafer-vovk06, miller-mathword]
+  sources: [kolmogorov1933, grinstead-snell, murphy, durrett-probability, ross-probability, shafer-vovk18, miller-mathword]
 ---
 
 ## Topics

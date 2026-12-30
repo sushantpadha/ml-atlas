@@ -2,7 +2,12 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { offline } from "./offline.ts";
 import { collectOccurrences } from "./tools/glossary-hits.ts";
-import { bibtex, bookFiles, citeSources } from "./tools/citations.ts";
+import {
+  bibtex,
+  bookFiles,
+  citeSources,
+  citingFolders,
+} from "./tools/citations.ts";
 import {
   exercisesDir,
   orderFile,
@@ -135,6 +140,23 @@ export default defineConfig({
           );
         }
         return "export default " + JSON.stringify(citeSources(book).list);
+      },
+      // Also reload for a file that did not exist at the last load, or is gone.
+      hotUpdate({ file, modules }) {
+        const inputs = [orderFile, sourcesFile, plansDir].concat(
+          citingFolders.map(([folder]) => folder),
+        );
+        const read = inputs.some(
+          (path) =>
+            file === resolve(path) || file.startsWith(resolve(path) + "/"),
+        );
+        if (!read) return;
+        const own = ["bibliography", "bibtex"].flatMap(
+          (name) =>
+            this.environment.moduleGraph.getModuleById("\0virtual:" + name) ??
+            [],
+        );
+        return [...modules, ...own];
       },
     },
     {

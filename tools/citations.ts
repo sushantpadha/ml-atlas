@@ -1,6 +1,7 @@
 // Works out from the book's files which chapters cite each source. The app's
 // Bibliography page and tools/bibliography.ts both use it, so the two agree.
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import {
   canonicalUrl,
   linkBase,
@@ -17,28 +18,60 @@ export type Listed = Source & {
   cited: boolean;
   cites: Citation[];
 };
-export type Unrecorded = { file: string; url: string };
+// A chapter link that cites no record. `sections` lists the records of the same
+// document when each of them is for another section of it.
+export type Unrecorded = { file: string; url: string; sections: string[] };
 
-const folders = [
+// Every file that may cite a source.
+export const citingFolders = [
   ["book/chapters", ".mdx"],
   ["book/packs", ".md"],
   ["book/reviews", ".md"],
   ["checks", ".py"],
 ];
-export const bookFiles = () =>
-  folders.flatMap(([folder, extension]) =>
-    readdirSync(folder)
+// With `tracked`, only the files git knows, so a draft left in the folder is not
+// checked before someone adds it.
+export function bookFiles(tracked = false) {
+  const known = tracked
+    ? new Set(
+        execFileSync("git", [
+          "ls-files",
+          "-z",
+          ...citingFolders.map(([f]) => f),
+        ])
+          .toString()
+          .split("\0"),
+      )
+    : undefined;
+  return citingFolders.flatMap(([folder, extension]) =>
+    (existsSync(folder) ? readdirSync(folder) : [])
       .filter((file) => file.endsWith(extension))
-      .map((file) => `${folder}/${file}`),
+      .map((file) => `${folder}/${file}`)
+      .filter((path) => !known || known.has(path)),
   );
+}
+
+// Where a link ends. As in Markdown, a ")" without a "(" before it closes the
+// link and is not part of it. Punctuation at the end belongs to the sentence.
+function destination(found: string) {
+  let open = 0;
+  let end = 0;
+  for (; end < found.length; end++) {
+    if (found[end] === "(") open++;
+    else if (found[end] === ")" && !open--) break;
+  }
+  return found.slice(0, end).replace(/[.,;:]+$/, "");
+}
 
 const linksIn = (text: string) =>
-  (text.match(/https?:\/\/[^\s"'<>`\\|\]\[{}*]+/g) ?? []).filter(
-    (url) =>
-      !/\/\/(localhost|127\.|www\.w3\.org)|\.\.\.|…|\$|arxiv\.org\/(abs|pdf)\/?$|arxiv\.org\/licenses/.test(
-        canonicalUrl(url),
-      ),
-  );
+  (text.match(/https?:\/\/[^\s"'<>`\\|\]\[{}*]+/g) ?? [])
+    .map(destination)
+    .filter(
+      (url) =>
+        !/\/\/(localhost|127\.|www\.w3\.org)|\.\.\.|…|\$|arxiv\.org\/(abs|pdf)\/?$|arxiv\.org\/licenses/.test(
+          canonicalUrl(url),
+        ),
+    );
 
 function sectionsOf(text: string) {
   const found = [
@@ -51,37 +84,37 @@ function sectionsOf(text: string) {
   }));
 }
 
-export function citeSources(book: Book) {
+export function citeSources(book: Book, files = bookFiles()) {
   const chapters = new Map(book.chapters.map((c) => [c.id, c]));
-  const byLink = new Map<string, string[]>();
-  for (const [id, { url }] of Object.entries(book.sources)) {
-    const base = linkBase(url);
-    byLink.set(base, [...(byLink.get(base) ?? []), id]);
-  }
+  // The addresses of each document, with the section each one names.
+  const byLink = new Map<string, { id: string; fragment: string }[]>();
+  for (const [id, { url, also = [] }] of Object.entries(book.sources))
+    for (const address of [url, ...also]) {
+      const base = linkBase(address);
+      const entry = { id, fragment: linkFragment(address) };
+      byLink.set(base, [...(byLink.get(base) ?? []), entry]);
+    }
 
-  // The records a link in one file means. Two records may share a document and
-  // name different sections of it. Then the link's own section decides, or else
-  // the sources the chapter lists.
-  function recordsFor(url: string, chapter: string) {
+  // The record of the link's own section, or else the record of the whole
+  // document. A record of another section is not cited.
+  function recordsFor(url: string) {
     const all = byLink.get(linkBase(url)) ?? [];
-    if (all.length < 2) return all;
-    const fragment = linkFragment(url);
-    const section = all.filter(
-      (id) => fragment && linkFragment(book.sources[id].url) === fragment,
-    );
-    if (section.length) return section;
-    const listed = chapters.get(chapter)?.sources ?? [];
-    const own = all.filter((id) => listed.includes(id));
-    return own.length ? own : all;
+    const at = (fragment: string) =>
+      all.filter((entry) => entry.fragment === fragment).map((e) => e.id);
+    const own = at(linkFragment(url));
+    return {
+      ids: own.length ? own : at(""),
+      sections: [...new Set(all.map((e) => e.id))],
+    };
   }
 
   // The records that a piece of a file cites by link or by <Cite id>, once per mention.
-  function mentions(text: string, chapter: string) {
-    const unrecorded: string[] = [];
+  function mentions(text: string) {
+    const unrecorded: Omit<Unrecorded, "file">[] = [];
     const ids = linksIn(text).flatMap((url) => {
-      const found = recordsFor(url, chapter);
-      if (!found.length) unrecorded.push(url);
-      return found;
+      const found = recordsFor(url);
+      if (!found.ids.length) unrecorded.push({ url, sections: found.sections });
+      return found.ids;
     });
     for (const [, id] of text.matchAll(/<Cite id="([^"]+)"/g))
       if (book.sources[id]) ids.push(id);
@@ -102,13 +135,13 @@ export function citeSources(book: Book) {
   const unrecorded: Unrecorded[] = [];
   const written = new Set<string>();
 
-  for (const file of bookFiles()) {
+  for (const file of files) {
     const name = file.replace(/^.*\//, "").replace(/\.\w+$/, "");
     const text = readFileSync(file, "utf8");
     const isChapter = file.startsWith("book/chapters/");
-    const all = mentions(text, name);
+    const all = mentions(text);
     if (isChapter)
-      unrecorded.push(...all.unrecorded.map((url) => ({ file, url })));
+      unrecorded.push(...all.unrecorded.map((link) => ({ file, ...link })));
     for (const id of all.ids) {
       const source = found.get(id)!;
       if (chapters.has(name)) source.topics.add(name);
@@ -118,7 +151,7 @@ export function citeSources(book: Book) {
     if (!isChapter || !chapters.has(name)) continue;
     written.add(name);
     for (const section of sectionsOf(text))
-      for (const id of mentions(section.body, name).ids)
+      for (const id of mentions(section.body).ids)
         found.get(id)!.cites.set(`${name}#${section.id}`, {
           chapter: name,
           section: section.id,
@@ -167,19 +200,14 @@ export function citeSources(book: Book) {
   return { list, unrecorded };
 }
 
-function escapeLatex(text: string): string {
-  return text
-    .replace(/\\/g, "\\textbackslash{}")
-    .replace(/&/g, "\\&")
-    .replace(/%/g, "\\%")
-    .replace(/\$/g, "\\$")
-    .replace(/#/g, "\\#")
-    .replace(/_/g, "\\_")
-    .replace(/\{/g, "\\{")
-    .replace(/\}/g, "\\}")
-    .replace(/~/g, "\\textasciitilde{}")
-    .replace(/\^/g, "\\textasciicircum{}");
-}
+const LATEX: Record<string, string> = {
+  "\\": "\\textbackslash{}",
+  "~": "\\textasciitilde{}",
+  "^": "\\textasciicircum{}",
+};
+// One pass, so the braces that one replacement adds are not escaped again.
+const escapeLatex = (text: string) =>
+  text.replace(/[\\&%$#_{}~^]/g, (c) => LATEX[c] ?? "\\" + c);
 
 const ORGANISATION =
   /\/|\b(contributors|authors|foundation|foundations|commons|institute|university|labs?|research|group|team|project|nvidia|openai|anthropic|deepmind|google|meta|microsoft|pytorch|jax|hugging\s*face|triton|epoch\s*ai|royal\s*holloway|common\s*crawl|creative\s*commons)\b/i;

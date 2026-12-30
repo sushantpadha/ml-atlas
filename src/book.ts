@@ -48,6 +48,8 @@ export type Source = {
   authors?: string;
   year?: number;
   url: string;
+  // Other addresses of the same work. A link to any of them cites this source.
+  also?: string[];
   tag: (typeof tags)[number];
   opened: string;
   bestFor?: string;
@@ -262,20 +264,24 @@ function readSources(): Record<string, Source> {
       "authors?": "text",
       "year?": "number",
       url: "text",
+      "also?": "list",
       tag: "text",
       opened: "text",
       "bestFor?": "text",
       "file?": "text",
     });
-    const { title, year, url, tag, opened, file } = source;
+    const { title, year, url, also = [], tag, opened, file } = source;
     const fail = (problem: string) => {
       throw Error(`${where}: ${problem}`);
     };
-    if (!/^https?:\/\/[\w-]+(\.[\w-]+)+\S*$/.test(url)) fail("bad url " + url);
+    const urls = [url, ...also];
+    for (const address of urls)
+      if (!/^https?:\/\/[\w-]+(\.[\w-]+)+\S*$/.test(address))
+        fail("bad url " + address);
     if (
-      /file:\/\/|\/home\/dietcoke|\/mnt\/(data|linuxdata)\//.test(url + title)
+      /file:\/\/|\/home\/dietcoke|\/mnt\/(data|linuxdata)\//.test(urls + title)
     )
-      fail("local path in the title or url");
+      fail("local path in the title or a url");
     if (!tags.includes(tag)) fail(`tag must be one of ${tags.join(", ")}`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(opened) || opened > today)
       fail("opened must be a past date as YYYY-MM-DD");
@@ -287,10 +293,12 @@ function readSources(): Record<string, Source> {
       fail("bad year " + year);
     if (file && /^\/|^library\/|(^|\/)\.\.(\/|$)/.test(file))
       fail("file is a path under library/, such as books/name.pdf");
-    const link = linkBase(url) + "#" + linkFragment(url);
-    const other = links.get(link);
-    if (other) fail(`same link as ${other}: ${url}`);
-    links.set(link, id);
+    for (const address of urls) {
+      const link = linkBase(address) + "#" + linkFragment(address);
+      const other = links.get(link);
+      if (other) fail(`same link as ${other}: ${address}`);
+      links.set(link, id);
+    }
   }
   return sources as Record<string, Source>;
 }

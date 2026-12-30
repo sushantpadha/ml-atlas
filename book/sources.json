@@ -171,7 +171,10 @@
     "tag": "book",
     "opened": "2026-12-28",
     "bestFor": "Linear maps, probability and optimisation",
-    "file": "papers/mmlbook/paper.pdf"
+    "file": "papers/mmlbook/paper.pdf",
+    "also": [
+      "https://mml-book.github.io/book/mml-book.pdf"
+    ]
   },
   "d2l": {
     "title": "Dive into Deep Learning",
@@ -199,7 +202,10 @@
     "tag": "book",
     "opened": "2026-12-29",
     "bestFor": "First principles of classical ML, with every derivation written out",
-    "file": "books/bishop.pdf"
+    "file": "books/bishop.pdf",
+    "also": [
+      "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf"
+    ]
   },
   "linreg": {
     "title": "Dive into Deep Learning, Linear Regression",
@@ -271,7 +277,10 @@
     "url": "https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "The soft margin and the first digit experiments"
+    "bestFor": "The soft margin and the first digit experiments",
+    "also": [
+      "https://link.springer.com/content/pdf/10.1007/BF00994018.pdf"
+    ]
   },
   "randomfeatures": {
     "title": "Random Features for Large-Scale Kernel Machines",
@@ -281,7 +290,10 @@
     "tag": "paper",
     "opened": "2026-12-29",
     "bestFor": "Section 3, trading an exact kernel for a short list of random features",
-    "file": "papers/rahimi07/rahimi07.pdf"
+    "file": "papers/rahimi07/rahimi07.pdf",
+    "also": [
+      "https://people.eecs.berkeley.edu/~brecht/papers/07.rah.rec.nips.pdf"
+    ]
   },
   "coverhart": {
     "title": "Nearest Neighbor Pattern Classification",
@@ -371,7 +383,10 @@
     "url": "https://doi.org/10.1214/aos/1013203451",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "Boosting as descent on predictions, with the effect of the learning rate"
+    "bestFor": "Boosting as descent on predictions, with the effect of the learning rate",
+    "also": [
+      "https://www.cse.cuhk.edu.hk/irwin.king/_media/presentations/2001_greedy_function_approximation_a_gradient_boosting_machine.pdf"
+    ]
   },
   "xgboost": {
     "title": "XGBoost: A Scalable Tree Boosting System",
@@ -611,7 +626,10 @@
     "url": "https://raw.githubusercontent.com/mlfoundations/open_clip/v2.32.0/README.md",
     "tag": "web",
     "opened": "2026-12-28",
-    "bestFor": "The Gradient accumulation section on accum-freq and its second forward pass"
+    "bestFor": "The Gradient accumulation section on accum-freq and its second forward pass",
+    "also": [
+      "https://github.com/mlfoundations/open_clip/blob/v2.32.0/README.md"
+    ]
   },
   "flash2": {
     "title": "FlashAttention-2",
@@ -856,7 +874,10 @@
     "tag": "book",
     "opened": "2026-12-28",
     "bestFor": "Post-training objectives and evaluation",
-    "file": "papers/rlhf-book/paper.pdf"
+    "file": "papers/rlhf-book/paper.pdf",
+    "also": [
+      "https://arxiv.org/abs/2504.12501"
+    ]
   },
   "softloss": {
     "title": "TinyCLIP soft loss",
@@ -865,7 +886,10 @@
     "url": "https://github.com/wkcn/TinyCLIP/blob/main/src/open_clip/clip_soft_loss.py",
     "tag": "code",
     "opened": "2026-12-28",
-    "bestFor": "The single_loss_fn target and the average_two_losses branch"
+    "bestFor": "The single_loss_fn target and the average_two_losses branch",
+    "also": [
+      "https://raw.githubusercontent.com/wkcn/TinyCLIP/main/src/open_clip/clip_soft_loss.py"
+    ]
   },
   "broadcast": {
     "title": "Broadcasting semantics",
@@ -1055,7 +1079,10 @@
     "url": "https://arxiv.org/pdf/1810.04805",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "Section 3 for the inputs and section 3.1 for the masking rule"
+    "bestFor": "Section 3 for the inputs and section 3.1 for the masking rule",
+    "also": [
+      "https://aclanthology.org/N19-1423/"
+    ]
   },
   "gpt2code": {
     "title": "GPT-2 source code",
@@ -1073,7 +1100,10 @@
     "url": "https://arxiv.org/pdf/1808.06226",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "Reversible tokenisation and the treatment of spaces"
+    "bestFor": "Reversible tokenisation and the treatment of spaces",
+    "also": [
+      "https://aclanthology.org/D18-2012.pdf"
+    ]
   },
   "unigram": {
     "title": "Subword Regularization",
@@ -1082,7 +1112,10 @@
     "url": "https://arxiv.org/pdf/1804.10959",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "The unigram model and the Viterbi search over cuts"
+    "bestFor": "The unigram model and the Viterbi search over cuts",
+    "also": [
+      "https://aclanthology.org/P18-1007.pdf"
+    ]
   },
   "bpe": {
     "title": "Neural Machine Translation of Rare Words with Subword Units",
@@ -1091,7 +1124,10 @@
     "url": "https://aclanthology.org/P16-1162.pdf",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "Section 3.2 for the merge algorithm"
+    "bestFor": "Section 3.2 for the merge algorithm",
+    "also": [
+      "https://arxiv.org/abs/1508.07909"
+    ]
   },
   "gnmt": {
     "title": "Google's Neural Machine Translation System",
@@ -1299,7 +1335,10 @@
     "url": "https://arxiv.org/pdf/2101.03961",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "Section 2 for capacity and the load balancing loss"
+    "bestFor": "Section 2 for capacity and the load balancing loss",
+    "also": [
+      "https://jmlr.org/papers/v23/21-0998.html"
+    ]
   },
   "sparsemoe": {
     "title": "Outrageously Large Neural Networks",
@@ -2175,7 +2214,10 @@
     "url": "https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/coco.py",
     "tag": "code",
     "opened": "2026-12-29",
-    "bestFor": "createIndex grouping by image_id"
+    "bestFor": "createIndex grouping by image_id",
+    "also": [
+      "https://raw.githubusercontent.com/cocodataset/cocoapi/master/PythonAPI/pycocotools/coco.py"
+    ]
   },
   "fitnets": {
     "title": "FitNets: Hints for Thin Deep Nets",
@@ -2373,7 +2415,11 @@
     "tag": "paper",
     "opened": "2026-12-29",
     "bestFor": "Theorem 3 on the limiting direction of logistic regression",
-    "file": "papers/soudry18/soudry18.pdf"
+    "file": "papers/soudry18/soudry18.pdf",
+    "also": [
+      "https://arxiv.org/abs/1710.10345",
+      "http://export.arxiv.org/pdf/1710.10345"
+    ]
   },
   "boser92": {
     "title": "A Training Algorithm for Optimal Margin Classifiers",
@@ -2382,7 +2428,11 @@
     "url": "https://web.archive.org/web/20240615035910id_/https://www.svms.org/training/BOGV92.pdf",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "Nonlinear optimal margin classifiers and the role of outliers"
+    "bestFor": "Nonlinear optimal margin classifiers and the role of outliers",
+    "also": [
+      "https://dl.acm.org/doi/pdf/10.1145/130385.130401",
+      "https://www.svms.org/training/BOGV92.pdf"
+    ]
   },
   "brown93": {
     "title": "The Mathematics of Statistical Machine Translation: Parameter Estimation",
@@ -2410,7 +2460,11 @@
     "url": "https://aclanthology.org/D15-1166.pdf",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "Dot-product scores and local windows"
+    "bestFor": "Dot-product scores and local windows",
+    "also": [
+      "https://arxiv.org/abs/1508.04025",
+      "https://export.arxiv.org/pdf/1508.04025"
+    ]
   },
   "memn2n": {
     "title": "End-To-End Memory Networks",
@@ -2443,11 +2497,14 @@
     "title": "Convex Optimization",
     "authors": "Boyd & Vandenberghe",
     "year": 2004,
-    "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=107",
+    "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
     "tag": "book",
     "opened": "2026-12-29",
     "bestFor": "Example 3.25 on negative entropy and log-sum-exp",
-    "file": "books/bv_cvxbook.pdf"
+    "file": "books/bv_cvxbook.pdf",
+    "also": [
+      "https://web.stanford.edu/~boyd/cvxbook/"
+    ]
   },
   "hopfield-all": {
     "title": "Hopfield Networks is All You Need",
@@ -2638,7 +2695,10 @@
     "tag": "paper",
     "opened": "2026-12-29",
     "bestFor": "Fitting a data density, normaliser included, by classifying data against noise",
-    "file": "papers/nce2010/paper.pdf"
+    "file": "papers/nce2010/paper.pdf",
+    "also": [
+      "http://proceedings.mlr.press/v9/gutmann10a/gutmann10a.pdf"
+    ]
   },
   "nca": {
     "title": "Neighbourhood Components Analysis",
@@ -2647,7 +2707,10 @@
     "url": "https://proceedings.neurips.cc/paper/2004/file/42fe880812925e520249e808937738d2-Paper.pdf",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "Equation 1 for a softmax over the other examples"
+    "bestFor": "Equation 1 for a softmax over the other examples",
+    "also": [
+      "https://proceedings.neurips.cc/paper_files/paper/2004/file/42fe880812925e520249e808937738d2-Paper.pdf"
+    ]
   },
   "npair": {
     "title": "Improved Deep Metric Learning with Multi-class N-pair Loss Objective",
@@ -2804,7 +2867,11 @@
     "url": "https://doi.org/10.1090/S0002-9947-1950-0051437-7",
     "tag": "paper",
     "opened": "2026-12-30",
-    "bestFor": "The general theory of reproducing kernels"
+    "bestFor": "The general theory of reproducing kernels",
+    "also": [
+      "https://www.ams.org/journals/tran/1950-068-03/S0002-9947-1950-0051437-7/S0002-9947-1950-0051437-7.pdf",
+      "https://www.ams.org/tran/1950-068-03/S0002-9947-1950-0051437-7/S0002-9947-1950-0051437-7.pdf"
+    ]
   },
   "hofmann08": {
     "title": "Kernel Methods in Machine Learning",
@@ -2859,7 +2926,10 @@
     "tag": "web",
     "opened": "2026-12-29",
     "bestFor": "Chapter 16, which functions are kernels",
-    "file": "books/ssbd.pdf"
+    "file": "books/ssbd.pdf",
+    "also": [
+      "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf"
+    ]
   },
   "murphy": {
     "title": "Probabilistic Machine Learning: An Introduction",
@@ -3112,7 +3182,10 @@
     "url": "https://arxiv.org/pdf/1811.03600",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "Steps to target against batch size with retuning at every size"
+    "bestFor": "Steps to target against batch size with retuning at every size",
+    "also": [
+      "https://jmlr.org/papers/v20/18-789.html"
+    ]
   },
   "mccandlish18": {
     "title": "An Empirical Model of Large-Batch Training",
@@ -3221,7 +3294,11 @@
     "url": "https://www.columbia.edu/~ww2040/8100F16/RM51.pdf",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "The original root-finding iteration"
+    "bestFor": "The original root-finding iteration",
+    "also": [
+      "https://projecteuclid.org/download/pdf_1/euclid.aoms/1177729586",
+      "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-22/issue-3/A-Stochastic-Approximation-Method/10.1214/aoms/1177729586.pdf"
+    ]
   },
   "bucila-compression": {
     "title": "Model Compression",
@@ -3435,7 +3512,10 @@
     "url": "https://proceedings.neurips.cc/paper/1989/file/6c9882bbac1c7093bd25041881277658-Paper.pdf",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "Diagonal curvature saliency and the joint-deletion approximation"
+    "bestFor": "Diagonal curvature saliency and the joint-deletion approximation",
+    "also": [
+      "https://proceedings.neurips.cc/paper/1989/hash/6c9882bbac1c7093bd25041881277658-Abstract.html"
+    ]
   },
   "li-filters": {
     "title": "Pruning Filters for Efficient ConvNets",
@@ -3700,7 +3780,10 @@
     "url": "https://doi.org/10.1109/MM.2008.31",
     "tag": "paper",
     "opened": "2026-12-30",
-    "bestFor": "The introduction of SIMT and warp scheduling"
+    "bestFor": "The introduction of SIMT and warp scheduling",
+    "also": [
+      "https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/Arch/gpu.pdf"
+    ]
   },
   "lee10": {
     "title": "Debunking the 100X GPU vs. CPU Myth",
@@ -3709,7 +3792,10 @@
     "url": "https://doi.org/10.1145/1815961.1816021",
     "tag": "paper",
     "opened": "2026-12-30",
-    "bestFor": "Fourteen kernels tuned on both a CPU and a GPU"
+    "bestFor": "Fourteen kernels tuned on both a CPU and a GPU",
+    "also": [
+      "https://www.cs.umd.edu/class/fall2019/cmsc714/readings/Lee-GPU.pdf"
+    ]
   },
   "fung07": {
     "title": "Dynamic Warp Formation and Scheduling for Efficient GPU Control Flow",
@@ -3905,7 +3991,7 @@
     "title": "A Tight I/O Lower Bound for Matrix Multiplication",
     "authors": "Smith et al.",
     "year": 2019,
-    "url": "https://arxiv.org/abs/1702.02017",
+    "url": "https://arxiv.org/abs/1702.02017v2",
     "tag": "paper",
     "opened": "2026-12-29",
     "bestFor": "Section 3 for the traffic lower bound, section 4 for schedules that attain it"
@@ -3975,7 +4061,7 @@
   },
   "tranphong19": {
     "title": "On the Convergence Proof of AMSGrad and a New Version",
-    "authors": "Tran & Phong",
+    "authors": "Tran & Le",
     "year": 2019,
     "url": "https://arxiv.org/pdf/1904.03590",
     "tag": "paper",
@@ -4007,7 +4093,10 @@
     "url": "https://github.com/pytorch/pytorch/blob/main/torch/optim/adam.py",
     "tag": "code",
     "opened": "2026-12-29",
-    "bestFor": "The decoupled decay line, multiplied by the learning rate"
+    "bestFor": "The decoupled decay line, multiplied by the learning rate",
+    "also": [
+      "https://raw.githubusercontent.com/pytorch/pytorch/main/torch/optim/adam.py"
+    ]
   },
   "torch-adamw-docs": {
     "title": "torch.optim.AdamW",
@@ -4239,7 +4328,12 @@
     "tag": "paper",
     "opened": "2026-12-29",
     "bestFor": "Likelihood and information",
-    "file": "papers/fisher22/paper.pdf"
+    "file": "papers/fisher22/paper.pdf",
+    "also": [
+      "http://hdl.handle.net/2440/15172",
+      "https://digital.library.adelaide.edu.au/dspace/bitstream/2440/15172/1/18.pdf",
+      "https://royalsocietypublishing.org/doi/pdf/10.1098/rsta.1922.0009"
+    ]
   },
   "stigler-mle": {
     "title": "The Epic Story of Maximum Likelihood",
@@ -4277,7 +4371,10 @@
     "tag": "paper",
     "opened": "2026-12-29",
     "bestFor": "Reverse accumulation for rounding error",
-    "file": "papers/linnainmaa76-scan/paper.pdf"
+    "file": "papers/linnainmaa76-scan/paper.pdf",
+    "also": [
+      "https://link.springer.com/content/pdf/10.1007/BF01931367.pdf"
+    ]
   },
   "pytorch-autograd-docs": {
     "title": "Autograd mechanics",
@@ -4286,7 +4383,10 @@
     "url": "https://docs.pytorch.org/docs/stable/notes/autograd.html",
     "tag": "docs",
     "opened": "2026-12-30",
-    "bestFor": "Saved tensors and backward rules"
+    "bestFor": "Saved tensors and backward rules",
+    "also": [
+      "https://docs.pytorch.org/docs/stable/notes/autograd.md"
+    ]
   },
   "gruslys-bptt": {
     "title": "Memory-Efficient Backpropagation Through Time",
@@ -4386,7 +4486,10 @@
     "url": "https://sites.socsci.uci.edu/~rfutrell/teaching/itl-davis/readings/shannon1951prediction.pdf",
     "tag": "notes",
     "opened": "2026-12-30",
-    "bestFor": "Frequency estimates and guessing-based bounds on English entropy"
+    "bestFor": "Frequency estimates and guessing-based bounds on English entropy",
+    "also": [
+      "https://www.princeton.edu/~wbialek/rome/refs/shannon_51.pdf"
+    ]
   },
   "hartley28": {
     "title": "Transmission of Information",
@@ -4422,7 +4525,10 @@
     "url": "https://doi.org/10.3390/e10030261",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "The history of entropy and alternative axiom systems"
+    "bestFor": "The history of entropy and alternative axiom systems",
+    "also": [
+      "https://mdpi-res.com/d_attachment/entropy/entropy-10-00261/article_deploy/entropy-10-00261.pdf"
+    ]
   },
   "paninski03": {
     "title": "Estimation of Entropy and Mutual Information",
@@ -4719,7 +4825,10 @@
     "url": "http://yann.lecun.com/exdb/publis/pdf/lecun-98b.pdf",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "Section 4.6 on weight scale"
+    "bestFor": "Section 4.6 on weight scale",
+    "also": [
+      "https://cseweb.ucsd.edu/classes/wi08/cse253/Handouts/lecun-98b.pdf"
+    ]
   },
   "preact": {
     "title": "Identity Mappings in Deep Residual Networks",
@@ -4801,7 +4910,11 @@
     "url": "https://doi.org/10.1214/aos/1176345451",
     "tag": "paper",
     "opened": "2026-12-30",
-    "bestFor": "Priority between Legendre and Gauss"
+    "bestFor": "Priority between Legendre and Gauss",
+    "also": [
+      "https://projecteuclid.org/download/pdf_1/euclid.aos/1176345451",
+      "https://projecteuclid.org/journals/annals-of-statistics/volume-9/issue-3/Gauss-and-the-Invention-of-Least-Squares/10.1214/aos/1176345451.pdf"
+    ]
   },
   "legendre05": {
     "title": "On the Method of Least Squares",
@@ -4829,7 +4942,13 @@
     "tag": "book",
     "opened": "2026-12-29",
     "bestFor": "Sections 3.4, 9.2, chapter 10 and section 15.3.4: ridge and lasso, trees, boosting, random forests",
-    "file": "papers/esl-book/paper.pdf"
+    "file": "papers/esl-book/paper.pdf",
+    "also": [
+      "http://web.archive.org/web/20240901110131id_/https://hastie.su.domains/ElemStatLearn/printings/ESLII_print12_toc.pdf",
+      "http://web.archive.org/web/20240901110131/https://hastie.su.domains/ElemStatLearn/printings/ESLII_print12_toc.pdf",
+      "https://www.sas.upenn.edu/~fdiebold/NoHesitations/BookAdvanced.pdf",
+      "https://hastie.su.domains/ElemStatLearn/download.html"
+    ]
   },
   "zouhastie": {
     "title": "Regularization and variable selection via the elastic net",
@@ -4947,7 +5066,10 @@
     "url": "https://www.uio.no/studier/emner/matnat/math/STK9200/h21/efron_jasa1975.pdf",
     "tag": "paper",
     "opened": "2026-12-29",
-    "bestFor": "The Efficiency of Logistic Regression Compared to Normal Discriminant Analysis"
+    "bestFor": "The Efficiency of Logistic Regression Compared to Normal Discriminant Analysis",
+    "also": [
+      "https://www.jstor.org/stable/2285453"
+    ]
   },
   "kingzeng01": {
     "title": "Logistic Regression in Rare Events Data",
@@ -5093,6 +5215,14 @@
     "title": "The Sources of Kolmogorov's Grundbegriffe",
     "authors": "Shafer & Vovk",
     "year": 2006,
+    "url": "https://arxiv.org/abs/math/0606533",
+    "tag": "paper",
+    "opened": "2026-12-29"
+  },
+  "shafer-vovk18": {
+    "title": "The origins and legacy of Kolmogorov's Grundbegriffe",
+    "authors": "Shafer & Vovk",
+    "year": 2018,
     "url": "https://arxiv.org/abs/1802.06071",
     "tag": "paper",
     "opened": "2026-12-29",
@@ -5196,28 +5326,10 @@
     "opened": "2026-12-29"
   },
   "aclanthology2020": {
-    "title": "2020.acl-main.204.pdf (aclanthology.org)",
+    "title": "DeeBERT: Dynamic Early Exiting for Accelerating BERT Inference",
     "url": "https://aclanthology.org/2020.acl-main.204.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
-  },
-  "aclanthology2023": {
-    "title": "2023.acl-long.543 (aclanthology.org)",
-    "url": "https://aclanthology.org/2023.acl-long.543/",
-    "tag": "paper",
-    "opened": "2026-12-30"
-  },
-  "aclanthologyd18": {
-    "title": "D18-2012.pdf (aclanthology.org)",
-    "url": "https://aclanthology.org/D18-2012.pdf",
-    "tag": "paper",
-    "opened": "2026-12-30"
-  },
-  "aclanthologyd19": {
-    "title": "D19-1331 (aclanthology.org)",
-    "url": "https://aclanthology.org/D19-1331/",
-    "tag": "paper",
-    "opened": "2026-12-30"
   },
   "aclanthologyhmm": {
     "title": "HMM-Based Word Alignment in Statistical Translation",
@@ -5226,34 +5338,16 @@
     "opened": "2026-12-29"
   },
   "aclanthologyn04": {
-    "title": "N04-1022.pdf (aclanthology.org)",
+    "title": "Minimum Bayes-Risk Decoding for Statistical Machine Translation",
     "url": "https://aclanthology.org/N04-1022.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
-  },
-  "aclanthologyn19": {
-    "title": "N19-1423 (aclanthology.org)",
-    "url": "https://aclanthology.org/N19-1423/",
-    "tag": "paper",
-    "opened": "2026-12-30"
-  },
-  "aclanthologyp18": {
-    "title": "P18-1007.pdf (aclanthology.org)",
-    "url": "https://aclanthology.org/P18-1007.pdf",
-    "tag": "paper",
-    "opened": "2026-12-30"
   },
   "agarwal2019theory": {
     "title": "On the Theory of Policy Gradient Methods: Optimality, Approximation, and Distribution Shift",
     "authors": "Agarwal et al.",
     "year": 2019,
     "url": "https://arxiv.org/abs/1908.00261",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "aitnn": {
-    "title": "tnn-94-gradient.pdf (ai.dinfo.unifi.it)",
-    "url": "http://ai.dinfo.unifi.it/paolo/ps/tnn-94-gradient.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
@@ -5281,28 +5375,10 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "amss0002": {
-    "title": "S0002-9947-1950-0051437-7.pdf (www.ams.org)",
-    "url": "https://www.ams.org/journals/tran/1950-068-03/S0002-9947-1950-0051437-7/S0002-9947-1950-0051437-7.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "amss0002b": {
-    "title": "S0002-9947-1950-0051437-7.pdf (www.ams.org)",
-    "url": "https://www.ams.org/tran/1950-068-03/S0002-9947-1950-0051437-7/S0002-9947-1950-0051437-7.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "anthropicscaling": {
     "title": "Scaling Managed Agents with stable interfaces \\ Anthropic",
     "url": "https://www.anthropic.com/research/managed-agents",
     "tag": "blog",
-    "opened": "2026-12-29"
-  },
-  "appsaccounting": {
-    "title": "Accounting for Variance in Machine Learning Benchmarks",
-    "url": "https://apps.dtic.mil/sti/pdfs/ADA133112.pdf",
-    "tag": "paper",
     "opened": "2026-12-29"
   },
   "archivebogv92": {
@@ -5358,109 +5434,109 @@
     "opened": "2026-12-30"
   },
   "arxiv0401081": {
-    "title": "0401081 (arxiv.org)",
+    "title": "Higher string topology on general spaces",
     "url": "https://arxiv.org/pdf/math/0401081",
     "tag": "paper",
     "opened": "2026-12-29"
   },
   "arxiv0410063": {
-    "title": "0410063 (arxiv.org)",
+    "title": "Asymptotically Cylindrical Ricci-Flat Manifolds",
     "url": "https://arxiv.org/pdf/math/0410063",
     "tag": "paper",
     "opened": "2026-12-29"
   },
   "arxiv0410068": {
-    "title": "0410068 (arxiv.org)",
+    "title": "Combinatorial group theory and public key cryptography",
     "url": "https://arxiv.org/pdf/math/0410068",
     "tag": "paper",
     "opened": "2026-12-29"
   },
   "arxiv1306": {
-    "title": "1306.0543 (arxiv.org)",
+    "title": "Predicting Parameters in Deep Learning",
     "url": "https://arxiv.org/abs/1306.0543",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv1410": {
-    "title": "1410.5518 (arxiv.org)",
+    "title": "On Symmetric and Asymmetric LSHs for Inner Product Search",
     "url": "https://arxiv.org/abs/1410.5518",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv1502": {
-    "title": "1502.02551 (arxiv.org)",
+    "title": "Deep Learning with Limited Numerical Precision",
     "url": "https://arxiv.org/abs/1502.02551",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv1612": {
-    "title": "1612.08083 (arxiv.org)",
+    "title": "Language Modeling with Gated Convolutional Networks",
     "url": "https://arxiv.org/abs/1612.08083",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv1905": {
-    "title": "1905.12322 (arxiv.org)",
+    "title": "A Study of BFLOAT16 for Deep Learning Training",
     "url": "https://arxiv.org/abs/1905.12322",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv2006": {
-    "title": "2006.15704 (arxiv.org)",
+    "title": "PyTorch Distributed: Experiences on Accelerating Data Parallel Training",
     "url": "https://arxiv.org/abs/2006.15704",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv2102": {
-    "title": "2102.13196 (arxiv.org)",
+    "title": "Named Tensor Notation",
     "url": "https://arxiv.org/abs/2102.13196",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv2107": {
-    "title": "2107.03374 (arxiv.org)",
+    "title": "Evaluating Large Language Models Trained on Code",
     "url": "https://arxiv.org/abs/2107.03374",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv2109": {
-    "title": "2109.01652 (arxiv.org)",
+    "title": "Finetuned Language Models Are Zero-Shot Learners",
     "url": "https://arxiv.org/abs/2109.01652",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv2210": {
-    "title": "2210.17323 (arxiv.org)",
+    "title": "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers",
     "url": "https://arxiv.org/abs/2210.17323",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv2211": {
-    "title": "2211.10438 (arxiv.org)",
+    "title": "SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models",
     "url": "https://arxiv.org/abs/2211.10438",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv2301": {
-    "title": "2301.12597 (arxiv.org)",
+    "title": "BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models",
     "url": "https://arxiv.org/abs/2301.12597",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv2305": {
-    "title": "2305.14314 (arxiv.org)",
+    "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
     "url": "https://arxiv.org/abs/2305.14314",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv2403": {
-    "title": "2403.05440 (arxiv.org)",
+    "title": "Is Cosine-Similarity of Embeddings Really About Similarity?",
     "url": "https://arxiv.org/abs/2403.05440",
     "tag": "paper",
     "opened": "2026-12-30"
   },
   "arxiv2603": {
-    "title": "2603.05451 (arxiv.org)",
+    "title": "FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling",
     "url": "https://arxiv.org/abs/2603.05451",
     "tag": "paper",
     "opened": "2026-12-30"
@@ -5631,14 +5707,6 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "bishop2006patternb": {
-    "title": "Pattern Recognition and Machine Learning",
-    "authors": "Bishop",
-    "year": 2006,
-    "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf",
-    "tag": "book",
-    "opened": "2026-12-30"
-  },
   "bjorck2018understanding": {
     "title": "Understanding Batch Normalization",
     "authors": "Bjorck et al.",
@@ -5787,19 +5855,24 @@
     "opened": "2026-12-29"
   },
   "comptnn": {
-    "title": "tnn-94-gradient.pdf (www.comp.hkbu.edu.hk)",
+    "title": "Learning Long-Term Dependencies with Gradient Descent is Difficult",
     "url": "https://www.comp.hkbu.edu.hk/~markus/teaching/comp7650/tnn-94-gradient.pdf",
     "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "http://www.iro.umontreal.ca/~lisa/pointeurs/ieeetrnn94.pdf",
+      "http://ai.dinfo.unifi.it/paolo/ps/tnn-94-gradient.pdf",
+      "https://www.researchgate.net/profile/Yoshua-Bengio/publication/5583935_Learning_long-term_dependencies_with_gradient_descent_is_difficult/links/546b702d0cf2397f7831c03d.pdf"
+    ]
   },
   "core82480337": {
-    "title": "82480337.pdf (core.ac.uk)",
+    "title": "Knot invariants from Virasoro related representation and pretzel knots",
     "url": "https://core.ac.uk/download/pdf/82480337.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
   "core82737229": {
-    "title": "82737229.pdf (core.ac.uk)",
+    "title": "13th International Congress on Infectious Diseases Abstracts, Poster Presentations",
     "url": "https://core.ac.uk/download/pdf/82737229.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
@@ -5819,10 +5892,14 @@
     "opened": "2026-12-29"
   },
   "cpsctr222": {
-    "title": "tr222.pdf (cpsc.yale.edu)",
+    "title": "Algorithms for Computing the Sample Variance: Analysis and Recommendations",
     "url": "https://cpsc.yale.edu/sites/default/files/files/tr222.pdf",
     "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://www.cs.yale.edu/publications/techreports/tr222.pdf",
+      "https://apps.dtic.mil/sti/pdfs/ADA133112.pdf"
+    ]
   },
   "creativecommonsdeed": {
     "title": "Deed - Attribution 4.0 International - Creative Commons",
@@ -5837,38 +5914,23 @@
     "tag": "web",
     "opened": "2026-12-30"
   },
-  "csdebunking": {
-    "title": "Debunking the 100X GPU vs. CPU Myth: An Evaluation of Throughput Computing on CPU and GPU",
-    "url": "https://www.cs.umd.edu/class/fall2019/cmsc714/readings/Lee-GPU.pdf",
-    "tag": "notes",
-    "opened": "2026-12-29"
-  },
-  "cseweblecun": {
-    "title": "lecun-98b.pdf (cseweb.ucsd.edu)",
-    "url": "https://cseweb.ucsd.edu/classes/wi08/cse253/Handouts/lecun-98b.pdf",
-    "tag": "notes",
-    "opened": "2026-12-29"
-  },
   "csiemultisvm": {
-    "title": "multisvm.pdf (www.csie.ntu.edu.tw)",
+    "title": "A Comparison of Methods for Multi-class Support Vector Machines",
     "url": "https://www.csie.ntu.edu.tw/~cjlin/papers/multisvm.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
   "csjjnh91": {
-    "title": "jjnh91.pdf (www.cs.toronto.edu)",
+    "title": "Adaptive Mixtures of Local Experts",
     "url": "https://www.cs.toronto.edu/~hinton/absps/jjnh91.pdf",
     "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "csnaturebp": {
-    "title": "naturebp.pdf (www.cs.toronto.edu)",
-    "url": "https://www.cs.toronto.edu/~hinton/absps/naturebp.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://doi.org/10.1162/neco.1991.3.1.79"
+    ]
   },
   "csplatt": {
-    "title": "platt.pdf (www.cs.cornell.edu)",
+    "title": "Probabilistic Outputs for SVMs and Comparisons to Regularized Likelihood Methods",
     "url": "https://www.cs.cornell.edu/courses/cs678/2007sp/platt.pdf",
     "tag": "notes",
     "opened": "2026-12-29"
@@ -5880,16 +5942,14 @@
     "opened": "2026-12-29"
   },
   "csshalevsisrco10": {
-    "title": "ShalevSiSrCo10.pdf (www.cs.huji.ac.il)",
+    "title": "Pegasos: Primal Estimated sub-GrAdient SOlver for SVM",
     "url": "https://www.cs.huji.ac.il/~shais/papers/ShalevSiSrCo10.pdf",
     "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "cstr222": {
-    "title": "tr222.pdf (www.cs.yale.edu)",
-    "url": "https://www.cs.yale.edu/publications/techreports/tr222.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://home.ttic.edu/~nati/Publications/PegasosMPB.pdf",
+      "https://ttic.uchicago.edu/~nati/Publications/PegasosMPB.pdf"
+    ]
   },
   "d2lprobability": {
     "title": "1.6 Probability and Statistics – Dive into Deep Learning",
@@ -5935,12 +5995,6 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "digital18": {
-    "title": "18.pdf (digital.library.adelaide.edu.au)",
-    "url": "https://digital.library.adelaide.edu.au/dspace/bitstream/2440/15172/1/18.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "digitalpdf": {
     "title": "9.pdf (digital.library.adelaide.edu.au)",
     "url": "https://digital.library.adelaide.edu.au/dspace/bitstream/2440/15097/1/9.pdf",
@@ -5965,12 +6019,6 @@
     "tag": "notes",
     "opened": "2026-12-29"
   },
-  "dl130385": {
-    "title": "130385.130401 (dl.acm.org)",
-    "url": "https://dl.acm.org/doi/pdf/10.1145/130385.130401",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "dl355586": {
     "title": "355586.364791 (dl.acm.org)",
     "url": "https://dl.acm.org/doi/pdf/10.1145/355586.364791",
@@ -5983,12 +6031,6 @@
     "tag": "web",
     "opened": "2026-12-29"
   },
-  "docsautograd": {
-    "title": "autograd.md (docs.pytorch.org)",
-    "url": "https://docs.pytorch.org/docs/stable/notes/autograd.md",
-    "tag": "docs",
-    "opened": "2026-12-29"
-  },
   "docsautogradb": {
     "title": "autograd.html (docs.pytorch.org)",
     "url": "https://docs.pytorch.org/docs/2.16/notes/autograd.html",
@@ -5999,13 +6041,10 @@
     "title": "broadcasting.html (docs.pytorch.org)",
     "url": "https://docs.pytorch.org/docs/stable/notes/broadcasting.html",
     "tag": "docs",
-    "opened": "2026-12-28"
-  },
-  "docsbroadcastingb": {
-    "title": "broadcasting.html?trk=public_post_comment-text (docs.pytorch.org)",
-    "url": "https://docs.pytorch.org/docs/stable/notes/broadcasting.html?trk=public_post_comment-text",
-    "tag": "docs",
-    "opened": "2026-12-28"
+    "opened": "2026-12-28",
+    "also": [
+      "https://docs.pytorch.org/docs/stable/notes/broadcasting.html?trk=public_post_comment-text"
+    ]
   },
   "docscustom": {
     "title": "Custom derivative rules for JAX-transformable Python functions — JAX documentation",
@@ -6019,17 +6058,14 @@
     "tag": "docs",
     "opened": "2026-12-29"
   },
-  "docsgradcheck": {
-    "title": "gradcheck.md (docs.pytorch.org)",
-    "url": "https://docs.pytorch.org/docs/stable/notes/gradcheck.md",
-    "tag": "docs",
-    "opened": "2026-12-29"
-  },
   "docsgradcheckb": {
     "title": "gradcheck.html (docs.pytorch.org)",
     "url": "https://docs.pytorch.org/docs/stable/notes/gradcheck.html",
     "tag": "docs",
-    "opened": "2026-12-30"
+    "opened": "2026-12-30",
+    "also": [
+      "https://docs.pytorch.org/docs/stable/notes/gradcheck.md"
+    ]
   },
   "docsindex": {
     "title": "index.html (docs.nvidia.com)",
@@ -6089,19 +6125,10 @@
     "title": "088342305000000331 (doi.org)",
     "url": "https://doi.org/10.1214/088342305000000331",
     "tag": "paper",
-    "opened": "2026-12-30"
-  },
-  "doi0885": {
-    "title": "0885-064X(85)90026-3 (doi.org)",
-    "url": "https://doi.org/10.1016/0885-064X(85)90026-3",
-    "tag": "paper",
-    "opened": "2026-12-30"
-  },
-  "doi1176344689": {
-    "title": "1176344689 (doi.org)",
-    "url": "https://doi.org/10.1214/aos/1176344689",
-    "tag": "paper",
-    "opened": "2026-12-30"
+    "opened": "2026-12-30",
+    "also": [
+      "https://eprints.soton.ac.uk/34871/1/euclid.ss.1137076660.pdf"
+    ]
   },
   "doi1498765": {
     "title": "1498765.1498785 (doi.org)",
@@ -6125,25 +6152,30 @@
     "title": "Learning representations by back-propagating errors | Nature",
     "url": "https://doi.org/10.1038/323533a0",
     "tag": "paper",
-    "opened": "2026-12-30"
+    "opened": "2026-12-30",
+    "also": [
+      "https://www.cs.toronto.edu/~hinton/absps/naturebp.pdf",
+      "https://www.iro.umontreal.ca/~vincentp/ift3395/lectures/backprop_old.pdf",
+      "https://www.nature.com/articles/323533a0"
+    ]
   },
   "doimodern": {
-    "title": "A modern Gauss-Markov theorem",
+    "title": "Linearity of Unbiased Linear Model Estimators",
     "url": "https://doi.org/10.1080/00031305.2022.2076743",
     "tag": "paper",
-    "opened": "2026-12-30"
-  },
-  "doineco": {
-    "title": "neco.1991.3.1.79 (doi.org)",
-    "url": "https://doi.org/10.1162/neco.1991.3.1.79",
-    "tag": "paper",
-    "opened": "2026-12-30"
+    "opened": "2026-12-30",
+    "also": [
+      "https://lists.uniroma2.it/index.html/arc/datascience/2022-07/msg00002/Portnoy_2022_AmStat.pdf"
+    ]
   },
   "doiregression": {
     "title": "The regression analysis of binary sequences",
     "url": "https://doi.org/10.1111/j.2517-6161.1958.tb00292.x",
     "tag": "paper",
-    "opened": "2026-12-30"
+    "opened": "2026-12-30",
+    "also": [
+      "https://rss.onlinelibrary.wiley.com/doi/pdfdirect/10.1111/j.2517-6161.1958.tb00292.x"
+    ]
   },
   "doiunderstanding": {
     "title": "Understanding throughput-oriented architectures",
@@ -6152,13 +6184,13 @@
     "opened": "2026-12-30"
   },
   "dspaceaim": {
-    "title": "AIM-1599.pdf (dspace.mit.edu)",
+    "title": "Comparing Support Vector Machines with Gaussian Kernels to Radial Basis Function Classifiers",
     "url": "https://dspace.mit.edu/bitstream/handle/1721.1/7180/AIM-1599.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
   "dspaceswp": {
-    "title": "SWP-0901-02752210.pdf (dspace.mit.edu)",
+    "title": "The Hat Matrix in Regression and ANOVA",
     "url": "https://dspace.mit.edu/bitstream/handle/1721.1/1920/SWP-0901-02752210.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
@@ -6169,10 +6201,13 @@
     "year": 2022,
     "url": "https://arxiv.org/abs/2212.10502",
     "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://aclanthology.org/2023.acl-long.543/"
+    ]
   },
   "dundeecitypublication": {
-    "title": "publication_174.pdf (dundeecity.gov.uk)",
+    "title": "Local Authority Air Quality Updating and Screening Assessment",
     "url": "https://dundeecity.gov.uk/sites/default/files/publications/publication_174.pdf",
     "tag": "paper",
     "opened": "2026-12-30"
@@ -6193,17 +6228,20 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "economiayto0ontzoji6imlkijtzojq6iji2otiio3m6mzoiawrhijtzoju6ijgxndkzijtzoji6imvtijtoo3m6mtoiyyi7czo1oijjmdhmzci7fq": {
+  "economia-uniroma2": {
     "title": "YTo0OntzOjI6ImlkIjtzOjQ6IjI2OTIiO3M6MzoiaWRhIjtzOjU6IjgxNDkzIjtzOjI6ImVtIjtOO3M6MToiYyI7czo1OiJjMDhmZCI7fQ== (economia.uniroma2.it)",
     "url": "https://economia.uniroma2.it/corso/asset/YTo0OntzOjI6ImlkIjtzOjQ6IjI2OTIiO3M6MzoiaWRhIjtzOjU6IjgxNDkzIjtzOjI6ImVtIjtOO3M6MToiYyI7czo1OiJjMDhmZCI7fQ==",
     "tag": "web",
     "opened": "2026-12-29"
   },
   "eecs1985": {
-    "title": "1985-journal-of-complexity-kung.pdf (www.eecs.harvard.edu)",
+    "title": "Memory Requirements for Balanced Computer Architectures",
     "url": "https://www.eecs.harvard.edu/~htk/publication/1985-journal-of-complexity-kung.pdf",
     "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://doi.org/10.1016/0885-064X(85)90026-3"
+    ]
   },
   "eecscomplexity": {
     "title": "Complexity: The Red-Blue Pebble Game",
@@ -6233,28 +6271,10 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "eprintseuclid": {
-    "title": "euclid.ss.1137076660.pdf (eprints.soton.ac.uk)",
-    "url": "https://eprints.soton.ac.uk/34871/1/euclid.ss.1137076660.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "europepmcpmc3626058": {
     "title": "PMC3626058?pdf=render (europepmc.org)",
     "url": "https://europepmc.org/articles/PMC3626058?pdf=render",
     "tag": "blog",
-    "opened": "2026-12-29"
-  },
-  "export1508": {
-    "title": "1508.04025 (export.arxiv.org)",
-    "url": "https://export.arxiv.org/pdf/1508.04025",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "export1710": {
-    "title": "1710.10345 (export.arxiv.org)",
-    "url": "http://export.arxiv.org/pdf/1710.10345",
-    "tag": "paper",
     "opened": "2026-12-29"
   },
   "fang2022data": {
@@ -6282,7 +6302,7 @@
     "opened": "2026-12-29"
   },
   "filesej884401": {
-    "title": "EJ884401.pdf (files.eric.ed.gov)",
+    "title": "Scientific Literacy and Thailand Science Education",
     "url": "https://files.eric.ed.gov/fulltext/EJ884401.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
@@ -6319,14 +6339,6 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "friedman2001greedy": {
-    "title": "Greedy Function Approximation: A Gradient Boosting Machine",
-    "authors": "Friedman",
-    "year": 2001,
-    "url": "https://www.cse.cuhk.edu.hk/irwin.king/_media/presentations/2001_greedy_function_approximation_a_gradient_boosting_machine.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "frome2013devise": {
     "title": "DeViSE: A Deep Visual-Semantic Embedding Model",
     "authors": "Frome et al.",
@@ -6336,13 +6348,13 @@
     "opened": "2026-12-29"
   },
   "ftp40": {
-    "title": "40_lemarechal-claude.pdf (ftp.gwdg.de)",
+    "title": "Cauchy and the Gradient Method",
     "url": "https://ftp.gwdg.de/pub/EMIS/journals/DMJDMV/vol-ismp/40_lemarechal-claude.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
   "ftpr256": {
-    "title": "R256.pdf (ftp.cs.ucla.edu)",
+    "title": "Why There Is No Statistical Test for Confounding, Why Many Think There Is, and Why They Are Almost Right",
     "url": "https://ftp.cs.ucla.edu/pub/stat_ser/R256.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
@@ -6365,13 +6377,10 @@
     "title": "f540.item.r=.pdf (gallica.bnf.fr)",
     "url": "https://gallica.bnf.fr/ark:/12148/bpt6k2982c/f540.item.r=.pdf",
     "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "gallicaf540n3": {
-    "title": "f540n3.pdf (gallica.bnf.fr)",
-    "url": "https://gallica.bnf.fr/ark:/12148/bpt6k2982c/f540n3.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://gallica.bnf.fr/ark:/12148/bpt6k2982c/f540n3.pdf"
+    ]
   },
   "galtonregression": {
     "title": "Regression towards Mediocrity in Hereditary Stature",
@@ -6397,7 +6406,10 @@
     "title": "Cream/TinyCLIP/src/training/data.py at main · microsoft/Cream · GitHub",
     "url": "https://github.com/microsoft/Cream/blob/main/TinyCLIP/src/training/data.py",
     "tag": "code",
-    "opened": "2026-12-30"
+    "opened": "2026-12-30",
+    "also": [
+      "https://raw.githubusercontent.com/microsoft/Cream/main/TinyCLIP/src/training/data.py"
+    ]
   },
   "githubgithub": {
     "title": "GitHub - probml/pml-book: \"Probabilistic Machine Learning\" - a book series by Kevin Murphy · GitHub",
@@ -6409,7 +6421,10 @@
     "title": "llama/llama/model.py at main · meta-llama/llama · GitHub",
     "url": "https://github.com/meta-llama/llama/blob/main/llama/model.py",
     "tag": "code",
-    "opened": "2026-12-30"
+    "opened": "2026-12-30",
+    "also": [
+      "https://raw.githubusercontent.com/meta-llama/llama/main/llama/model.py"
+    ]
   },
   "githubloss": {
     "title": "loss.py (github.com)",
@@ -6427,13 +6442,19 @@
     "title": "transformers/src/transformers/models/llama/modeling_llama.py at main · huggingface/transformers · GitHub",
     "url": "https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/modeling_llama.py",
     "tag": "code",
-    "opened": "2026-12-30"
+    "opened": "2026-12-30",
+    "also": [
+      "https://raw.githubusercontent.com/huggingface/transformers/main/src/transformers/models/llama/modeling_llama.py"
+    ]
   },
   "githubtransformersb": {
     "title": "transformers/src/transformers/models/t5/modeling_t5.py at main · huggingface/transformers · GitHub",
     "url": "https://github.com/huggingface/transformers/blob/main/src/transformers/models/t5/modeling_t5.py",
     "tag": "code",
-    "opened": "2026-12-30"
+    "opened": "2026-12-30",
+    "also": [
+      "https://raw.githubusercontent.com/huggingface/transformers/main/src/transformers/models/t5/modeling_t5.py"
+    ]
   },
   "githubutils": {
     "title": "utils.py (github.com)",
@@ -6522,13 +6543,13 @@
     "opened": "2026-12-29"
   },
   "gwern1974": {
-    "title": "1974-werbos.pdf (gwern.net)",
+    "title": "Beyond Regression: New Tools for Prediction and Analysis in the Behavioral Sciences",
     "url": "https://gwern.net/doc/ai/nn/1974-werbos.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
   "gwern2015": {
-    "title": "2015-chervonenkis.pdf (gwern.net)",
+    "title": "Chervonenkis's Recollections",
     "url": "https://gwern.net/doc/ai/highleyman/2015-chervonenkis.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
@@ -6573,12 +6594,6 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "hastiedownload": {
-    "title": "download.html (hastie.su.domains)",
-    "url": "https://hastie.su.domains/ElemStatLearn/download.html",
-    "tag": "book",
-    "opened": "2026-12-29"
-  },
   "haviv2022transformer": {
     "title": "Transformer Language Models without Positional Encodings Still Learn Positional Information",
     "authors": "Haviv et al.",
@@ -6594,12 +6609,6 @@
     "url": "https://arxiv.org/abs/1902.06853",
     "tag": "paper",
     "opened": "2026-12-29"
-  },
-  "hdl15172": {
-    "title": "15172 (hdl.handle.net)",
-    "url": "http://hdl.handle.net/2440/15172",
-    "tag": "web",
-    "opened": "2026-12-30"
   },
   "he2019exposure": {
     "title": "Exposure Bias versus Self-Recovery: Are Distortions Really Incremental for Autoregressive Text Generation?",
@@ -6665,12 +6674,6 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "homepegasosmpb": {
-    "title": "PegasosMPB.pdf (home.ttic.edu)",
-    "url": "https://home.ttic.edu/~nati/Publications/PegasosMPB.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "homeplatt1999": {
     "title": "Platt1999.pdf (home.cs.colorado.edu)",
     "url": "https://home.cs.colorado.edu/~mozer/Teaching/syllabi/6622/papers/Platt1999.pdf",
@@ -6701,19 +6704,19 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "huggingface0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab": {
+  "hf-flan-t5-small": {
     "title": "0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab (huggingface.co)",
     "url": "https://huggingface.co/google/flan-t5-small/tree/0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab",
     "tag": "code",
     "opened": "2026-12-30"
   },
-  "huggingfacebb21a3c2b1656d60c6a8e920283bc40dabddadb8": {
+  "hf-dpr-ctx-encoder": {
     "title": "bb21a3c2b1656d60c6a8e920283bc40dabddadb8 (huggingface.co)",
     "url": "https://huggingface.co/facebook/dpr-ctx_encoder-single-nq-base/tree/bb21a3c2b1656d60c6a8e920283bc40dabddadb8",
     "tag": "code",
     "opened": "2026-12-30"
   },
-  "huggingfaced04a52f6d2f96c60117a925e8c24c4043a75f265": {
+  "hf-dpr-question-encoder": {
     "title": "d04a52f6d2f96c60117a925e8c24c4043a75f265 (huggingface.co)",
     "url": "https://huggingface.co/facebook/dpr-question_encoder-single-nq-base/tree/d04a52f6d2f96c60117a925e8c24c4043a75f265",
     "tag": "code",
@@ -6728,13 +6731,13 @@
     "opened": "2026-12-29"
   },
   "ics": {
-    "title": "CS-TR-79-773.pdf (i.stanford.edu)",
+    "title": "Updating Formulae and a Pairwise Algorithm for Computing Sample Variances",
     "url": "http://i.stanford.edu/pub/cstr/reports/cs/tr/79/773/CS-TR-79-773.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
   "incompleteideasrlbook2020": {
-    "title": "RLbook2020.pdf (incompleteideas.net)",
+    "title": "Reinforcement Learning: An Introduction",
     "url": "http://incompleteideas.net/book/RLbook2020.pdf",
     "tag": "book",
     "opened": "2026-12-29"
@@ -6761,20 +6764,8 @@
     "tag": "blog",
     "opened": "2026-12-29"
   },
-  "irobackprop": {
-    "title": "backprop_old.pdf (www.iro.umontreal.ca)",
-    "url": "https://www.iro.umontreal.ca/~vincentp/ift3395/lectures/backprop_old.pdf",
-    "tag": "notes",
-    "opened": "2026-12-29"
-  },
-  "iroieeetrnn94": {
-    "title": "ieeetrnn94.pdf (www.iro.umontreal.ca)",
-    "url": "http://www.iro.umontreal.ca/~lisa/pointeurs/ieeetrnn94.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "iscaarchiveli14c": {
-    "title": "li14c_interspeech.pdf (www.isca-archive.org)",
+    "title": "Automatic Recognition of Speaker Physical Load using Posterior Probability Based Features from Acoustic and Phonetic Tokens",
     "url": "https://www.isca-archive.org/interspeech_2014/li14c_interspeech.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
@@ -6812,37 +6803,25 @@
     "opened": "2026-12-29"
   },
   "jmlr15": {
-    "title": "15-374.pdf (jmlr.org)",
+    "title": "Are Random Forests Truly the Best Classifiers?",
     "url": "https://jmlr.org/papers/volume17/15-374/15-374.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "jmlr18": {
-    "title": "18-789.html (jmlr.org)",
-    "url": "https://jmlr.org/papers/v20/18-789.html",
-    "tag": "paper",
-    "opened": "2026-12-30"
-  },
-  "jmlr21": {
-    "title": "21-0998.html (jmlr.org)",
-    "url": "https://jmlr.org/papers/v23/21-0998.html",
-    "tag": "paper",
-    "opened": "2026-12-30"
-  },
   "jmlrcrammer01a": {
-    "title": "crammer01a.pdf (jmlr.org)",
+    "title": "On the Algorithmic Implementation of Multiclass Kernel-based Vector Machines",
     "url": "https://jmlr.org/papers/volume2/crammer01a/crammer01a.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
   "jmlrdelgado14a": {
-    "title": "delgado14a.pdf (jmlr.org)",
+    "title": "Do we Need Hundreds of Classifiers to Solve Real World Classification Problems?",
     "url": "https://jmlr.org/papers/volume15/delgado14a/delgado14a.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
   "jmlrgammerman15b": {
-    "title": "gammerman15b.pdf (jmlr.org)",
+    "title": "Alexey Chervonenkis's Bibliography: Introductory Comments",
     "url": "https://jmlr.org/papers/volume16/gammerman15b/gammerman15b.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
@@ -6854,7 +6833,7 @@
     "opened": "2026-12-29"
   },
   "jmlrrifkin04a": {
-    "title": "rifkin04a.pdf (jmlr.org)",
+    "title": "In Defense of One-Vs-All Classification",
     "url": "https://jmlr.org/papers/volume5/rifkin04a/rifkin04a.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
@@ -6886,12 +6865,6 @@
     "url": "https://arxiv.org/abs/1511.02251",
     "tag": "paper",
     "opened": "2026-12-29"
-  },
-  "jstor2285453": {
-    "title": "2285453 (www.jstor.org)",
-    "url": "https://www.jstor.org/stable/2285453",
-    "tag": "paper",
-    "opened": "2026-12-30"
   },
   "kakade2018provably": {
     "title": "Provably Correct Automatic Subdifferentiation for Qualified Programs",
@@ -6967,14 +6940,6 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "lambert2025reinforcement": {
-    "title": "Reinforcement Learning from Human Feedback",
-    "authors": "Lambert",
-    "year": 2025,
-    "url": "https://arxiv.org/abs/2504.12501",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "lee2018set": {
     "title": "Set Transformer: A Framework for Attention-based Permutation-Invariant Neural Networks",
     "authors": "Lee et al.",
@@ -6984,14 +6949,8 @@
     "opened": "2026-12-29"
   },
   "leonicpr": {
-    "title": "icpr-1994.pdf (leon.bottou.org)",
+    "title": "Comparison of Classifier Methods: A Case Study in Handwritten Digit Recognition",
     "url": "https://leon.bottou.org/publications/pdf/icpr-1994.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "levyomerneural": {
-    "title": "neural-word-embeddings-as-implicit-matrix-factorization.pdf (levyomer.wordpress.com)",
-    "url": "https://levyomer.wordpress.com/wp-content/uploads/2014/09/neural-word-embeddings-as-implicit-matrix-factorization.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
@@ -7073,33 +7032,9 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "link1012454411458": {
-    "title": "A:1012454411458.pdf (link.springer.com)",
-    "url": "https://link.springer.com/content/pdf/10.1023/A:1012454411458.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "link1015469627679": {
     "title": "A:1015469627679.pdf (link.springer.com)",
     "url": "https://link.springer.com/content/pdf/10.1023/A:1015469627679.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "linkbf00994018": {
-    "title": "BF00994018.pdf (link.springer.com)",
-    "url": "https://link.springer.com/content/pdf/10.1007/BF00994018.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "linkbf01931367": {
-    "title": "BF01931367.pdf (link.springer.com)",
-    "url": "https://link.springer.com/content/pdf/10.1007/BF01931367.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "listsportnoy": {
-    "title": "Portnoy_2022_AmStat.pdf (lists.uniroma2.it)",
-    "url": "https://lists.uniroma2.it/index.html/arc/datascience/2022-07/msg00002/Portnoy_2022_AmStat.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
@@ -7132,14 +7067,6 @@
     "url": "https://lucene.apache.org/core/9_12_3/core/org/apache/lucene/search/similarities/BM25Similarity.html",
     "tag": "web",
     "opened": "2026-12-30"
-  },
-  "luong2015effectiveb": {
-    "title": "Effective Approaches to Attention-based Neural Machine Translation",
-    "authors": "Luong et al.",
-    "year": 2015,
-    "url": "https://arxiv.org/abs/1508.04025",
-    "tag": "paper",
-    "opened": "2026-12-29"
   },
   "lyle2024normalization": {
     "title": "Normalization and effective learning rates in reinforcement learning",
@@ -7198,7 +7125,7 @@
     "opened": "2026-12-29"
   },
   "mathamerstat": {
-    "title": "AmerStat_37_242_Chan_Variance.pdf (www.math.pku.edu.cn)",
+    "title": "Algorithms for Computing the Sample Variance: Analysis and Recommendations",
     "url": "https://www.math.pku.edu.cn/teachers/litj/notes/numer_anal/AmerStat_37_242_Chan_Variance.pdf",
     "tag": "notes",
     "opened": "2026-12-29"
@@ -7243,12 +7170,6 @@
     "tag": "web",
     "opened": "2026-12-29"
   },
-  "mdpiresentropy": {
-    "title": "entropy-10-00261.pdf (mdpi-res.com)",
-    "url": "https://mdpi-res.com/d_attachment/entropy/entropy-10-00261/article_deploy/entropy-10-00261.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "mediatumdocument": {
     "title": "document.pdf (mediatum.ub.tum.de)",
     "url": "https://mediatum.ub.tum.de/doc/814768/document.pdf",
@@ -7272,10 +7193,14 @@
     "opened": "2026-12-29"
   },
   "microsofttr": {
-    "title": "tr-98-14.pdf (www.microsoft.com)",
+    "title": "Sequential Minimal Optimization: A Fast Algorithm for Training Support Vector Machines",
     "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-98-14.pdf",
     "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://web.iitd.ac.in/~sumeet/tr-98-14.pdf",
+      "http://research.microsoft.com/pubs/69644/tr-98-14.pdf"
+    ]
   },
   "mikolov2013distributed": {
     "title": "Distributed Representations of Words and Phrases and their Compositionality",
@@ -7306,19 +7231,6 @@
     "url": "https://arxiv.org/abs/1511.06422",
     "tag": "paper",
     "opened": "2026-12-29"
-  },
-  "mlfoundationsopen": {
-    "title": "open_clip/README.md at v2.32.0 · mlfoundations/open_clip · GitHub",
-    "authors": "ML Foundations",
-    "url": "https://github.com/mlfoundations/open_clip/blob/v2.32.0/README.md",
-    "tag": "code",
-    "opened": "2026-12-30"
-  },
-  "mmlbookmml": {
-    "title": "mml-book.pdf (mml-book.github.io)",
-    "url": "https://mml-book.github.io/book/mml-book.pdf",
-    "tag": "book",
-    "opened": "2026-12-28"
   },
   "mnih2012fast": {
     "title": "A Fast and Simple Algorithm for Training Neural Probabilistic Language Models",
@@ -7375,12 +7287,6 @@
     "url": "https://arxiv.org/abs/2003.01897",
     "tag": "paper",
     "opened": "2026-12-29"
-  },
-  "nature323533a0": {
-    "title": "323533a0 (www.nature.com)",
-    "url": "https://www.nature.com/articles/323533a0",
-    "tag": "blog",
-    "opened": "2026-12-30"
   },
   "natures41586": {
     "title": "s41586-020-2649-2 (www.nature.com)",
@@ -7443,7 +7349,7 @@
     "opened": "2026-12-30"
   },
   "nvidiat4": {
-    "title": "t4-tensor-core-datasheet-951643.pdf (www.nvidia.com)",
+    "title": "NVIDIA T4 Tensor Core GPU datasheet, March 2019",
     "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf",
     "tag": "paper",
     "opened": "2026-12-30"
@@ -7501,14 +7407,8 @@
     "opened": "2026-12-29"
   },
   "pagestr1063": {
-    "title": "tr1063.pdf (pages.stat.wisc.edu)",
+    "title": "Multicategory Support Vector Machines, Theory, and Application to the Classification of Microarray Data and Satellite Radiance Data",
     "url": "http://pages.stat.wisc.edu/~wahba/ftp1/tr1063.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "papersb78666971ceae55a8e87efb7cbfd9ad4": {
-    "title": "b78666971ceae55a8e87efb7cbfd9ad4-Paper.pdf (papers.nips.cc)",
-    "url": "https://papers.nips.cc/paper_files/paper/2014/file/b78666971ceae55a8e87efb7cbfd9ad4-Paper.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
@@ -7559,25 +7459,22 @@
     "opened": "2026-12-29"
   },
   "peopledecoste": {
-    "title": "decoste-scholkopf.pdf (people.eecs.berkeley.edu)",
+    "title": "Training Invariant Support Vector Machines",
     "url": "https://people.eecs.berkeley.edu/~malik/cs294/decoste-scholkopf.pdf",
     "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://link.springer.com/content/pdf/10.1023/A:1012454411458.pdf"
+    ]
   },
   "peoplefki": {
-    "title": "FKI-147-91ocr.pdf (people.idsia.ch)",
+    "title": "Learning to Control Fast-Weight Memories: An Alternative to Dynamic Recurrent Networks",
     "url": "https://people.idsia.ch/~juergen/FKI-147-91ocr.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "peoplegpu": {
-    "title": "gpu.pdf (people.cs.umass.edu)",
-    "url": "https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/Arch/gpu.pdf",
-    "tag": "notes",
-    "opened": "2026-12-29"
-  },
   "peoplekakadelangford": {
-    "title": "KakadeLangford-icml2002.pdf (people.eecs.berkeley.edu)",
+    "title": "Approximately Optimal Approximate Reinforcement Learning",
     "url": "https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/KakadeLangford-icml2002.pdf",
     "tag": "notes",
     "opened": "2026-12-29"
@@ -7594,14 +7491,8 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "peoplewaijor08": {
-    "title": "WaiJor08_FTML.pdf (people.eecs.berkeley.edu)",
-    "url": "https://people.eecs.berkeley.edu/~wainwrig/Papers/WaiJor08_FTML.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "peoplewilliams92simple": {
-    "title": "williams92simple.pdf (people.cs.umass.edu)",
+    "title": "Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning",
     "url": "https://people.cs.umass.edu/~barto/courses/cs687/williams92simple.pdf",
     "tag": "notes",
     "opened": "2026-12-29"
@@ -7622,39 +7513,21 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "princetonprediction": {
-    "title": "Prediction and Entropy of Printed English",
-    "url": "https://www.princeton.edu/~wbialek/rome/refs/shannon_51.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "probabilitybookblitzstein": {
     "title": "Blitzstein Hwang Probability.pdf - Google Drive",
     "url": "http://probabilitybook.net",
     "tag": "book",
     "opened": "2026-12-30"
   },
-  "proceedings0fe473396242072e84af286632d3f0ff": {
-    "title": "0fe473396242072e84af286632d3f0ff-Paper.pdf (proceedings.neurips.cc)",
+  "rosset03": {
+    "title": "Margin Maximizing Loss Functions",
     "url": "https://proceedings.neurips.cc/paper/2003/file/0fe473396242072e84af286632d3f0ff-Paper.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "proceedings42fe880812925e520249e808937738d2": {
-    "title": "42fe880812925e520249e808937738d2-Paper.pdf (proceedings.neurips.cc)",
-    "url": "https://proceedings.neurips.cc/paper_files/paper/2004/file/42fe880812925e520249e808937738d2-Paper.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "proceedingseaae339c4d89fc102edd9dbdb6a28915": {
-    "title": "eaae339c4d89fc102edd9dbdb6a28915-Paper.pdf (proceedings.nips.cc)",
+  "guyon92": {
+    "title": "Automatic Capacity Tuning of Very Large VC-dimension Classifiers",
     "url": "https://proceedings.nips.cc/paper_files/paper/1992/file/eaae339c4d89fc102edd9dbdb6a28915-Paper.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "proceedingsgutmann10a": {
-    "title": "gutmann10a.pdf (proceedings.mlr.press)",
-    "url": "http://proceedings.mlr.press/v9/gutmann10a/gutmann10a.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
@@ -7674,13 +7547,11 @@
     "title": "Neural Word Embedding as Implicit Matrix Factorization",
     "url": "https://proceedings.neurips.cc/paper/2014/file/feab05aa91085b7a8012516bc3533958-Paper.pdf",
     "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "proceedingsoptimal": {
-    "title": "Optimal Brain Damage",
-    "url": "https://proceedings.neurips.cc/paper/1989/hash/6c9882bbac1c7093bd25041881277658-Abstract.html",
-    "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://levyomer.wordpress.com/wp-content/uploads/2014/09/neural-word-embeddings-as-implicit-matrix-factorization.pdf",
+      "https://papers.nips.cc/paper_files/paper/2014/file/b78666971ceae55a8e87efb7cbfd9ad4-Paper.pdf"
+    ]
   },
   "proceedingspolicy": {
     "title": "Policy Gradient Methods for Reinforcement Learning with Function Approximation",
@@ -7710,31 +7581,19 @@
     "title": "1079120130 (projecteuclid.org)",
     "url": "https://projecteuclid.org/download/pdfview_1/euclid.aos/1079120130",
     "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "projecteuclid1079120130b": {
-    "title": "1079120130.pdf (projecteuclid.org)",
-    "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-32/issue-1/Statistical-behavior-and-consistency-of-classification-methods-based-on-convex/10.1214/aos/1079120130.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://projecteuclid.org/journals/annals-of-statistics/volume-32/issue-1/Statistical-behavior-and-consistency-of-classification-methods-based-on-convex/10.1214/aos/1079120130.pdf"
+    ]
   },
   "projecteuclid1176344689": {
     "title": "1176344689.pdf (projecteuclid.org)",
     "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-7/issue-3/Expected-Information-as-Expected-Utility/10.1214/aos/1176344689.pdf",
     "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "projecteuclid1176345451": {
-    "title": "1176345451 (projecteuclid.org)",
-    "url": "https://projecteuclid.org/download/pdf_1/euclid.aos/1176345451",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "projecteuclid1176345451b": {
-    "title": "1176345451.pdf (projecteuclid.org)",
-    "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-9/issue-3/Gauss-and-the-Invention-of-Least-Squares/10.1214/aos/1176345451.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://doi.org/10.1214/aos/1176344689"
+    ]
   },
   "projecteuclid1177729392": {
     "title": "1177729392.pdf (projecteuclid.org)",
@@ -7742,23 +7601,14 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "projecteuclid1177729586": {
-    "title": "1177729586 (projecteuclid.org)",
-    "url": "https://projecteuclid.org/download/pdf_1/euclid.aoms/1177729586",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "projecteuclid1177729586b": {
-    "title": "1177729586.pdf (projecteuclid.org)",
-    "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-22/issue-3/A-Stochastic-Approximation-Method/10.1214/aoms/1177729586.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "projecteuclid1200512988": {
     "title": "1200512988.pdf (projecteuclid.org)",
     "url": "https://projecteuclid.org/ebooks/berkeley-symposium-on-mathematical-statistics-and-probability/Proceedings-of-the-Fifth-Berkeley-Symposium-on-Mathematical-Statistics-and/chapter/The-behavior-of-maximum-likelihood-estimates-under-nonstandard-conditions/bsmsp/1200512988.pdf",
     "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://typeset.io/pdf/the-behavior-of-maximum-likelihood-estimates-under-2h7latfsw4.pdf"
+    ]
   },
   "pytorchtorch": {
     "title": "torch.nn.MultiheadAttention",
@@ -7798,14 +7648,6 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "rahimi2007random": {
-    "title": "Random Features for Large-Scale Kernel Machines",
-    "authors": "Rahimi & Recht",
-    "year": 2007,
-    "url": "https://people.eecs.berkeley.edu/~brecht/papers/07.rah.rec.nips.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "rakhlin2011making": {
     "title": "Making Gradient Descent Optimal for Strongly Convex Stochastic Optimization",
     "authors": "Rakhlin et al.",
@@ -7822,33 +7664,9 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "rawadam": {
-    "title": "adam.py (raw.githubusercontent.com)",
-    "url": "https://raw.githubusercontent.com/pytorch/pytorch/main/torch/optim/adam.py",
-    "tag": "web",
-    "opened": "2026-12-29"
-  },
   "rawadamw": {
     "title": "adamw.py (raw.githubusercontent.com)",
     "url": "https://raw.githubusercontent.com/pytorch/pytorch/main/torch/optim/adamw.py",
-    "tag": "web",
-    "opened": "2026-12-29"
-  },
-  "rawclip": {
-    "title": "clip_soft_loss.py (raw.githubusercontent.com)",
-    "url": "https://raw.githubusercontent.com/wkcn/TinyCLIP/main/src/open_clip/clip_soft_loss.py",
-    "tag": "web",
-    "opened": "2026-12-28"
-  },
-  "rawcoco": {
-    "title": "coco.py (raw.githubusercontent.com)",
-    "url": "https://raw.githubusercontent.com/cocodataset/cocoapi/master/PythonAPI/pycocotools/coco.py",
-    "tag": "web",
-    "opened": "2026-12-28"
-  },
-  "rawdata": {
-    "title": "data.py (raw.githubusercontent.com)",
-    "url": "https://raw.githubusercontent.com/microsoft/Cream/main/TinyCLIP/src/training/data.py",
     "tag": "web",
     "opened": "2026-12-29"
   },
@@ -7861,24 +7679,6 @@
   "rawmodel": {
     "title": "model_card.md (raw.githubusercontent.com)",
     "url": "https://raw.githubusercontent.com/openai/gpt-2/master/model_card.md",
-    "tag": "web",
-    "opened": "2026-12-29"
-  },
-  "rawmodelb": {
-    "title": "model.py (raw.githubusercontent.com)",
-    "url": "https://raw.githubusercontent.com/meta-llama/llama/main/llama/model.py",
-    "tag": "web",
-    "opened": "2026-12-29"
-  },
-  "rawmodeling": {
-    "title": "modeling_llama.py (raw.githubusercontent.com)",
-    "url": "https://raw.githubusercontent.com/huggingface/transformers/main/src/transformers/models/llama/modeling_llama.py",
-    "tag": "web",
-    "opened": "2026-12-29"
-  },
-  "rawmodelingb": {
-    "title": "modeling_t5.py (raw.githubusercontent.com)",
-    "url": "https://raw.githubusercontent.com/huggingface/transformers/main/src/transformers/models/t5/modeling_t5.py",
     "tag": "web",
     "opened": "2026-12-29"
   },
@@ -7902,23 +7702,11 @@
     "tag": "web",
     "opened": "2026-12-29"
   },
-  "researchgate546b702d0cf2397f7831c03d": {
-    "title": "546b702d0cf2397f7831c03d.pdf (www.researchgate.net)",
-    "url": "https://www.researchgate.net/profile/Yoshua-Bengio/publication/5583935_Learning_long-term_dependencies_with_gradient_descent_is_difficult/links/546b702d0cf2397f7831c03d.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "researchlow": {
     "title": "low-rank-matrix-factorization-for-deep-neural-network-training-with-high-dimensional-output-targets (research.ibm.com)",
     "url": "https://research.ibm.com/publications/low-rank-matrix-factorization-for-deep-neural-network-training-with-high-dimensional-output-targets",
     "tag": "web",
     "opened": "2026-12-30"
-  },
-  "researchmicrosoft": {
-    "title": "Microsoft Research – Emerging Technology, Computer, & Software Research",
-    "url": "http://research.microsoft.com/pubs/69644/tr-98-14.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
   },
   "robinson2020contrastive": {
     "title": "Contrastive Learning with Hard Negative Samples",
@@ -7948,18 +7736,6 @@
     "tag": "web",
     "opened": "2026-12-29"
   },
-  "royalsocietypublishingrstab": {
-    "title": "rsta.1922.0009 (royalsocietypublishing.org)",
-    "url": "https://royalsocietypublishing.org/doi/pdf/10.1098/rsta.1922.0009",
-    "tag": "web",
-    "opened": "2026-12-29"
-  },
-  "rss2517": {
-    "title": "j.2517-6161.1958.tb00292.x (rss.onlinelibrary.wiley.com)",
-    "url": "https://rss.onlinelibrary.wiley.com/doi/pdfdirect/10.1111/j.2517-6161.1958.tb00292.x",
-    "tag": "web",
-    "opened": "2026-12-29"
-  },
   "saha2024complexity": {
     "title": "The I/O Complexity of Attention, or How Optimal is Flash Attention?",
     "authors": "Saha & Ye",
@@ -7981,12 +7757,6 @@
     "authors": "Sariyildiz et al.",
     "year": 2020,
     "url": "https://arxiv.org/abs/2008.01392",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "sasbookadvanced": {
-    "title": "BookAdvanced.pdf (www.sas.upenn.edu)",
-    "url": "https://www.sas.upenn.edu/~fdiebold/NoHesitations/BookAdvanced.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
@@ -8066,14 +7836,6 @@
     "tag": "blog",
     "opened": "2026-12-29"
   },
-  "sennrich2015neural": {
-    "title": "Neural Machine Translation of Rare Words with Subword Units",
-    "authors": "Sennrich et al.",
-    "year": 2015,
-    "url": "https://arxiv.org/abs/1508.07909",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "serrano2019is": {
     "title": "Is Attention Interpretable?",
     "authors": "Serrano & Smith",
@@ -8083,18 +7845,10 @@
     "opened": "2026-12-29"
   },
   "sfericsfastweights": {
-    "title": "fastweights.pdf (sferics.idsia.ch)",
+    "title": "Learning to Control Fast-Weight Memories: An Alternative to Dynamic Recurrent Networks",
     "url": "https://sferics.idsia.ch/pub/juergen/fastweights.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
-  },
-  "shalevshwartz2014understanding": {
-    "title": "Understanding Machine Learning: From Theory to Algorithms",
-    "authors": "Shalev-Shwartz & Ben-David",
-    "year": 2014,
-    "url": "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf",
-    "tag": "book",
-    "opened": "2026-12-30"
   },
   "sharp2015translation": {
     "title": "Translation of Ludwig Boltzmann’s Paper “On the Relationship between the Second Fundamental Theorem of the Mechanical Theory of Heat and Probability Calculations Regarding the Conditions for Thermal E",
@@ -8128,36 +7882,31 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "soudry2017implicit": {
-    "title": "The Implicit Bias of Gradient Descent on Separable Data",
-    "authors": "Soudry et al.",
-    "year": 2017,
-    "url": "https://arxiv.org/abs/1710.10345",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "stahlberg2019nmt": {
     "title": "On NMT Search Errors and Model Errors: Cat Got Your Tongue?",
     "authors": "Stahlberg & Byrne",
     "year": 2019,
     "url": "https://arxiv.org/abs/1908.10090",
     "tag": "paper",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://aclanthology.org/D19-1331/"
+    ]
   },
   "stat638": {
-    "title": "638.pdf (www.stat.berkeley.edu)",
+    "title": "Convexity, Classification, and Risk Bounds",
     "url": "https://www.stat.berkeley.edu/~jordan/638.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
   "statbjm": {
-    "title": "bjm-ccrb-05.pdf (www.stat.berkeley.edu)",
+    "title": "Convexity, Classification, and Risk Bounds",
     "url": "https://www.stat.berkeley.edu/~bartlett/papers/bjm-ccrb-05.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
   "statistics649": {
-    "title": "649.pdf (statistics.berkeley.edu)",
+    "title": "Graphical Models, Exponential Families, and Variational Inference",
     "url": "https://statistics.berkeley.edu/sites/default/files/tech-reports/649.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
@@ -8189,12 +7938,6 @@
     "authors": "Sussillo & Abbott",
     "year": 2014,
     "url": "https://arxiv.org/abs/1412.6558",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "svmsbogv92": {
-    "title": "BOGV92.pdf (www.svms.org)",
-    "url": "https://www.svms.org/training/BOGV92.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
   },
@@ -8246,18 +7989,6 @@
     "tag": "paper",
     "opened": "2026-12-29"
   },
-  "tticpegasosmpb": {
-    "title": "PegasosMPB.pdf (ttic.uchicago.edu)",
-    "url": "https://ttic.uchicago.edu/~nati/Publications/PegasosMPB.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
-  "typesetbehavior": {
-    "title": "the-behavior-of-maximum-likelihood-estimates-under-2h7latfsw4.pdf (typeset.io)",
-    "url": "https://typeset.io/pdf/the-behavior-of-maximum-likelihood-estimates-under-2h7latfsw4.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
-  },
   "udandarao2024no": {
     "title": "No \"Zero-Shot\" Without Exponential Data: Pretraining Concept Frequency Determines Multimodal Model Performance",
     "authors": "Udandarao et al.",
@@ -8289,7 +8020,7 @@
     "opened": "2026-12-29"
   },
   "visionlecun98": {
-    "title": "Lecun98.pdf (vision.stanford.edu)",
+    "title": "Gradient-Based Learning Applied to Document Recognition",
     "url": "http://vision.stanford.edu/cs598_spring07/papers/Lecun98.pdf",
     "tag": "paper",
     "opened": "2026-12-29"
@@ -8300,7 +8031,10 @@
     "year": 2008,
     "url": "https://www.cs.columbia.edu/~blei/fogm/2023F/readings/WainwrightJordan2008.pdf",
     "tag": "notes",
-    "opened": "2026-12-29"
+    "opened": "2026-12-29",
+    "also": [
+      "https://people.eecs.berkeley.edu/~wainwrig/Papers/WaiJor08_FTML.pdf"
+    ]
   },
   "wan2020spherical": {
     "title": "Spherical Motion Dynamics: Learning Dynamics of Neural Network with Normalization, Weight Decay, and SGD",
@@ -8330,47 +8064,23 @@
     "tag": "paper",
     "opened": "2026-12-30"
   },
-  "webconvex": {
-    "title": "Convex Optimization – Boyd and Vandenberghe",
-    "url": "https://web.stanford.edu/~boyd/cvxbook/",
-    "tag": "book",
-    "opened": "2026-12-30"
-  },
   "webderivatives": {
     "title": "derivatives.html (web.vu.lt)",
     "url": "https://web.vu.lt/mif/s.jukna/tropical/derivatives.html",
     "tag": "web",
     "opened": "2026-12-29"
   },
-  "webeslii": {
-    "title": "ESLII_print12_toc.pdf (web.archive.org)",
-    "url": "http://web.archive.org/web/20240901110131id_/https://hastie.su.domains/ElemStatLearn/printings/ESLII_print12_toc.pdf",
-    "tag": "book",
-    "opened": "2026-12-29"
-  },
   "webmorgenstern": {
-    "title": "morgenstern.pdf (web.vu.lt)",
+    "title": "How to Compute Fast a Function and All Its Derivatives: A Variation on the Theorem of Baur-Strassen",
     "url": "https://web.vu.lt/mif/s.jukna/tropical/morgenstern.pdf",
     "tag": "paper",
     "opened": "2026-12-30"
-  },
-  "webtr": {
-    "title": "tr-98-14.pdf (web.iitd.ac.in)",
-    "url": "https://web.iitd.ac.in/~sumeet/tr-98-14.pdf",
-    "tag": "paper",
-    "opened": "2026-12-29"
   },
   "webwayback": {
     "title": "Wayback Machine",
     "url": "https://web.archive.org/web/2020id_",
     "tag": "web",
     "opened": "2026-12-29"
-  },
-  "webwaybackb": {
-    "title": "Wayback Machine",
-    "url": "http://web.archive.org/web/20240901110131/https://hastie.su.domains/ElemStatLearn/printings/ESLII_print12_toc.pdf",
-    "tag": "book",
-    "opened": "2026-12-30"
   },
   "welleck2020consistency": {
     "title": "Consistency of a Recurrent Language Model With Respect to Incomplete Decoding",
@@ -8606,7 +8316,7 @@
     "opened": "2026-12-29"
   },
   "yorklegendre2": {
-    "title": "legendre2.pdf (www.york.ac.uk)",
+    "title": "Nouvelles méthodes pour la détermination des orbites des comètes",
     "url": "https://www.york.ac.uk/depts/maths/histstat/legendre2.pdf",
     "tag": "paper",
     "opened": "2026-12-29"

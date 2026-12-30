@@ -8,7 +8,7 @@ Suppose that one of $K$ equally likely messages is chosen. Identifying it takes 
 
 We already have a measure of spread, the <Link id="variance">variance</Link>, but applying it to tokens, classes or captions requires choosing numerical values for them, and the result can depend on that choice. We want a number that depends only on the probabilities.
 
-> **Entropy.** $H(X)=\mathbb E[-\log p(X)]$: the average surprise of $X$, measured with its own law. It obeys $H(X,Y)=H(X)+H(Y\mid X)$, so uncertainty is paid one conditional step at a time.
+> **Entropy.** $H(X)=\mathbb E[-\log p(X)]$: the average surprise of $X$, measured with its own law. It obeys $H(X,Y)=H(X)+H(Y\mid X)$, so joint uncertainty is a sum of conditional uncertainties.
 
 The equally likely case is due to Hartley, who in 1928 proposed to measure information "based on physical as contrasted with psychological considerations", by the logarithm of the number of possible symbol sequences ([Hartley, 1928](https://monoskop.org/images/a/a6/Hartley_Ralph_VL_1928_Transmission_of_Information.pdf)). The formula with unequal probabilities was older in another subject. It is the entropy of Boltzmann and Gibbs in statistical mechanics ([Csiszar, 2008](https://doi.org/10.3390/e10030261)). [Shannon (1948)](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf) credited Nyquist and Hartley as his basis, asked for a measure of "choice or uncertainty" in a source, stated three requirements for it, and derived $-K\sum_ip_i\log p_i$ from them. He noted the resemblance to Boltzmann's $H$. He also wrote that the theorem was "in no way necessary for the present theory", and rested the definition on what could be done with it.
 

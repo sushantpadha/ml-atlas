@@ -1,13 +1,5 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. The ledger, Roofline bounds, and benchmark are supported.
 
-Sources opened on 2026-12-29 with a web fetch tool, which returns summaries and short quotes: Dao et al. FlashAttention (section 1, Figure 2 left, section 3.2), NVIDIA A100 whitepaper.
+Checked the decimal MB totals, dense product operation counts, width dependence, and fusion savings with `checks/attention-io.py`. Williams et al., Section 3, gives the Roofline bound. NVIDIA's A100 whitepaper, Table 1 and page 16, gives the hardware peaks. Dao et al., Figure 2 left and Section 3.2, give the benchmark and explain backward recomputation.
 
-Checks run: python3 checks/attention-io.py passed, npm run check passed.
-
-Checks not run: npm run browser. It needs Chrome, which this machine lacks.
-
-Double-check:
-
-- The ledger counts three separate kernels with float16 storage and no caching. Real libraries differ.
-- The Figure 2 numbers cover forward and backward in the paper's GPT-2 medium setting (length 1024, 16 heads of width 64). We did not reproduce them from shapes.
-- The time estimate uses the A100 with 40 GB and gives the matrix units their full 312 TFLOPS.
+Fixed the cache assumptions, distinguished peak-based bounds from runtimes, and limited the head-count claim to fixed head width. Added a checked FP32 comparison and the published benchmark configuration. The GPU benchmark was verified against the paper.

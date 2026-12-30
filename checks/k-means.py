@@ -52,5 +52,16 @@ assert far[-1][0][0] == 4.4 or math.isclose(far[-1][0][0], 4.4, rel_tol=1e-6)
 assert far[-1][0][1] == 32
 
 fig = {"b1": f"M{24 + 20 * 0} 106l-6 11h12zM{24 + 20 * 7.2:.0f} 106", "b2": f"M{24 + 20 * 1} 164l-6 11h12zM{24 + 20 * 11} 164"}
+# Rectangle: k-means++ second draw, and a uniform second draw, from a corner.
+d2 = sorted(((R - R[0]) ** 2).sum(1).tolist())[1:]
+assert d2 == [1, 16, 17] and math.isclose(d2[0] / sum(d2), 1 / 34)
+ends = [rounds(R, R[[0, j]])[-1][1] for j in (1, 2, 3)]
+assert ends == [16, 1, 1]
+# The k-means++ bound on this example, and the elbow drop.
+assert (33 * 2 + 32) / 34 <= 8 * (math.log(2) + 2) and table[0] == 166 and table[0] - table[1] == 150
+# Bishop's image example.
+assert 24 * 43200 == 1036800 and 24 * 3 + 43200 * 2 == 86472 and round(100 * 86472 / 1036800, 1) == 8.3
+assert 24 * 16 + 43200 * 4 == 173184 and round(100 * 173184 / 1036800, 1) == 16.7
+
 page = open("src/chapters/k-means.mdx").read()
 assert all(p in page for p in fig.values())

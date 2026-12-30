@@ -50,6 +50,9 @@ torch.testing.assert_close(m, torch.tensor([2., 5.]))
 same = torch.tensor([3.5, 3.5])
 torch.testing.assert_close((share(same) * x[:, None]).sum(0) / share(same).sum(0), same)
 
+# The equal start is a saddle: separating the two averages raises the likelihood.
+assert likelihood(torch.tensor([3.4, 3.6])) > likelihood(same)
+
 # Prediction prompt: a fifth bird of wingspan 3.5 joins.
 x = torch.tensor([1., 3., 3.5, 4., 6.])
 m = torch.tensor([3., 4.])
@@ -58,6 +61,13 @@ for _ in range(200):
     m = (q * x[:, None]).sum(0) / q.sum(0)
 print("with a fifth bird", m, share(m)[2])
 assert abs(share(m)[2, 1].item() - 0.5) < 1e-6 and [round(v, 2) for v in m.tolist()] == [2.41, 4.59]
+
+# Two coins: records of 2 and 8 heads in 10 tosses, initial biases 0.4 and 0.6.
+heads, bias = torch.tensor([2., 8.]), torch.tensor([.4, .6])
+q = (heads[:, None] * bias.log() + (10 - heads[:, None]) * (1 - bias).log()).softmax(1)
+new = (q * heads[:, None]).sum(0) / (10 * q.sum(0))
+assert math.isclose((q[1, 1] / q[1, 0]).item(), 1.5 ** 6) and round(q[1, 1].item(), 2) == .92
+assert [round(v, 2) for v in new.tolist()] == [.25, .75]
 
 fig = {f"{k}{i}": f"{90 * v:.1f}" for k, r in (("s", first.tolist()), ("e", last.tolist())) for i, v in enumerate(r)}
 page = open("src/chapters/em.mdx").read()

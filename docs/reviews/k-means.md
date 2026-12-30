@@ -1,13 +1,11 @@
-DRAFTED (needs Astra verification): Tier standard.
+PASS. Every remaining claim is supported by an opened source or checks/k-means.py.
 
-Sources opened: Bishop section 9.1, read in the PDF. Arthur and Vassilvitskii and van den Oord et al., through a web fetch tool.
+Checked: the two half-step derivations, the six-point trace and figure costs, the rectangle, the far-point case, Bishop sections 9.1, 9.1.1 and 9.3.2, Arthur and Vassilvitskii sections 1 and 2 and Theorem 1.1, van den Oord et al. section 3 and appendix A.1. Also opened Jegou et al. and Dhariwal et al. section 3.1.
 
-Checks run on CPU: `python3 checks/k-means.py` passed. `npm run check` passed.
+Fixed: termination needs consistent tie-breaking; the falling-cost statement is about the best achievable cost; k-means++ uses the nearest chosen centre; the figure caption says when the cost is measured; the router scores by dot product; the median variant needs L1 assignment; two unsupported codebook sentences now cite sources.
 
-Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks. A separate script loaded the page in headless Chromium at 390 px in the dark theme and 1440 px in the light theme. It found no page overflow, equation error or clipped figure label.
+Added claims: history (Lloyd 1982, MacQueen 1967, via Bishop), NP-hardness, the cluster-mean identity, per-round cost, rectangle seeding probabilities, the log K lower bound, Ostrovsky et al., best costs for K = 1 to 6, Bishop's image-compression counts, the online update.
 
-Double-check:
+Unverified: MacQueen, Lloyd and Ostrovsky were not opened and are reported as Bishop and Arthur and Vassilvitskii describe them.
 
-- The cost of 122.8 in the figure is measured after the buoys move and before the boats choose again. With new choices it is 62.3.
-- The k-means++ bound compares with the best clustering for the same number of centres.
-- The remark that vector search shrinks its tables with codebooks refers to product quantisation. No source was opened for it.
+Where to look: the boats-and-buoys scene was replaced by points and centres, so the k-means entry in src/revision.ts needs the matching wording. npm run check and the browser were not run.

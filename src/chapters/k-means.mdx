@@ -1,13 +1,19 @@
-<Section id="buoys" title="Place two buoys for six boats">
+K-means represents a set of vectors by $K$ of them, called centres. It alternates between assigning each point to its nearest centre and moving each centre to the mean of its points. Neither step can raise the total squared distance, so the loop stops after finitely many rounds. The stopping point need not be the best one, and its quality depends on the initial centres. The k-means++ initialisation bounds the expected cost within a factor of order $\log K$ of the optimum.
 
-Six boats lie along a quay at $0$, $1$, $2$, $9$, $10$ and $14$. You may anchor two supply buoys, and every boat rows to the closest one. Where should they go so that the rowing stays short?
+<Section id="buoys" title="Assignments and centres">
 
-If you knew which boats belong together, each buoy would go to the middle of its group. If you knew where the buoys are, each boat would pick the closest. You know neither. So guess the buoys, let the boats choose, move each buoy to the average of its boats, and let the boats choose again.
+Take six points on a line, at $0$, $1$, $2$, $9$, $10$ and $14$, to be represented by two centres. Each point is charged its squared distance to the nearer centre, and we want the centres that minimise the total.
 
-Start badly on purpose, with both buoys among the first boats, at $0$ and $1$. How many rounds will it take to recover?
+The difficulty is that two unknowns depend on each other. If we knew which points form a group, the best centre of each group would be its mean. If we knew the centres, each point would join the nearer one. A direct search over groupings is finite but grows as $K^B$ for $B$ points, and finding the optimum is NP-hard even for two clusters in general dimension ([Arthur and Vassilvitskii, 2007](https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf), section 1). A cheaper plan is to guess the centres, assign the points, recompute the centres as means and assign again.
+
+> **K-means.** Choose $K$ centres. Alternately assign every point to its nearest centre and replace every centre by the mean of the points assigned to it, until no assignment changes. Each half-step minimises the total squared distance over one set of unknowns with the other fixed.
+
+The method is often called Lloyd's algorithm, after Lloyd's 1982 paper on quantisation. MacQueen studied its convergence and a version that updates one point at a time in 1967 ([Bishop, 2006](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 9.1). Four questions follow. Why does the loop stop, how should it start, how is $K$ chosen, and what is the result good for?
+
+Start badly on purpose, with both centres among the first points, at $0$ and $1$. How many rounds will it take to recover?
 
 <figure>
-<svg viewBox="0 0 390 196" role="img" aria-label="Two buoys start at 0 and 1. They move to 0 and 7.2, then to 1 and 11. The total cost falls from 315 to 122.8 to 16.">
+<svg viewBox="0 0 390 196" role="img" aria-label="Two centres start at 0 and 1. They move to 0 and 7.2, then to 1 and 11. The total cost falls from 315 to 122.8 to 16.">
 <g stroke="var(--line)"><path d="M20 40H314M20 98H314M20 156H314" /></g>
 <g fill="none" stroke="var(--ink)" strokeWidth="2">{[40,98,156].flatMap((y)=>[0,1,2,9,10,14].map((x)=><circle key={x+"-"+y} cx={24+20*x} cy={y} r="4.5" />))}</g>
 <g fill="var(--link)"><path d="M24 48l-6 11h12zM44 48l-6 11h12zM24 106l-6 11h12zM168 106l-6 11h12zM44 164l-6 11h12zM244 164l-6 11h12z" /></g>
@@ -15,80 +21,105 @@ Start badly on purpose, with both buoys among the first boats, at $0$ and $1$. H
 <g textAnchor="end"><text x="384" y="20" fontWeight="600">Cost</text><text x="384" y="45">315</text><text x="384" y="103">122.8</text><text x="384" y="161">16</text></g>
 <g textAnchor="middle"><text x="168" y="131">7.2</text><text x="44" y="189">1</text><text x="244" y="189">11</text></g>
 </svg>
-<figcaption>Circles are boats and triangles are buoys. The cost is the sum of squared distances from each boat to its current buoy.</figcaption>
+<figcaption>Circles are the six points and triangles are the two centres. The cost in each row is the sum of squared distances from each point to the centre it chose, measured after the centres have moved.</figcaption>
 </figure>
 
-Two rounds. In the first, five boats choose the buoy at $1$, and their average is $7.2$. Now the boats at $1$ and $2$ find the buoy at $0$ closer and switch. The averages become $1$ and $11$, nobody switches any more, and the algorithm stops.
+Two rounds. In the first, five points choose the centre at $1$, and their mean is $7.2$. The points at $1$ and $2$ now find the centre at $0$ closer and switch. The means become $1$ and $11$, no assignment changes after that, and the algorithm stops with cost $16$.
 
 </Section>
 
-<Section id="down" title="Why it always stops">
+<Section id="down" title="Monotonicity, termination and initialisation">
 
-Watch the cost. Each half of a round can only lower it. When the boats choose, each one picks the shortest way. When a buoy moves, it goes to the average, which is the point with the smallest sum of squared distances to its group. You met that fact in the first chapter of this part. A cost that never rises, over a finite number of ways to group the boats, must come to rest.
-
-It comes to rest somewhere, and not always at the best place. Put four boats on the corners of a rectangle, $4$ wide and $1$ high. The good answer pairs the boats on each short side and costs $1$. But if you start with one buoy above the middle and one below, each boat has the closest buoy already and every buoy is at its average. Nothing moves. The cost stays at $16$.
-
-So the start decides the end. Two remedies are common. Run it several times and keep the cheapest result. Or choose starting points that are spread out. The k-means++ rule picks the first buoy at a random boat and each further one at a boat drawn with probability proportional to its squared distance from the buoys so far.
-
-With points $x_b$ of shape $[d]$, centres $\mu_k$ and $c(b)$ the centre chosen by point $b$, the cost is
+With points $x_b$ of shape $[d]$, centres $\mu_k$ and $c(b)$ the centre assigned to point $b$, the cost is
 
 $$
 J=\sum_{b=1}^{B}\lVert x_b-\mu_{c(b)}\rVert^2.
 $$
 
-Fix the centres. The terms are independent, so the best $c(b)$ is the closest centre. Fix the choices. The terms with $c(b)=k$ involve only $\mu_k$.
+Fix the centres. Each term depends on its own $c(b)$, so the best choice is the closest centre. Fix the assignments. The terms with $c(b)=k$ involve only $\mu_k$, and setting their gradient to zero gives
 
 $$
 \frac{\partial J}{\partial\mu_k}=2\sum_{b:\,c(b)=k}(\mu_k-x_b)=0
 \quad\Longrightarrow\quad
-\mu_k=\text{mean of the points that chose }k.
+\mu_k=\text{mean of the points assigned to }k.
 $$
 
-Arthur and Vassilvitskii prove that the spread-out start alone gives an expected cost of at most $8(\ln K+2)$ times the best possible one, before any round is run. Without it no such bound exists. In the rectangle the ratio is $16$, and it grows with the square of the width.
+This stationary point is the minimum, because for a group $S$ with mean $m$ and any vector $z$,
+
+$$
+\sum_{x\in S}\lVert x-z\rVert^2=\sum_{x\in S}\lVert x-m\rVert^2+|S|\,\lVert m-z\rVert^2 .
+$$
+
+The cross term of the expansion vanishes since $\sum_{x\in S}(x-m)=0$. The first chapter of this part, <Link id="recipe" />, proves the same fact for one coordinate.
+
+Termination follows. Neither half-step raises $J$. If ties are broken by a fixed rule, moving the centres lowers $J$ strictly unless they are already at the means, and unmoved centres reproduce the same assignments. No grouping therefore returns after the centres have left it, and there are at most $K^B$ groupings, so the loop stops. This bound is far from a useful estimate of the number of rounds. The cost of one round is what we can state: $BK$ distances in $d$ dimensions, on the order of $BKd$ operations, and then on the order of $Bd$ operations for the means.
+
+<CodeOnly>
 
 ~~~text
-centres = K points spread out over the data   # [K,d]
-repeat until no choice changes:
+centres = K initial points                    # [K,d]
+repeat until no assignment changes:
     D = squared distances                     # [B,K]
     c = argmin(D, axis=centres)               # [B]
     centres[k] = mean of X where c == k       # [K,d]
 ~~~
 
+</CodeOnly>
+
+The argument says that the loop stops, and nothing about where. Put four points on the corners of a rectangle, $w=4$ wide and $1$ high. The best two groups are the two short sides, with cost $1$. If instead the initial centres sit at the middle of each long side, every point is already assigned to its closest centre and every centre is the mean of its group. Nothing moves, and the cost stays at $w^2=16$. The ratio to the optimum is $w^2$, which has no bound as the rectangle widens.
+
+The initial centres therefore decide the result. One remedy is to run the loop several times and keep the cheapest result. Another is to spread the initial centres out. The k-means++ rule draws the first centre uniformly from the data points, and each further one from the data with probability proportional to its squared distance to the nearest centre already chosen.
+
+On the rectangle, take any corner as the first centre. The squared distances to the other three are $1$, $16$ and $17$, so the second centre lands on the same short side with probability $1/34$. In the other $33$ cases out of $34$ the loop ends at the optimum. Two corners drawn uniformly would fall on the same short side, and lead to the bad stopping point, with probability $1/3$.
+
+[Arthur and Vassilvitskii (2007)](https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf) prove that the initial centres alone, before any round, have expected cost at most $8(\ln K+2)$ times the best cost for $K$ centres (Theorem 1.1, proved in section 3). Later rounds cannot raise it. The bound is on the expectation over the random draws, so a single run can do worse, and their lower bound shows that the logarithm cannot be removed for this rule. They note that Ostrovsky and coauthors had independently proposed essentially the same initialisation, with a different analysis.
+
 </Section>
 
-<Section id="count" title="How many groups are there?">
+<Section id="count" title="Choosing K and the shape of a cluster">
 
-The algorithm will not tell you. Its cost always falls when you add a centre, and with one centre per point it reaches zero. A lower cost with more groups is no evidence for more groups. Look for the point where further centres bring little, or judge the groups by what you want to do with them.
+The cost does not choose $K$. The lowest achievable cost falls when a centre is added, and reaches zero with one centre per distinct point. For the six points it is $166$, $16$, $2.5$, $1$, $0.5$ and $0$ for $K=1,\ldots,6$. A lower cost with more groups is therefore no evidence for more groups. One heuristic looks for the value after which further centres gain little, here $K=2$, where the cost has already fallen by $150$ of its $166$. Another judges the groups by the task they serve.
 
-It also has a fixed idea of a group. Distance counts the same in all directions, so groups are round and of similar width. Long thin groups get cut in pieces. A large group next to a small one loses its edge to the neighbour. And because the misses are squared, one lost boat far out at sea can capture a buoy of its own.
+The squared Euclidean distance also fixes what a group can be. It weighs all directions equally, and the boundary between two clusters is the perpendicular bisector of their centres, whatever their widths. Elongated groups can therefore be cut across, and a wide group next to a narrow one loses its edge to the neighbour. Squaring also makes a distant point expensive. If the point at $14$ moves to $32$, the loop started from centres $1$ and $11$ ends with one centre at $32$, serving that point alone, and the other at $4.4$.
 
-Everybody gets a group, too. A point halfway between two centres is assigned as firmly as one that sits on a centre. The next chapter softens that.
+Finally, each point is assigned to exactly one centre. A point halfway between two centres is assigned as firmly as one that sits on a centre ([Bishop](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf), section 9.1). <Link id="em" /> replaces this hard assignment with probabilities, and recovers k-means as the limit of a Gaussian mixture whose shared spherical variance goes to zero (section 9.3.2).
 
 </Section>
 
-<Section id="codebook" title="A codebook for vectors">
+<Section id="codebook" title="Vector quantisation and codebooks">
 
-Forget the word cluster for a moment. You have replaced each point by the number of its centre. With $512$ centres that number fits in $9$ bits, however long the vector was. The centres are a codebook, and the cost $J$ is the error you make when you decode.
+Read the centres as a codebook. Each vector is replaced by the index of its centre, and $J$ is the total squared error of decoding. With $K=512$ an index takes $\log_2 512=9$ bits, whatever the dimension of the vector. The codebook must be stored too, so the saving comes from sharing $K$ vectors among many points. In Bishop's image example the points are pixels with three 8-bit colour channels. An image of $N=43{,}200$ pixels takes $24N=1{,}036{,}800$ bits, and with $K=3$ colours it takes $24K+2N=86{,}472$ bits, or $8.3\%$ (section 9.1.1).
 
-This is how continuous data enter models that want tokens. A VQ-VAE encodes an image into a small grid of vectors and replaces each by the closest entry of a learned codebook. The published image models used $512$ entries. A model for sequences can then treat the image as a string of token ids. The authors note that moving codebook entries towards the vectors assigned to them is the k-means update, done with gradients or with running averages because the data arrive in batches.
+The same operation turns continuous data into tokens. A VQ-VAE ([van den Oord et al., 2017](https://arxiv.org/pdf/1711.00937), section 3) encodes an image into a grid of vectors and replaces each by the nearest entry of a learned codebook, and the image experiments use $K=512$. A second model can then treat the image as a string of token ids. The codebook is trained jointly with the encoder by a squared-error term that pulls each entry towards the encoder outputs assigned to it, which the authors identify with k-means. They also give a moving-average alternative for minibatches (appendix A.1). With one point at a time the corresponding update is $\mu_k\leftarrow\mu_k+\eta\,(x-\mu_k)$ for the nearest centre $k$, the sequential k-means that Bishop attributes to MacQueen.
 
-Vector search uses the same idea to shrink its tables. And a router in <Link id="moe" /> repeats the first half of the round. It scores a token against one learned row per expert and sends it to the best few.
+Vector search uses codebooks to shrink its tables: product quantisation cuts each vector into pieces and replaces each piece by the index of a centre found by k-means ([Jegou, Douze and Schmid, 2011](https://inria.hal.science/inria-00514462v2/document)). A router in <Link id="moe" /> resembles the assignment step. It scores a token against one learned row per expert, by dot product where k-means uses distance, and sends it to the best few.
+
+</Section>
+
+<Section id="check" title="Check yourself">
 
 <details>
-<summary>What happens if you remove the averaging step and only let the boats choose?</summary>
-Nothing after the first choice. The buoys never move, so the result is the starting guess.
+<summary>What happens if you remove the averaging step and only let the points choose?</summary>
+Nothing changes after the first assignment. The centres never move, so the result is the initial guess.
 </details>
 
 <details>
 <summary>A centre ends up with no points. What does the update do?</summary>
-It divides zero by zero. Implementations restart the centre at some data point. Trained codebooks suffer from the same trouble, with entries that are never used.
+It divides zero by zero, so the rule needs a special case, such as restarting the centre at some data point. Trained codebooks suffer from a related trouble, with entries that are never used, and Jukebox resets such entries to encoder outputs from the current batch ([Dhariwal et al., 2020](https://arxiv.org/pdf/2005.00341), section 3.1).
 </details>
 
 <details>
-<summary>You replace the average by the median in each group. Which cost are you lowering now?</summary>
-The sum of absolute distances along each axis. A distant boat then pulls its buoy much less.
+<summary>You replace the mean by the coordinatewise median in each group. Which cost are you lowering now?</summary>
+The sum of absolute distances along each axis, provided the points are also assigned by that distance. A distant point then pulls its centre much less.
 </details>
 
-Bishop section 9.1 walks through the two steps and compresses a photo with them. The k-means++ paper is short and proves its bound in section 3. Section 3 of the VQ-VAE paper describes the codebook.
+<details>
+<summary>You compress the 43,200-pixel image with 16 colours instead of 3. How many bits does it take?</summary>
+
+Each index needs 4 bits and each of the 16 colours 24 bits, so the total is $24\cdot16+4\cdot43{,}200=173{,}184$ bits, about $16.7\%$ of the original.
+
+</details>
+
+Bishop section 9.1 derives the two steps and applies them to image compression. The k-means++ paper is short and proves its bound in section 3. Section 3 of the VQ-VAE paper describes the codebook.
 
 </Section>

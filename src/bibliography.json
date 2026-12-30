@@ -7063,15 +7063,28 @@
  {
   "id": "1.2.914",
   "url": "https://arxiv.org/abs/2002.08909",
-  "title": "2002.08909 (arxiv.org)",
+  "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+  "authors": "Guu et al.",
+  "year": 2020,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "rag"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "latent",
+    "title": "The latent-document model"
+   },
+   {
+    "chapter": "rag",
+    "section": "library",
+    "title": "From long prompts to retrieval"
+   }
+  ]
  },
  {
   "id": "1.1.112",
@@ -7261,7 +7274,7 @@
   "cites": []
  },
  {
-  "id": "1.2.915",
+  "id": "1.1.154",
   "url": "https://arxiv.org/abs/2004.04906",
   "title": "Dense Passage Retrieval for Open-Domain Question Answering",
   "authors": "Karpukhin et al.",
@@ -7271,9 +7284,48 @@
   "topics": [
    "rag"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "comparisons",
+    "title": "Appendix: Measured retrieval comparisons"
+   },
+   {
+    "chapter": "rag",
+    "section": "cost",
+    "title": "Cost of sending more passages"
+   },
+   {
+    "chapter": "rag",
+    "section": "dense",
+    "title": "Dual-encoder scoring"
+   },
+   {
+    "chapter": "rag",
+    "section": "evidence",
+    "title": "Evidence"
+   },
+   {
+    "chapter": "rag",
+    "section": "library",
+    "title": "From long prompts to retrieval"
+   },
+   {
+    "chapter": "rag",
+    "section": "limits",
+    "title": "Limits"
+   },
+   {
+    "chapter": "rag",
+    "section": "questions",
+    "title": "Check yourself"
+   }
+  ],
+  "retired": [
+   "1.2.915"
+  ]
  },
  {
   "id": "1.2.433",
@@ -7461,7 +7513,7 @@
   ]
  },
  {
-  "id": "1.2.916",
+  "id": "1.1.155",
   "url": "https://arxiv.org/abs/2005.11401",
   "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
   "authors": "Lewis et al.",
@@ -7471,9 +7523,43 @@
   "topics": [
    "rag"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "cost",
+    "title": "Cost of sending more passages"
+   },
+   {
+    "chapter": "rag",
+    "section": "decoding",
+    "title": "Appendix: Decoding with a latent passage"
+   },
+   {
+    "chapter": "rag",
+    "section": "evidence",
+    "title": "Evidence"
+   },
+   {
+    "chapter": "rag",
+    "section": "latent",
+    "title": "The latent-document model"
+   },
+   {
+    "chapter": "rag",
+    "section": "library",
+    "title": "From long prompts to retrieval"
+   },
+   {
+    "chapter": "rag",
+    "section": "questions",
+    "title": "Check yourself"
+   }
+  ],
+  "retired": [
+   "1.2.916"
+  ]
  },
  {
   "id": "1.2.366",
@@ -7914,15 +8000,28 @@
  {
   "id": "1.2.917",
   "url": "https://arxiv.org/abs/2007.01282",
-  "title": "2007.01282 (arxiv.org)",
+  "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+  "authors": "Izacard & Grave",
+  "year": 2020,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "rag"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "distractors",
+    "title": "Appendix: Distracting and contradicting passages"
+   },
+   {
+    "chapter": "rag",
+    "section": "prompt",
+    "title": "Passages in a prompt"
+   }
+  ]
  },
  {
   "id": "1.2.154",
@@ -8924,30 +9023,59 @@
   ]
  },
  {
-  "id": "1.2.918",
+  "id": "1.1.156",
   "url": "https://arxiv.org/abs/2104.05740",
-  "title": "2104.05740 (arxiv.org)",
+  "title": "A Replication Study of Dense Passage Retriever",
+  "authors": "Ma et al.",
+  "year": 2021,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "rag"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "comparisons",
+    "title": "Appendix: Measured retrieval comparisons"
+   },
+   {
+    "chapter": "rag",
+    "section": "evidence",
+    "title": "Evidence"
+   },
+   {
+    "chapter": "rag",
+    "section": "library",
+    "title": "From long prompts to retrieval"
+   }
+  ],
+  "retired": [
+   "1.2.918"
+  ]
  },
  {
   "id": "1.2.919",
   "url": "https://arxiv.org/abs/2104.08663",
-  "title": "2104.08663 (arxiv.org)",
+  "title": "BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+  "authors": "Thakur et al.",
+  "year": 2021,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "rag"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "comparisons",
+    "title": "Appendix: Measured retrieval comparisons"
+   }
+  ]
  },
  {
   "id": "1.2.611",
@@ -9597,15 +9725,23 @@
  {
   "id": "1.2.921",
   "url": "https://arxiv.org/abs/2109.05052",
-  "title": "2109.05052 (arxiv.org)",
+  "title": "Entity-Based Knowledge Conflicts in Question Answering",
+  "authors": "Longpre et al.",
+  "year": 2021,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "rag"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "distractors",
+    "title": "Appendix: Distracting and contradicting passages"
+   }
+  ]
  },
  {
   "id": "1.2.575",
@@ -9879,15 +10015,23 @@
  {
   "id": "1.2.924",
   "url": "https://arxiv.org/abs/2112.12870",
-  "title": "2112.12870 (arxiv.org)",
+  "title": "Measuring Attribution in Natural Language Generation Models",
+  "authors": "Rashkin et al.",
+  "year": 2021,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "rag"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "conditions",
+    "title": "Three evidence conditions"
+   }
+  ]
  },
  {
   "id": "1.2.78",
@@ -11058,17 +11202,38 @@
   ]
  },
  {
-  "id": "1.2.926",
+  "id": "1.1.158",
   "url": "https://arxiv.org/abs/2212.10511",
-  "title": "2212.10511 (arxiv.org)",
+  "title": "When Not to Trust Language Models: Investigating Effectiveness of Parametric and Non-Parametric Memories",
+  "authors": "Mallen et al.",
+  "year": 2023,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "rag"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "conditions",
+    "title": "Three evidence conditions"
+   },
+   {
+    "chapter": "rag",
+    "section": "evidence",
+    "title": "Evidence"
+   },
+   {
+    "chapter": "rag",
+    "section": "library",
+    "title": "From long prompts to retrieval"
+   }
+  ],
+  "retired": [
+   "1.2.926"
+  ]
  },
  {
   "id": "1.2.84",
@@ -11652,17 +11817,33 @@
   ]
  },
  {
-  "id": "1.2.929",
+  "id": "1.1.157",
   "url": "https://arxiv.org/abs/2305.14627",
-  "title": "2305.14627 (arxiv.org)",
+  "title": "Enabling Large Language Models to Generate Text with Citations",
+  "authors": "Gao et al.",
+  "year": 2023,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "rag"
   ],
-  "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "tier": "core",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "evidence",
+    "title": "Evidence"
+   },
+   {
+    "chapter": "rag",
+    "section": "questions",
+    "title": "Check yourself"
+   }
+  ],
+  "retired": [
+   "1.2.929"
+  ]
  },
  {
   "id": "1.2.713",
@@ -11939,6 +12120,11 @@
     "chapter": "long-context",
     "section": "use",
     "title": "Long context or retrieval"
+   },
+   {
+    "chapter": "rag",
+    "section": "distractors",
+    "title": "Appendix: Distracting and contradicting passages"
    }
   ]
  },
@@ -12899,15 +13085,23 @@
  {
   "id": "1.2.931",
   "url": "https://arxiv.org/abs/2401.14887",
-  "title": "2401.14887 (arxiv.org)",
+  "title": "The Power of Noise: Redefining Retrieval for RAG Systems",
+  "authors": "Cuconasu et al.",
+  "year": 2024,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "rag"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "distractors",
+    "title": "Appendix: Distracting and contradicting passages"
+   }
+  ]
  },
  {
   "id": "1.2.589",
@@ -16840,8 +17034,14 @@
    "rag"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "lexical",
+    "title": "Lexical scoring"
+   }
+  ]
  },
  {
   "id": "1.2.788",
@@ -18154,8 +18354,14 @@
    "rag"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "conditions",
+    "title": "Three evidence conditions"
+   }
+  ]
  },
  {
   "id": "1.2.428",
@@ -18939,8 +19145,14 @@
    "rag"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "lexical",
+    "title": "Lexical scoring"
+   }
+  ]
  },
  {
   "id": "1.2.186",
@@ -20043,6 +20255,11 @@
     "chapter": "random-variables",
     "section": "joint",
     "title": "Equality in distribution and joint distributions"
+   },
+   {
+    "chapter": "rag",
+    "section": "lexical",
+    "title": "Lexical scoring"
    },
    {
     "chapter": "sampling",
@@ -22977,8 +23194,14 @@
    "rag"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "lexical",
+    "title": "Lexical scoring"
+   }
+  ]
  },
  {
   "id": "1.2.256",
@@ -23237,15 +23460,28 @@
  {
   "id": "1.2.933",
   "url": "https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf",
-  "title": "foundations_bm25_review.pdf (www.staff.city.ac.uk)",
+  "title": "The Probabilistic Relevance Framework: BM25 and Beyond",
+  "authors": "Robertson & Zaragoza",
+  "year": 2009,
   "tag": "paper",
   "fetched": "2026-12-30",
   "topics": [
    "rag"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "lexical",
+    "title": "Lexical scoring"
+   },
+   {
+    "chapter": "rag",
+    "section": "library",
+    "title": "From long prompts to retrieval"
+   }
+  ]
  },
  {
   "id": "1.2.155",
@@ -23455,8 +23691,14 @@
    "rag"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "lexical",
+    "title": "Lexical scoring"
+   }
+  ]
  },
  {
   "id": "1.2.140",
@@ -23487,8 +23729,14 @@
    "rag"
   ],
   "tier": "supporting",
-  "cited": false,
-  "cites": []
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "rag",
+    "section": "lexical",
+    "title": "Lexical scoring"
+   }
+  ]
  },
  {
   "id": "1.1.122",

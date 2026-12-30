@@ -277,7 +277,7 @@ Continuous batching |  | reviewed | :/Swap requests between decoding steps and f
 Paged attention |  | reviewed | :/Give the cache out in small blocks and let answers share them
 Speculative decoding |  | reviewed | :/Let a small model guess ahead and repair what the target rejects
 Long context |  | reviewed | :/Pay for long prompts in memory, squared work and recall
-Retrieval-augmented generation |  | planned | -
+Retrieval-augmented generation |  | drafted | :/Draft the retrieval-augmented generation chapter
 Agents and tool use |  | reviewed | :/Put a model in a loop that acts, and count what each step risks
 Interpretability |  | reviewed | :/Separate what a network contains from what it uses
 The frontier today |  | reviewed | :/Date the frontier and mark what nobody has published

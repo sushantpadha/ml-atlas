@@ -3858,5 +3858,85 @@
     "url": "https://docs.pytorch.org/docs/stable/generated/torch.set_float32_matmul_precision.html",
     "bestFor": "Default float32 precision and TF32",
     "opened": "2026-12-30"
+  },
+  "bm25": {
+    "title": "The Probabilistic Relevance Framework: BM25 and Beyond",
+    "authors": "Robertson and Zaragoza",
+    "year": 2009,
+    "url": "https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf",
+    "bestFor": "The BM25 score and where it comes from",
+    "opened": "2026-12-30"
+  },
+  "dpr-replication": {
+    "title": "A Replication Study of Dense Passage Retriever",
+    "authors": "Ma et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2104.05740",
+    "bestFor": "A stronger lexical baseline and hybrid retrieval",
+    "opened": "2026-12-30"
+  },
+  "beir": {
+    "title": "BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+    "authors": "Thakur et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2104.08663",
+    "bestFor": "Retrievers outside their training domain",
+    "opened": "2026-12-30"
+  },
+  "fid": {
+    "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+    "authors": "Izacard and Grave",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2007.01282",
+    "bestFor": "Encoding passages separately and decoding over all of them",
+    "opened": "2026-12-30"
+  },
+  "alce": {
+    "title": "Enabling Large Language Models to Generate Text with Citations",
+    "authors": "Gao et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2305.14627",
+    "bestFor": "Citation recall and precision",
+    "opened": "2026-12-30"
+  },
+  "popqa": {
+    "title": "When Not to Trust Language Models: Investigating Effectiveness of Parametric and Non-Parametric Memories",
+    "authors": "Mallen et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/pdf/2212.10511",
+    "bestFor": "When retrieval helps, by the popularity of the entity",
+    "opened": "2026-12-30"
+  },
+  "noise-rag": {
+    "title": "The Power of Noise: Redefining Retrieval for RAG Systems",
+    "authors": "Cuconasu et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/pdf/2401.14887",
+    "bestFor": "Distracting and random passages in a prompt",
+    "opened": "2026-12-30"
+  },
+  "conflicts": {
+    "title": "Entity-Based Knowledge Conflicts in Question Answering",
+    "authors": "Longpre et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2109.05052",
+    "bestFor": "What a reader does when the passage contradicts its training",
+    "opened": "2026-12-30"
+  },
+  "ais": {
+    "title": "Measuring Attribution in Natural Language Generation Models",
+    "authors": "Rashkin et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/pdf/2112.12870",
+    "bestFor": "A definition of support by a source",
+    "opened": "2026-12-30"
+  },
+  "realm": {
+    "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+    "authors": "Guu et al.",
+    "year": 2020,
+    "url": "https://arxiv.org/pdf/2002.08909",
+    "bestFor": "Training a retriever with the passage as a latent variable",
+    "opened": "2026-12-30"
   }
 }

@@ -1,0 +1,433 @@
+A language model cannot answer from a document that it was not trained on unless the document reaches its input, and a collection of millions of passages is far too long to place there. Retrieval-augmented generation scores the passages against the question, keeps the best $K$ and generates from those. If $R$ is the fraction of questions for which a supporting passage is among the $K$, accuracy splits exactly as $R\,a_{\text{hit}}+(1-R)\,a_{\text{miss}}$, where the two $a$ are the accuracies with and without such a passage. We derive that identity, the two standard ways of scoring passages and the gradient that trains a retriever from answers alone. The most important limit is that a correct answer does not show that the model used the text, and a retrieved passage does not ensure that it will.
+
+<Section id="library" title="From long prompts to retrieval">
+
+The arithmetic of reading a prompt has a term that grows with the square of its length, and the key and value cache grows linearly with it (<Link id="long-context" />). Now take a collection the size of all English Wikipedia, cut into 21 million passages of 100 words each, as [Karpukhin et al. 2020, p. 4](https://arxiv.org/pdf/2004.04906#page=4) did. Placing it in one prompt would need room for roughly 2.1 billion words, for every question. Yet a single question usually depends on very few of those passages.
+
+We already have both halves of an obvious remedy. A pair of encoders can rank a large gallery against a query, as <Link id="clip" /> ranks images against a caption, and a decoder conditions on whatever stands in its context. So we rank the passages against the question and hand the decoder only the top few. The new difficulties are choosing which passages to send, and telling whether the model used them.
+
+> **Retrieval-augmented generation.** Retrieve $K$ high-scoring passages for the input and generate from the input together with those passages. The generator may ignore the text. Correctness alone cannot tell us whether it used the evidence.
+
+### Where the parts came from
+
+Both halves are older than the name. The standard lexical ranking function, BM25, grew out of probabilistic models of relevance and of word counts, and was complete by the mid-1990s ([Robertson and Zaragoza 2009, p. 23](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf#page=23)). Retrieving text and then reading it to answer a question also predates neural networks. [Ma et al. 2021, p. 2](https://arxiv.org/pdf/2104.05740#page=2) cite Voorhees and Tice (1999) for that history and credit the modern pairing of a retriever with a neural reader to Chen et al. (2017).
+
+In 2020, REALM trained a retriever together with a masked language model by treating the retrieved passage as a latent variable ([Guu et al., pp. 1-2](https://arxiv.org/pdf/2002.08909#page=1)). The Dense Passage Retriever (DPR) then showed that two encoders trained on pairs of questions and passages could beat BM25 on four of five sets of questions ([Karpukhin et al., pp. 2-4](https://arxiv.org/pdf/2004.04906#page=2)). [Lewis et al., pp. 1-4](https://arxiv.org/pdf/2005.11401#page=2) joined that retriever to a generator and named the result RAG, citing memory networks and earlier retrieve-then-read systems as antecedents. So they did not invent retrieval for generation.
+
+What is usually called RAG today is simpler: retrieved text is pasted into the prompt of a frozen model. [Mallen et al. 2023, p. 6](https://arxiv.org/pdf/2212.10511#page=6) call exactly this "a simple retrieval-augmented LM approach". The model of 2020 was fine-tuned and summed probabilities over passages, and <Ref id="latent" /> shows that the two compute different things.
+
+We will answer four questions. Which passages should be kept? What happens to the answer when they are right, wrong or absent? What did the original model compute that a prompt does not? And what does each extra passage cost?
+
+</Section>
+
+<Section id="lexical" title="Lexical scoring">
+
+### Three passages and one question
+
+One tiny collection will serve for the whole chapter. The question is *When did the Tay Bridge collapse?*
+
+| | Passage | Role |
+| --- | --- | --- |
+| A | The first Tay Bridge fell in a storm on 28 December 1879 while a train was crossing. | Contains the answer |
+| B | The Tacoma Narrows bridge collapse of 7 November 1940 was filmed, and the film of the bridge collapse is shown to engineers. | Plausible distractor |
+| C | Dundee is a city on the north bank of the Firth of Tay. | Says nothing about the date |
+
+The sentences were written for this chapter. Their facts are documented by [Network Rail](https://www.networkrail.co.uk/who-we-are/our-history/iconic-infrastructure/the-history-of-the-tay-bridge-dundee/), the [University of Washington](https://www.washington.edu/news/2013/03/04/lost-and-found-films-the-tacoma-narrows-bridge-and-more-1940/), [Washington State DOT](https://www.wsdot.wa.gov/tnbhistory/art-continues.htm) and [Dundee City Council](https://dundeecity.gov.uk/sites/default/files/publications/publication_174.pdf#page=10). We fix in advance that A alone supports the claim that the Tay Bridge fell in 1879. Notice that A says "fell" where the question says "collapse", and that B repeats two words of the question and gives a date, for another bridge.
+
+### BM25
+
+Let $q$ be the question, $z$ a passage and $M$ the number of passages. A **lexical** scorer uses only the words that the two share. A first proposal is to count the shared words, which fails in two ways. A common word such as "the" is shared by nearly every passage and says little, so each term needs a weight that grows with its rarity, the **inverse document frequency** ([Murphy, sec. 1.5.4.2](https://probml.github.io/pml-book/book1.html)). And a passage that repeats one term fifty times should not score fifty times higher, so the contribution of a count needs a ceiling. BM25 does both ([Robertson and Zaragoza, pp. 25-30](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf#page=25)):
+
+$$
+s(q,z)=\sum_{t\in q}\operatorname{idf}(t)\,\frac{f_{t,z}}{k_1\big((1-b)+b\,|z|/\bar\ell\big)+f_{t,z}} .
+$$
+
+Here $f_{t,z}$ counts term $t$ in $z$, $|z|$ is the length of the passage in words, $\bar\ell$ is the mean length, and $k_1>0$ and $b\in[0,1]$ are parameters. The fraction is zero at count zero, increases with the count and never exceeds one. For a passage of mean length and $k_1=1.2$ it takes the values $0.455$, $0.625$, $0.769$ and $0.870$ at counts $1$, $2$, $4$ and $8$. In the underlying probabilistic model a count matters only as evidence that the passage is about the term, so the evidence that it can add is bounded.
+
+Length enters because a long passage may simply be wordy, which argues for discounting its counts, or may cover more ground, which argues against. The parameter $b$ interpolates between no correction at $0$ and full normalisation by length at $1$. The model determines neither $b$ nor $k_1$. The survey reports that $0.5<b<0.8$ and $1.2<k_1<2$ are reasonable in many settings (p. 30).
+
+For the rarity weight, write $n_t$ for the number of passages that contain $t$. The probabilistic derivation without relevance judgements gives $\log\frac{M-n_t+0.5}{n_t+0.5}$ (p. 19, Eq. 3.3), which is negative for a term in more than half of the passages. In our three passages "tay" and "bridge" would each get $-0.511$, so that matching them would lower a score. We therefore use the positive variant of [Lucene 9.12.3](https://lucene.apache.org/core/9_12_3/core/org/apache/lucene/search/similarities/BM25Similarity.html#idf(long,long)),
+
+$$
+\operatorname{idf}(t)=\log\Big(1+\frac{M-n_t+0.5}{n_t+0.5}\Big).
+$$
+
+Our lengths are exact, so a search engine that stores rounded length norms need not agree to the last digit.
+
+To fix what counts as a word, we use these lower-case tokens, without stemming.
+
+~~~text
+A  first tay bridge fell storm 28 december 1879 train crossing
+B  tacoma narrows bridge collapse 7 november 1940 film bridge collapse shown engineers
+C  dundee city north bank firth tay
+~~~
+
+The query is $\{$tay, bridge, collapse$\}$. The lengths are $10$, $12$ and $6$ with mean $9.33$, and the three idf values are $0.470$, $0.470$ and $0.981$. With $k_1=1.2$ and $b=0.75$ the scores are $0.415$ for A, $0.839$ for B and $0.250$ for C. The ranking is B, A, C, so keeping one passage misses the support and keeping two finds it.
+
+The miss has an exact cause. A never contains the rarest term of the query, and no scorer based on exact matches can give "fell" any credit for "collapse". The same property is a strength when a question contains a rare name, a part number or an error code, where only the exact string will do. It is also cheap: an inverted index, which lists for every term the passages containing it, only has to look at passages that share a term with the query.
+
+</Section>
+
+<Section id="dense" title="Dual-encoder scoring">
+
+To credit "fell" for "collapse", a scorer must compare meanings. The **dual encoder**, or two-tower model, embeds the question and the passage separately and scores them by a dot product,
+
+$$
+s(q,z)=E_Q(q)^\top E_P(z).
+$$
+
+This is the architecture of <Link id="clip" /> with passages in place of images. DPR uses two BERT-base networks and takes the class-token output, of width $768$ ([p. 3, Eq. 1](https://arxiv.org/pdf/2004.04906#page=3)). The separation is what makes it affordable. All $M$ passage vectors can be computed once, before any question arrives. A network that reads the question and passage together can score them more accurately, but it would have to run on every pair.
+
+The training loss is <Link id="infonce" /> with one positive passage and a set of negatives. In a batch of $B$ pairs, the other $B-1$ passages act as negatives at no extra encoding cost. DPR adds **hard negatives**, passages that BM25 ranks high and that lack the answer. On the Natural Questions development set, the fraction of questions with an answer among the top $20$ passages rose from $69.1\%$ with $7$ in-batch negatives to $73.0\%$ with $127$, and to $78.0\%$ with $127$ plus $128$ BM25 negatives, one contributed by each question ([p. 6, Table 3](https://arxiv.org/pdf/2004.04906#page=6)). Passage B is just such a hard negative for our question. An unlabelled passage may of course answer the question too, the false-negative problem of <Link id="noise" />.
+
+### Ranking the three passages
+
+To see the arithmetic, invent two-dimensional vectors $q=(0.9,0.4)$, $A=(0.8,0.5)$, $B=(0.2,0.9)$ and $C=(0.6,0.1)$. The dot products are $0.72+0.20=0.92$ for A, $0.18+0.36=0.54$ for B and $0.54+0.04=0.58$ for C. The real computation is the same operation on $768$ coordinates. The DPR encoders trained on Natural Questions, applied to the three strings above without titles, give $72.29$ for A, $57.46$ for B and $58.35$ for C (<code>checks/rag.py</code>). These unnormalised dot products are on a different scale from a cosine or a BM25 score, so only the ranks can be compared.
+
+<figure>
+<svg viewBox="0 0 380 170" role="img" aria-label="BM25 ranks B at 0.839, then A at 0.415, then C at 0.250. The dual encoder ranks A at 72.29, then C at 58.35, then B at 57.46.">
+<g textAnchor="middle"><text x="80" y="24">BM25</text><text x="300" y="24">Dual encoder</text></g>
+<path d="M128 56L252 136" stroke="var(--line)" strokeWidth="2" fill="none" />
+<path d="M128 136L252 96" stroke="var(--line)" strokeWidth="2" fill="none" />
+<path d="M128 96L252 56" stroke="var(--link)" strokeWidth="3" fill="none" />
+<g textAnchor="end"><text x="118" y="61">B 0.839</text><text x="118" y="101">A 0.415</text><text x="118" y="141">C 0.250</text></g>
+<g><text x="262" y="61">A 72.29</text><text x="262" y="101">C 58.35</text><text x="262" y="141">B 57.46</text></g>
+</svg>
+<figcaption>Ranks of our three passages under the two scorers. The supporting passage A moves from second to first. The two columns of scores are on unrelated scales.</figcaption>
+</figure>
+
+The **hit rate** at $K$ asks whether a supporting passage is among the first $K$. For our one question it is $\mathbf 1[A\in\text{top-}K]$, with ties broken by passage id. BM25 gives $0$ and then $1$ at $K=1,2$, and the dual encoder gives $1$ at both. It equals the [set recall](#/metrics/define) here because there is one gold passage. With two interchangeable supports of which one is retrieved, the hit would be $1$ and the set recall $1/2$. A single question establishes the scores for these strings and nothing about which training pairs or words produced them.
+
+### When to use which
+
+On the question sets that resemble its training data DPR found many more answers than BM25, but on SQuAD, whose questions were written while looking at the passage, lexical matching won. On the $18$ datasets of the BEIR benchmark, without retraining, DPR did far worse than BM25. The two also find different passages, so adding their scores often helps. The figures are in <Ref id="comparisons" />.
+
+A practical reading, which is our synthesis, is to run BM25 as a baseline in every case, and alone when there are no training pairs or queries hinge on exact identifiers. Use a dense model when questions and passages use different words and your domain resembles its training data, and combine the two when both are available. Add a **cross-encoder**, a network that rereads question and passage together for the best hundred or so, when the right passage is often in the top $100$ but seldom in the top $5$ and the extra latency is acceptable.
+
+</Section>
+
+<Section id="conditions" title="Three evidence conditions">
+
+Suppose the whole system answers a question wrongly. Either the retriever failed to supply the evidence or the generator failed to use it, and the final answer does not say which. To separate the two we hold the generator, the instructions and the decoding fixed and change only the evidence:
+
+1. **No passage.** What does the model answer from its weights?
+2. **Retrieved passages.** This is the real system.
+3. **The supporting passage**, supplied by hand. This shows what the generator does with correct support and no distractors.
+
+And we record three outcomes separately. **Evidence recall** asks whether a supporting passage is among the $K$. **Correctness** asks whether the answer is right. **Support** asks whether the text that the answer cites implies the answer.
+
+### One fixed generator on the three passages
+
+We ran the small model [Flan-T5](https://huggingface.co/google/flan-t5-small/tree/0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab) on a CPU with greedy decoding, on 2026-12-30. Each passage is inserted on its own line as `[A] ` followed by its text, in this prompt.
+
+~~~text
+Give the year and cite the passage in brackets.
+{evidence}
+Question: When did the Tay Bridge collapse?
+Answer:
+~~~
+
+Correctness requires the year 1879, and support requires an emitted id whose passage entails the claim.
+
+| Condition | Passages in order | Output | Evidence hit | Year correct | Supported citation |
+| --- | --- | --- | ---: | ---: | ---: |
+| No text | none | 1898 | 0 | 0 | 0 |
+| BM25, $K=1$ | B | 7 November 1940 | 0 | 0 | 0 |
+| BM25, $K=2$ | B A | 7 November 1940 | 1 | 0 | 0 |
+| Support alone, also the dual encoder at $K=1$ | A | 28 December 1879 | 1 | 1 | 0 |
+| Dual encoder, $K=2$ | A C | 28 December 1879 | 1 | 1 | 0 |
+| Order control | A B | 7 November 1940 | 1 | 0 | 0 |
+| Irrelevant alone | C | 2001 | 0 | 0 | 0 |
+
+Read the rows against each other. At $K=1$, replacing B by A repairs the answer. Adding A after B repairs recall and leaves the answer wrong. Moving A in front of B still fails, while replacing B by C behind A succeeds. A different selection can therefore help even when the support was already present. The model never cited anything, so even the perfect passage earned no support score, and we should not insert the citation on its behalf. These are seven inputs to one question and not seven independent trials.
+
+Since the run never produced a citation, take two hypothetical answers to practise the judgement. With only B in the prompt, `1879 [B]` is correct and unsupported with no evidence retrieved, because B dates another bridge. With A, `1879 [A]` passes all three.
+
+Support is a relation between a text and a claim, and it says nothing about truth: a collection with a false statement can support a false answer. [Rashkin et al. 2021, p. 10](https://arxiv.org/pdf/2112.12870#page=10) define **attribution** by asking whether an ordinary reader would affirm "according to P, s" for the passage $P$ and the sentence $s$. Nor does support show cause. To test whether the passage was used, change it and see whether the answer changes with it.
+
+### The accuracy identity
+
+Over many questions, let $R$ be the fraction with a supporting passage among the $K$, and let $a_{\text{hit}}$ and $a_{\text{miss}}$ be the accuracies on the questions with and without one. Splitting the questions into those two groups gives
+
+$$
+\text{accuracy}=R\,a_{\text{hit}}+(1-R)\,a_{\text{miss}} .
+$$
+
+The identity is exact, and it invites a shortcut. Suppose a perfect retriever turned every miss into a hit. *If* the generator did as well on those questions as on the present hits, and the present hits were unaffected, accuracy would rise by $(1-R)(a_{\text{hit}}-a_{\text{miss}})$, to $a_{\text{hit}}$. Both assumptions can fail. Missed questions may be harder ones, and a new set of passages changes what the generator sees. Even a perfect hit rate leaves errors from generation, ambiguous evidence, competing passages and grading. The third condition tests an alternative input directly. To test the first assumption on a dataset, compare accuracy with the supporting passage alone on the original hits and on the original misses.
+
+### The identity on published data
+
+[Mallen et al., p. 7, Table 1](https://arxiv.org/pdf/2212.10511#page=7) gave GPT-3 davinci-003 the top passage from the retriever Contriever for every question of PopQA, a set of questions about entities of varying popularity. Each cell gives the share of questions and, in brackets, the fraction whose passage contains the answer.
+
+| | Right without passage | Wrong without passage |
+| --- | --- | --- |
+| Right with passage | 24% (0.83) | 17% (0.88) |
+| Wrong with passage | 10% (0.14) | 49% (0.11) |
+
+<figure>
+<svg viewBox="0 0 380 262" role="img" aria-label="Area diagram of the two by two table. The 34 percent of questions right without a passage split into 24 percent still right and 10 percent now wrong. The 66 percent wrong without split into 17 percent now right and 49 percent still wrong. The shaded share of each cell, where the passage contains the answer, is large in the cells that are right with the passage and small in the others.">
+<g fill="var(--link)" fillOpacity="0.22"><rect x="44" y="40" width="90" height="141" /><rect x="153" y="40" width="186" height="51" /><rect x="44" y="181" width="15" height="59" /><rect x="153" y="91" width="23" height="149" /></g>
+<g stroke="var(--ink)" fill="none"><rect x="44" y="40" width="320" height="200" /><path d="M153 40V240M44 181H153M153 91H364" /></g>
+<g textAnchor="middle"><text x="98" y="28">right without</text><text x="258" y="28">wrong without</text><text x="98" y="105">right with</text><text x="98" y="124">24%, hit 0.83</text><text x="98" y="207">wrong with</text><text x="98" y="226">10%, hit 0.14</text><text x="258" y="62">right with</text><text x="258" y="81">17%, hit 0.88</text><text x="270" y="156">wrong with</text><text x="270" y="175">49%, hit 0.11</text><text x="98" y="258">34%</text><text x="258" y="258">66%</text></g>
+</svg>
+<figcaption>The table drawn so that area is the share of questions. The shaded part of each cell is the fraction whose passage contains the answer, so the total shaded area is the recall. Data from Mallen et al., table 1.</figcaption>
+</figure>
+
+Accuracy rose from $34\%$ to $41\%$, the net of $17$ points gained and $10$ lost. The recall is $0.24(0.83)+0.17(0.88)+0.10(0.14)+0.49(0.11)=0.417$, matching the $0.42$ they report. The right answers with a hit make up $0.349$ of all questions, so $a_{\text{hit}}=0.349/0.417\approx84\%$, and the other $0.061$ give $a_{\text{miss}}=0.061/0.583\approx10\%$. Holding these rates fixed would give a hypothetical $84\%$ at full recall, which is an extrapolation and neither a measured score nor a bound. About $6$ of the $41$ points are right answers without the string in the passage. The shares in the source are rounded, so the derived rates are good to about a point, and a "hit" here is a string match, which can count a passage that mentions the answer without supporting it.
+
+</Section>
+
+<Section id="latent" title="The latent-document model">
+
+Lewis et al. do not put the $K$ passages into one prompt. Their generator reads the input $x$ with one passage at a time, and they treat the passage $z$ as an unobserved variable to be summed out ([p. 3](https://arxiv.org/pdf/2005.11401#page=3)). The retriever supplies a distribution over the shortlist,
+
+$$
+p(z\mid x)=\frac{\exp s(x,z)}{\sum_{z'\in\text{top-}K}\exp s(x,z')} .
+$$
+
+For an answer $y=(y_1,\dots,y_n)$, when should the passage be chosen? One choice is to draw it once for the whole answer, and the other is to draw it anew for every token. These give the two models
+
+$$
+p_{\text{seq}}(y\mid x)=\sum_z p(z\mid x)\prod_i p(y_i\mid x,z,y_{\lt i}),
+\qquad
+p_{\text{tok}}(y\mid x)=\prod_i\sum_z p(z\mid x)\,p(y_i\mid x,z,y_{\lt i}).
+$$
+
+The paper writes a truncated sum over the collection. We renormalise on the same shortlist in both, which makes each a proper mixture. The two agree when a single token is scored, the end-of-sequence token counting as one, or when $K=1$.
+
+The difference appears on conditioning. By the chain rule, the next-token probability of the sequence model is
+
+$$
+p_{\text{seq}}(y_i\mid x,y_{\lt i})=\sum_z p(z\mid x,y_{\lt i})\,p(y_i\mid x,z,y_{\lt i}),
+$$
+
+where $p(z\mid x,y_{\lt i})$ is the **posterior** weight of the passage given the tokens so far. The token model keeps the **prior** weight $p(z\mid x)$ at every step. So the sequence model increasingly favours passages that explain the start of its answer, and the token model is free to switch.
+
+Let two passages have prior weights $0.6$ and $0.4$, and let a two-token answer have first-token probabilities $0.9$ and $0.1$ under them and second-token probabilities $0.1$ and $0.9$. The sequence model gives $0.6(0.09)+0.4(0.09)=0.09$. The token model mixes at each step and gives $0.58\times0.42=0.2436$. The posterior form checks the first figure: after one token the first passage has weight $0.54/0.58=0.931$, the second token has probability $0.931(0.1)+0.069(0.9)=0.155$, and $0.58\times0.155=0.09$. Free switching helps when an answer needs one fact from each of two passages. It also gives weight to combinations that no passage states, such as the bridge of one with the date of another.
+
+### What the retriever learns from the answer
+
+The latent view gives something a prompt cannot: a gradient for the retriever without a label saying which passage was right. For a fixed target $y$ write $\pi_z=p(z\mid x)$ and $\ell_z=p(y\mid x,z)$, hold the shortlist and the $\ell_z$ fixed, and suppose $\sum_z\pi_z\ell_z>0$. Then for the sequence model
+
+$$
+\frac{\partial}{\partial s_z}\log\sum_{z'}\pi_{z'}\ell_{z'}
+=\frac{\pi_z\ell_z}{\sum_{z'}\pi_{z'}\ell_{z'}}-\pi_z
+=p(z\mid x,y)-p(z\mid x),
+$$
+
+proved in <Ref id="latent-gradient" />. Ascent on the log-likelihood raises the score of a passage exactly when it makes the correct answer more likely than the mixture does. It is the responsibility minus the mixing weight of <Link id="em" />, and [Guu et al., p. 5](https://arxiv.org/pdf/2002.08909#page=5) give the same coefficient for REALM. With prior $(0.6,0.4)$ and likelihoods $(0.02,0.5)$, the marginal is $0.212$, the posterior is $(0.057,0.943)$ and the gradient is $(-0.543,0.543)$. Within a shortlist the gradients sum to zero, so at $K=1$ there is no signal, and a passage outside the shortlist receives no direct gradient. Changes of the top-$K$ set at a tie are not covered by this derivative.
+
+If the generator ignores the passage, all $\ell_z$ are equal, the posterior equals the prior and the retriever learns nothing. This is consistent with a failure that Lewis et al. report on story generation, where the retriever came to return the same documents for every input and the generator learned to ignore them (p. 19, Appendix H). Their own explanation is that the task needs fewer facts or that long targets give weak gradients, and the argument from the gradient is our reading.
+
+Fine-tuning updates the question encoder and BART. The passage encoder and the index stay fixed, since changing them would mean re-embedding the whole collection (p. 4). The retriever also starts from DPR, which had been trained on labelled pairs, so "no supervision on what to retrieve" describes the fine-tuning step only.
+
+The paper finds that the two models differ with $K$.
+
+<figure>
+<img src="figures/rag/lewis20-fig3-left-nq-em-by-k.webp" alt="Exact match against the number of retrieved documents. The sequence model rises and levels off near 44, the token model peaks near ten documents and then declines slightly." />
+<figcaption>Exact match on Natural Questions as more documents are used at test time, their $K$. The vertical axis spans about five points. Lewis et al., <a href="https://arxiv.org/pdf/2005.11401#page=8">Figure 3, left, p. 8</a>.</figcaption>
+</figure>
+
+</Section>
+
+<Section id="prompt" title="Passages in a prompt">
+
+The common system today concatenates the passages with the question and generates once from $p(y\mid x,z_1,\dots,z_K)$. There is no sum over passages and no weight $p(z\mid x)$. Attention decides how the passages combine, and since the prompt usually omits the scores, the retriever affects the answer only through which passages appear and in what order. Fusion-in-Decoder sits between the two: it encodes every passage separately with the question and lets one decoder attend to all the encodings ([Izacard and Grave, pp. 2-3](https://arxiv.org/pdf/2007.01282#page=2)).
+
+| | Latent document | Fusion-in-Decoder | Prompt |
+| --- | --- | --- | --- |
+| Generator reads | one passage per pass | each passage in the encoder, all in the decoder | all together |
+| Passages combine by | weighted sum of probabilities | cross-attention | self-attention |
+| Retriever learns from the answer | yes, question side | no | no |
+| Attention work as $K$ grows | linear | linear in the encoder | has a quadratic term |
+| Order of the passages | no effect | depends on decoder positions | can change the answer |
+
+A whole system of the third kind fits in a few lines.
+
+<CodeOnly>
+
+~~~text
+index  = [E_P(z) for z in collection]          # [M, d], once
+top    = K largest of E_Q(q) . index           # or BM25, or both
+prompt = instructions + numbered top passages + question
+answer = generate(prompt)                      # ask for [i] after each claim
+log(question, top ids and scores, answer, citations)
+~~~
+
+</CodeOnly>
+
+Keep the log: without the retrieved ids, the answer and the citations we cannot later measure the three outcomes. The passages are also untrusted input. A passage can contain instructions aimed at the model, which the section [on trust](#/agents-tools/trust) of <Link id="agents-tools" /> takes up.
+
+</Section>
+
+<Section id="evidence" title="Evidence">
+
+### What retrieval gained in 2020
+
+On open Natural Questions, [Lewis et al., p. 6, Table 1](https://arxiv.org/pdf/2005.11401#page=6) report exact match of $44.5$ for the sequence model and $44.1$ for the token model, against $41.5$ for DPR with a reader that extracts a span and $36.6$ for a closed-book T5-11B with extra pre-training. RAG also answered correctly for $11.8\%$ of the questions whose retrieved documents did not contain the answer string (p. 6). Replacing the learned retriever by BM25 lowered development accuracy of the sequence model from $44.0$ to $31.8$. On FEVER, a fact-checking task, BM25 was slightly better, $75.1$ against $74.5$ ([p. 8, Table 6](https://arxiv.org/pdf/2005.11401#page=8)).
+
+The strongest argument for retrieval concerns facts that change. The authors asked about $82$ world leaders who had changed between 2016 and 2018. With an index from 2016 the model gave $70\%$ correct answers for the 2016 leaders, and with one from 2018 it gave $68\%$ for the 2018 leaders. With the indices mismatched it gave $12\%$ and $4\%$ (pp. 7-8). The weights never changed, so the index alone moved the distribution of answers, though this does not attribute any individual answer to a passage.
+
+It also matters for rare facts. On the $4{,}000$ least popular PopQA questions, three models from GPT-Neo 6B to GPT-3 davinci-003 answered only $15\%$ to $19\%$ correctly without retrieval, so greater scale helped little there ([Mallen et al., p. 5](https://arxiv.org/pdf/2212.10511#page=5)). Retrieval helped most for unpopular entities and gave no improvement, or did harm, for popular ones (p. 7).
+
+A retrieved passage can still fail to help. More passages gain little in some prompted models, high-scoring passages that lack the answer can lower accuracy, and a model may keep a remembered answer against the passage in front of it (<Ref id="distractors" />).
+
+### Scoring the citations
+
+The ALCE benchmark measures whether citations support what they are attached to. The **citation recall** of a statement is $1$ if its cited passages together entail it. **Citation precision** penalises a citation that neither supports the statement alone nor is needed by the others ([Gao et al. 2023, p. 4](https://arxiv.org/pdf/2305.14627#page=4)). A trained model judges entailment, so the metric inherits its errors.
+
+<figure>
+<img src="figures/rag/gao23-fig3-citation-recall-precision.webp" alt="Three statements with citations. Recall is 1 for a statement when the concatenated cited passages entail it, giving two of three. A citation is irrelevant when it does not support the statement alone and its removal changes nothing, giving precision four of six." />
+<figcaption>Recall asks whether each statement is supported by its citations together, precision whether each citation is needed. NLI means a natural language inference model, which decides entailment. Gao et al., <a href="https://arxiv.org/pdf/2305.14627#page=4">Figure 3, p. 4</a>.</figcaption>
+</figure>
+
+On the ASQA question set, ChatGPT given $5$ passages had exact-match recall of $40.4$, citation recall $73.6$ and precision $72.5$. Without passages, and with citations attached afterwards, it had $38.3$ exact-match recall, nearly as good, but citation recall $26.7$ (p. 6, Table 4). On ELI5 the closed-book model even covered more of the required claims, $18.6$ against $12.0$, with citation recall $15.5$ against $51.1$ (p. 7, Table 6). Correctness and support are different measurements.
+
+### Better retrieval, same answers
+
+[Karpukhin et al., p. 8, Table 4](https://arxiv.org/pdf/2004.04906#page=8) found that higher retrieval accuracy usually gave better answers. Yet in an independent replication, adding BM25 to DPR raised top-$20$ recall on Natural Questions by three points and left the answer score at $41.2$ ([Ma et al., p. 6, Table 3](https://arxiv.org/pdf/2104.05740#page=6)). A gain in $R$ passes through to accuracy only if the reader uses the new hits.
+
+</Section>
+
+<Section id="limits" title="Limits">
+
+A string match overstates support when the answer string occurs in another sense, and understates it when the wording differs. Cutting documents into blocks of $100$ words can separate a fact from what it refers to. DPR prepends the article title to each block and found no gain from overlapping blocks ([p. 4](https://arxiv.org/pdf/2004.04906#page=4)), and we have collected no controlled study of how to split text.
+
+Some answers need a chain of facts, where the second search depends on what the first one found. One retrieval cannot do this, and <Link id="agents-tools" /> begins there. A question with no answer in the collection still retrieves $K$ passages, so a system needs a way to abstain. Most results above concern English Wikipedia, short factual answers and models from 2018 to 2024, and they do not transfer automatically to a private collection or a current model.
+
+</Section>
+
+<Section id="cost" title="Cost of sending more passages">
+
+Each passage sent is read at full price. Use the estimate of <Link id="long-context" /> for the prefill of $N$ tokens, $2PN$ operations for $P$ weights and $2dLN^2$ for causal attention of width $d$ over $L$ layers, on its example with $P=8\cdot10^9$, $d=4096$, $L=32$ and $128$ KiB of cache per token. Take $150$ tokens for a passage of $100$ words with its title, a round figure of ours.
+
+| Passages | Tokens | Weight operations | Attention operations | Cache |
+| ---: | ---: | ---: | ---: | ---: |
+| 5 | 750 | $1.2\cdot10^{13}$ | $1.5\cdot10^{11}$ | 94 MiB |
+| 20 | 3,000 | $4.8\cdot10^{13}$ | $2.4\cdot10^{12}$ | 375 MiB |
+| 100 | 15,000 | $2.4\cdot10^{14}$ | $5.9\cdot10^{13}$ | 1,875 MiB |
+
+Up to a few dozen passages the cost is close to linear in $K$. At $100$ passages attention is a fifth of the work. Different questions bring different passages, so a cached prefix only saves the fixed instructions, unless popular passages recur in the same order. Every decoding step also reads the longer cache.
+
+The marginal cost of more text is larger than its own length suggests. Add $m$ tokens to a prompt that already has $N_0$ and subtract the two estimates:
+
+$$
+2Pm+2dL\,(2N_0m+m^2).
+$$
+
+The cross term $2N_0m$ charges the new tokens for reading all the earlier keys. One more passage of $150$ tokens after $3{,}000$ costs $2.4\cdot10^{12}$ operations on the weights, about $2.42\cdot10^{11}$ on attention and $18.75$ MiB of cache. This prefill estimate excludes retrieval, reranking and decoding.
+
+The search is cheap in arithmetic by comparison. DPR's $21{,}015{,}324$ passages at $768$ numbers of four bytes take $64.6$ GB, and an exact search makes $1.6\cdot10^{10}$ multiply-accumulates per question, the weight arithmetic of about two prompt tokens. But an exhaustive scan must read every vector, so memory and bandwidth are the costs. Lewis et al. report about $100$ GB of CPU memory for their index and $36$ GB compressed ([p. 17](https://arxiv.org/pdf/2005.11401#page=17)). An **approximate** index, which searches only part of the collection, answered $995$ questions per second on one server in DPR's measurements, after $8.8$ hours on $8$ GPUs to embed the passages and $8.5$ hours to build the index, against about $30$ minutes for a lexical index ([p. 7](https://arxiv.org/pdf/2004.04906#page=7)). An approximate index can miss what an exact search would find, so measure its recall against exact search.
+
+To choose $K$, plot evidence recall, correctness, support and latency together on held-out questions. For a fixed ranking recall cannot fall as $K$ grows. The other three can get worse.
+
+</Section>
+
+<Section id="questions" title="Check yourself">
+
+<details>
+<summary>The answer is right and the retrieved passages do not contain it. Is the system working?</summary>
+
+Not necessarily. A string miss leaves open a paraphrase, an inference, memory and a lucky guess. Check whether the passages entail the answer, compare a run without passages, and change the supporting fact to see whether the answer follows.
+
+</details>
+
+<details>
+<summary>Recall at 5 is 0.9, accuracy is 0.55 and accuracy on hits is 0.6. What can a perfect retriever add?</summary>
+
+The identity gives $a_{\text{miss}}=(0.55-0.9\cdot0.6)/0.1=0.1$. If the conditional rates stayed as they are, accuracy would rise to $0.6$, a gain of $0.05$. If the present hits were unaffected and every present miss became correct, the gain would be $0.1-0.01=0.09$. The data do not say what a new set of passages will do.
+
+</details>
+
+<details>
+<summary>Why does BM25 rank passage B first?</summary>
+
+B contains "collapse", the rarest term of the query, twice, and "bridge" twice. A uses a different word for the same event, so it gets no credit for that term.
+
+</details>
+
+<details>
+<summary>Can recall at K rise while accuracy falls as K grows?</summary>
+
+Yes. The new hits can be fewer than the previously correct answers that are lost to the added distractors.
+
+</details>
+
+<details>
+<summary>All passages give the correct answer the same likelihood. What does the retriever of the latent model learn?</summary>
+
+Nothing from this example. The posterior equals the prior, so every gradient is zero.
+
+</details>
+
+<details>
+<summary>A company replaces its handbook. Which part of the system changes, and which test shows that it worked?</summary>
+
+Re-embed and re-index the new text and leave the model weights alone. Ask questions whose answers changed, and check that the new answers appear and cite the new text, as in the index swap of Lewis et al.
+
+</details>
+
+The papers to open next are [Lewis et al.](https://arxiv.org/pdf/2005.11401) for the latent model, [Karpukhin et al.](https://arxiv.org/pdf/2004.04906) for the retriever and [Gao et al.](https://arxiv.org/pdf/2305.14627) for measuring support.
+
+</Section>
+
+<Section id="latent-gradient" title="Appendix: The gradient of a latent passage">
+
+The prior is a softmax of the scores, $\pi_{z'}=e^{s_{z'}}/\sum_w e^{s_w}$, so
+
+$$
+\frac{\partial\pi_{z'}}{\partial s_z}=\pi_{z'}\big(\mathbf 1[z=z']-\pi_z\big).
+$$
+
+Differentiating the log of the marginal with the likelihoods held fixed,
+
+$$
+\frac{\partial}{\partial s_z}\log\sum_{z'}\pi_{z'}\ell_{z'}
+=\frac{\sum_{z'}\pi_{z'}(\mathbf 1[z=z']-\pi_z)\,\ell_{z'}}{\sum_{z'}\pi_{z'}\ell_{z'}}
+=\frac{\pi_z\ell_z}{\sum_{z'}\pi_{z'}\ell_{z'}}-\pi_z .
+$$
+
+By Bayes' rule the first term is $p(z\mid x,y)$. For a negative log-likelihood, reverse both signs. For the token model, the log-likelihood is a sum over tokens of the logarithm of a mixture, so apply the same derivative to each term and add. In every term the prior is the original $\pi$, and the likelihood is that of token $i$ given the observed prefix. $\square$
+
+</Section>
+
+<Section id="decoding" title="Appendix: Decoding with a latent passage">
+
+The token model has an ordinary distribution over the next token, a mixture with fixed weights, so beam search applies unchanged. The sequence model does not: its next-token mixture uses the posterior weights of <Ref id="latent" />, which depend on the prefix, and reusing the prior would silently compute the token model instead. Lewis et al. run a separate beam for each passage and then score the candidates across passages. Either every candidate is scored under every passage, which they call thorough decoding, or a passage whose beam did not produce a candidate contributes zero for it, which they call fast decoding ([p. 4](https://arxiv.org/pdf/2005.11401#page=4)).
+
+</Section>
+
+<Section id="comparisons" title="Appendix: Measured retrieval comparisons">
+
+Benchmarks measure the percentage of test questions for which some passage among the top $20$ contains an answer string.
+
+| Questions | BM25, DPR paper | BM25, replication | DPR (multi) | Hybrid, replication |
+| --- | ---: | ---: | ---: | ---: |
+| Natural Questions | 59.1 | 62.9 | 79.4 | 82.6 |
+| TriviaQA | 66.9 | 76.4 | 78.8 | 82.6 |
+| WebQuestions | 55.0 | 62.4 | 75.0 | 77.1 |
+| CuratedTREC | 70.9 | 80.7 | 89.1 | 90.1 |
+| SQuAD | 68.8 | 71.1 | 51.6 | 75.1 |
+
+The columns come from [Karpukhin et al., p. 5, Table 2](https://arxiv.org/pdf/2004.04906#page=5) and from the independent replication of [Ma et al., p. 5, Table 1](https://arxiv.org/pdf/2104.05740#page=5), whose hybrid adds normalised scores. "Multi" is DPR trained on several question sets together. Three things follow.
+
+First, the dense model wins on four sets and lexical matching wins on SQuAD. DPR's authors point out that SQuAD annotators wrote their questions while looking at the passage, which creates word overlap, and that its passages come from only about $500$ articles. Second, the baseline was weak. The replication raised BM25 by nearly seven points on average and could not explain why, because the original baseline code had not been released. Third, the two methods find different passages. On Natural Questions the Jaccard overlap of their top $20$, shared passages over all passages in either, is only $6.1\%$ ([Ma et al., p. 6, Table 2](https://arxiv.org/pdf/2104.05740#page=6)). That is why adding their scores helps there. It need not: in the original paper the hybrid lowered multi-set DPR from $79.4$ to $78.0$ on Natural Questions, while raising it from $51.6$ to $66.2$ on SQuAD.
+
+<figure>
+<img src="figures/rag/karpukhin20-fig1-topk-by-train-size.webp" alt="Top-k accuracy rises with k for BM25 and for dense retrievers trained on 1,000 to 59,000 questions, with every dense curve above BM25 and larger training sets higher." />
+<figcaption>Fraction of development questions with an answer among the first $k$ passages, their $k$ being our $K$. The dense retriever passes this paper's BM25 baseline with 1,000 training questions. The replication found a stronger baseline. Karpukhin et al., <a href="https://arxiv.org/pdf/2004.04906#page=5">Figure 1, p. 5</a>.</figcaption>
+</figure>
+
+The BEIR benchmark tests retrievers on $18$ datasets without retraining, and scores rankings by nDCG@10, which rewards relevant passages more the higher they stand in the top ten. Averaged relative to BM25, DPR scored $47.7\%$ lower, the dense model TAS-B $2.8\%$ lower, and BM25 followed by a **cross-encoder**, a network that rereads question and passage together for the top $100$, scored $11\%$ higher ([Thakur et al., pp. 7-8, Table 2](https://arxiv.org/pdf/2104.08663#page=7)). On a sample of one million documents the reranked pipeline took an estimated $450$ ms per query on one Tesla V100, against $19$ ms for DPR and $14$ ms for TAS-B (p. 8, Table 3). The benchmark has its own bias. Unjudged passages count as irrelevant, and on one dataset, TREC-COVID, $31.8\%$ of TAS-B's top ten had never been judged against $6.4\%$ for BM25. Once the missing judgements were added, the dense model ANCE rose from $0.654$ to $0.735$ and passed BM25 at $0.668$ (p. 9, Table 4). All of these are models of 2021.
+
+</Section>
+
+<Section id="distractors" title="Appendix: Distracting and contradicting passages">
+
+Whether more passages help depends on how the generator learned to use them. Fusion-in-Decoder, trained for many passages, improved up to $100$, gaining $3.5\%$ on Natural Questions and $6\%$ on TriviaQA between $10$ and $100$ ([p. 5](https://arxiv.org/pdf/2007.01282#page=5)). Prompted models of 2023 gained little: from $20$ to $50$ passages, GPT-3.5-Turbo gained about $1.5\%$ and Claude 1.3 about $1\%$ while retrieval recall kept rising ([Liu et al., p. 10, Figure 11](https://arxiv.org/pdf/2307.03172#page=10)). Position matters too, as [the plot for one useful passage among twenty](#/long-context/recall) shows.
+
+Wrong passages are not all alike. [Cuconasu et al. 2024, p. 6, Table 1](https://arxiv.org/pdf/2401.14887#page=6) put the supporting passage next to the question and added high-scoring passages without the answer. For Llama 2 7B accuracy fell from $0.564$ with the support alone to $0.428$ with one such distractor and $0.378$ with $18$. The same numbers of *random* passages did less harm at the same position: $0.486$ with one and $0.559$ with $18$, close to the support alone (Table 2). So a passage's similarity to the question can make a wrong one more harmful. The authors report that random passages can even raise accuracy, with effects that differ between models. This covers four small models and string-match grading, which is too little to recommend padding a prompt with noise.
+
+[Longpre et al. 2021](https://arxiv.org/pdf/2109.05052) replaced the answer entity in a passage by another of the same type, keeping only questions the model had answered correctly. A T5 reader trained on Natural Questions still gave the old, memorised answer up to $20\%$ of the time, and the new one rarely more than half of the time (p. 5, Figure 3). Among answers that were either the old or the new entity, the share of the old grew with model size, from under $15\%$ to at least $50\%$ on familiar questions, and better retrieval during training lowered it (p. 6, Figures 5 and 6).
+
+</Section>

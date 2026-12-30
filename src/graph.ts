@@ -498,7 +498,7 @@ const specific: Record<string, Source[]> = {
   interpretability: ["controltasks", "rome", "monosemantic", "linearprobes", "causalmediation", "amnesic", "patchillusion", "toymodels", "saefeatures"],
   contamination: ["gsm1k", "rephrased", "livecodebench", "gpt4"],
   evaluation: ["mmluscores", "errorbars", "judge", "helm"],
-  rag: ["rag", "dpr"],
+  rag: ["rag", "dpr", "bm25", "dpr-replication", "beir", "fid", "alce", "lostmiddle", "popqa", "noise-rag", "conflicts", "ais", "realm"],
   "agents-tools": ["react", "timehorizon", "injection", "toolformer", "hierarchy", "adaptiveattack", "searchr1"],
   "long-context": ["interpolation", "lostmiddle", "ruler", "deepseekv4", "vllm"],
   "speculative-decoding": ["speculative", "specsampling", "blockwise", "medusa"],

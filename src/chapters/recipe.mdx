@@ -27,7 +27,7 @@ The squared cost picks the mean and the absolute cost picks the middle value. Th
 
 <Section id="three" title="Three decisions and nothing else">
 
-Every method in this book makes the same three decisions. The names change and the skeleton stays.
+Most methods in this book make the same three decisions. The names change and the skeleton stays.
 
 The model says which predictions are possible. The sign can show any single number, and it can never say "longer when it is foggy". The loss says how bad a prediction is. The optimizer says how to move from a bad choice of numbers to a better one.
 
@@ -49,7 +49,7 @@ $$
 -\log p(y_1,\dots,y_B\mid w)=\frac{1}{2\sigma^2}\sum_{b=1}^{B}(y_b-wx_b)^2+B\log(\sqrt{2\pi}\,\sigma).
 $$
 
-Only the first term contains $w$. So the most likely $w$ is the one with the smallest squared error. If you believe the errors follow $e^{-|y-wx|/s}$ instead, which allows large misses more often, the same steps give the absolute loss. If the target is a class and the model outputs a probability for it, the negative log likelihood is $-\log p(\text{correct class})$, the cross-entropy loss of every classifier and language model in this book.
+Only the first term contains $w$. So the most likely $w$ is the one with the smallest squared error. If you believe the errors follow $e^{-|y-wx|/s}$ instead, which allows large misses more often, the same steps give the absolute loss. If the target is a class and the model outputs a probability for it, the negative log likelihood is $-\log p(\text{correct class})$, the cross-entropy loss that the classification networks and language models in this book train on.
 
 The minimiser of the squared loss for the one-number sign follows from its derivative.
 
@@ -94,7 +94,7 @@ repeat:
     theta = optimizer(theta, g)
 ~~~
 
-The batch average matters. It keeps the size of the gradient independent of $B$, so a learning rate that works for $32$ examples is a sensible first guess for $64$.
+The batch average matters. The expected gradient of an average does not grow with $B$, so a learning rate that works for $32$ examples is a sensible first guess for $64$.
 
 <CodeOnly>
 
@@ -137,11 +137,11 @@ Read the table by columns. Classical methods and frontier models differ in what 
 <figcaption>Every row trains with a gradient method. The first row also has an exact solution.</figcaption>
 </figure>
 
-<Link id="gpt" /> is a softmax classifier with a large learned feature extractor in front of it. <Link id="sft" /> keeps the model and the loss and changes the data. <Link id="reward-models" /> change the loss because people can compare two answers more easily than they can grade one.
+<Link id="gpt" /> is a softmax classifier with a large learned feature extractor in front of it. <Link id="sft" /> keeps the model and the loss and changes the data. <Link id="reward-models" /> change the loss because in some tasks people compare two outputs more easily than they score one ([Christiano et al., 2017](https://arxiv.org/pdf/1706.03741)).
 
-This view also tells you where to look when training fails. Check the loss before the first step. A classifier with $K$ classes that knows nothing should pay about $\log K$. For the $50257$ tokens of GPT-2 that is $10.82$. If your first number is $30$, the model starts out confidently wrong and the bug is in the initial scale. If it is $2$, the answer is leaking into the input.
+This view also tells you where to look when training fails. Check the loss before the first step. A classifier that gives each of $K$ classes the same probability pays $\log K$, and a well initialised one should start near it ([Karpathy, 2019](https://karpathy.github.io/2019/04/25/recipe/)). For the $50257$ tokens of GPT-2 that is $10.82$. If your first number is $30$, the model starts out confidently wrong, and the initial scale of the last layer is the first suspect. If it is $2$, the model already favours the correct answer, so check whether the target reaches the input and whether the loss is computed correctly.
 
-Then train on one small batch until the loss is close to its floor. A model that cannot memorise eight examples has a broken gradient, a wrong target or a learning rate far from a useful one. More data will not help it.
+Then train on one small batch until the loss is close to its floor, a test [Karpathy](https://karpathy.github.io/2019/04/25/recipe/) also recommends. If a large model cannot memorise eight examples, check the gradient, the targets and the learning rate before collecting more data.
 
 </Section>
 
@@ -151,13 +151,13 @@ You rarely care about the loss itself. The office cares about passengers who mis
 
 Accuracy shows why the stand-in is needed. Nudge a weight a little and no prediction flips, so accuracy stays flat and its gradient is zero almost everywhere. Cross-entropy moves with every nudge.
 
-The hope can fail. The two signs were both optimal and only one of them helps a passenger on a clear day. When a model with an excellent loss behaves badly, ask first whether the loss describes what you want. This question returns at full size in <Link id="rlhf" />, where a learned loss is pushed so hard that it stops matching what people prefer.
+The hope can fail. The two signs were both optimal and only one of them helps a passenger on a clear day. When a model with an excellent loss behaves badly, ask first whether the loss describes what you want. This question returns at full size in <Link id="rlhf" />, where a learned loss that is pushed hard can stop matching what people prefer.
 
 The recipe also says nothing about new data. A low training loss is a statement about the examples you showed the model. <Link id="generalisation" /> takes up what it says about the others.
 
 <details>
 <summary>What happens if you remove the optimizer and set the weights at random, then keep the best of many tries?</summary>
-That is random search. It can work for one weight. With many weights, almost every random change makes some coordinate worse, and the number of tries you need grows very fast with the number of weights. The gradient tells every weight which way to move at once.
+That is random search. It can work for one weight. Suppose one random draw puts a given weight close enough with probability $p<1$, independently for each weight. All $n$ weights are then close enough with probability $p^n$, so the expected number of tries is $p^{-n}$. The gradient tells every weight which way to move at once.
 </details>
 
 <details>

@@ -15,7 +15,7 @@ Start badly on purpose, with both buoys among the first boats, at $0$ and $1$. H
 <g textAnchor="end"><text x="384" y="20" fontWeight="600">Cost</text><text x="384" y="45">315</text><text x="384" y="103">122.8</text><text x="384" y="161">16</text></g>
 <g textAnchor="middle"><text x="168" y="131">7.2</text><text x="44" y="189">1</text><text x="244" y="189">11</text></g>
 </svg>
-<figcaption>Circles are boats and triangles are buoys. The cost is the sum of squared distances from each boat to its current buoy.</figcaption>
+<figcaption>Circles are boats and triangles are buoys. The cost is the sum of squared distances from each boat to the buoy it chose, measured after the buoys have moved.</figcaption>
 </figure>
 
 Two rounds. In the first, five boats choose the buoy at $1$, and their average is $7.2$. Now the boats at $1$ and $2$ find the buoy at $0$ closer and switch. The averages become $1$ and $11$, nobody switches any more, and the algorithm stops.
@@ -24,11 +24,11 @@ Two rounds. In the first, five boats choose the buoy at $1$, and their average i
 
 <Section id="down" title="Why it always stops">
 
-Watch the cost. Each half of a round can only lower it. When the boats choose, each one picks the shortest way. When a buoy moves, it goes to the average, which is the point with the smallest sum of squared distances to its group. You met that fact in the first chapter of this part. A cost that never rises, over a finite number of ways to group the boats, must come to rest.
+Watch the cost. Each half of a round can only lower it. When the boats choose, each one picks the shortest way. When a buoy moves, it goes to the average, which is the point with the smallest sum of squared distances to its group. The first chapter of this part, <Link id="recipe" />, proves that fact for one coordinate. If ties are broken by a fixed rule, no grouping comes back once the centres have left it, and there are finitely many groupings, so the loop stops.
 
-It comes to rest somewhere, and not always at the best place. Put four boats on the corners of a rectangle, $4$ wide and $1$ high. The good answer pairs the boats on each short side and costs $1$. But if you start with one buoy above the middle and one below, each boat has the closest buoy already and every buoy is at its average. Nothing moves. The cost stays at $16$.
+It comes to rest somewhere, and not always at the best place. Put four boats on the corners of a rectangle, $4$ wide and $1$ high. The good answer pairs the boats on each short side and costs $1$. But if you start with one buoy at the middle of each long side, each boat has the closest buoy already and every buoy is at its average. Nothing moves. The cost stays at $16$.
 
-So the start decides the end. Two remedies are common. Run it several times and keep the cheapest result. Or choose starting points that are spread out. The k-means++ rule picks the first buoy at a random boat and each further one at a boat drawn with probability proportional to its squared distance from the buoys so far.
+So the start decides the end. Two remedies are common. Run it several times and keep the cheapest result. Or choose starting points that are spread out. The k-means++ rule picks the first buoy at a random boat and each further one at a boat drawn with probability proportional to its squared distance to the nearest buoy chosen so far.
 
 With points $x_b$ of shape $[d]$, centres $\mu_k$ and $c(b)$ the centre chosen by point $b$, the cost is
 
@@ -58,7 +58,7 @@ repeat until no choice changes:
 
 <Section id="count" title="How many groups are there?">
 
-The algorithm will not tell you. Its cost always falls when you add a centre, and with one centre per point it reaches zero. A lower cost with more groups is no evidence for more groups. Look for the point where further centres bring little, or judge the groups by what you want to do with them.
+The algorithm will not tell you. The lowest achievable cost falls when you add a centre, and with one centre per point it reaches zero. A lower cost with more groups is no evidence for more groups. Look for the point where further centres bring little, or judge the groups by what you want to do with them.
 
 It also has a fixed idea of a group. Distance counts the same in all directions, so groups are round and of similar width. Long thin groups get cut in pieces. A large group next to a small one loses its edge to the neighbour. And because the misses are squared, one lost boat far out at sea can capture a buoy of its own.
 
@@ -72,7 +72,7 @@ Forget the word cluster for a moment. You have replaced each point by the number
 
 This is how continuous data enter models that want tokens. A VQ-VAE encodes an image into a small grid of vectors and replaces each by the closest entry of a learned codebook. The published image models used $512$ entries. A model for sequences can then treat the image as a string of token ids. The authors note that moving codebook entries towards the vectors assigned to them is the k-means update, done with gradients or with running averages because the data arrive in batches.
 
-Vector search uses the same idea to shrink its tables. And a router in <Link id="moe" /> repeats the first half of the round. It scores a token against one learned row per expert and sends it to the best few.
+Vector search uses the same idea to shrink its tables: product quantisation cuts each vector into pieces and replaces each piece by the index of a centre found by k-means ([Jegou, Douze and Schmid, 2011](https://inria.hal.science/inria-00514462v2/document)). And a router in <Link id="moe" /> resembles the first half of the round. It scores a token against one learned row per expert, by dot product where k-means uses distance, and sends it to the best few.
 
 <details>
 <summary>What happens if you remove the averaging step and only let the boats choose?</summary>
@@ -81,12 +81,12 @@ Nothing after the first choice. The buoys never move, so the result is the start
 
 <details>
 <summary>A centre ends up with no points. What does the update do?</summary>
-It divides zero by zero. Implementations restart the centre at some data point. Trained codebooks suffer from the same trouble, with entries that are never used.
+It divides zero by zero, so the rule needs a special case, such as restarting the centre at some data point. Trained codebooks suffer from a related trouble, with entries that are never used, and Jukebox resets such entries to encoder outputs from the current batch ([Dhariwal et al., 2020](https://arxiv.org/pdf/2005.00341), section 3.1).
 </details>
 
 <details>
 <summary>You replace the average by the median in each group. Which cost are you lowering now?</summary>
-The sum of absolute distances along each axis. A distant boat then pulls its buoy much less.
+The sum of absolute distances along each axis, provided the boats also choose by that distance. A distant boat then pulls its buoy much less.
 </details>
 
 Bishop section 9.1 walks through the two steps and compresses a photo with them. The k-means++ paper is short and proves its bound in section 3. Section 3 of the VQ-VAE paper describes the codebook.

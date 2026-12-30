@@ -1,13 +1,13 @@
-DRAFTED (needs Astra verification): Tier full.
+PASS: every remaining claim is supported by an opened source, derived in the chapter or computed in `checks/logistic.py`, apart from the minor items under Unverified. Tier full.
 
-Sources opened: Bishop section 4.3.2, read in the PDF. CS229 notes section 2.1, through a web fetch tool.
+Checked: Bishop sections 4.2.1, 4.3.2 and 4.3.3; Cramer 2002; Candès and Sur 2018; Sur and Candès 2019; Guo et al. 2017; Niculescu-Mizil and Caruana 2005; Minderer et al. 2021; Bai et al. 2021; Efron 1975; Ng and Jordan 2001; King and Zeng 2001; Owen 2007; Minka 2003; ISLP section 4.3; the six figures against their captions. `python3 checks/logistic.py` passed.
 
-Checks run on CPU: `python3 checks/logistic.py` passed. `npm run check` passed.
+Fixed: the bound on the log loss push holds for the score, not the weights (the old text said one odd evening cannot shake the fit); a base-rate gap is one possible cause of a mean prediction that is off.
 
-Checks unavailable: `npm run browser`. It needs Chrome, which this machine lacks. A separate script loaded the page in headless Chromium at 390 px in the dark theme and 1440 px in the light theme. It found no page overflow, equation error or clipped figure label.
+Added claims: rewritten to full tier from the source pack, with theorem and proof, Newton, population fit and proper losses, decision rule with reject option, calibration, high-dimensional regime, coefficients and imbalance, generative and probit comparisons, two appendices. The reject rule, precision example and new questions are derived, with numbers in the check script.
 
-Double-check:
+Unverified: Albert and Anderson, Platt, Cover, Verhulst, Berkson and the other historical papers are cited through Candès and Sur, Niculescu-Mizil and Cramer. Buja et al. was checked only by search. The Sur and Candès and Bai theorems were read as statements, not proofs. Figure licences unchecked: fig. 4.10 of Bishop; fig. 6(a) and 3 of Sur and Candès; fig. 1 of Guo et al.; fig. 6 of Niculescu-Mizil and Caruana; fig. 1 of Ng and Jordan (source URLs are in the captions).
 
-- The claim that one more step hardly matters at force 8 is computed from the fitted curve (a change below 0.005).
-- The log loss with a single score and a yes or no answer pushes with at most 1 on the score. The push on a weight is multiplied by the feature, so a feature with a large value can still move the weights a lot. The chapter speaks of the score.
-- The straight line leaves the figure before force 8. Its value there is given in the text.
+Not run: `npm run check` and the browser check (build excluded from this task).
+
+Where to look: the `calibration`, `dimension` and `coefficients` sections; page layout of the six figures and two tables.

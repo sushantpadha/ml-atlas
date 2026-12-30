@@ -6,13 +6,12 @@ Read this first when resuming, then issue #12. Update it after every step.
 
 - The book thread finished at `36b0435`. That commit is pushed and tagged `pre-migration`, which is the backup.
 - `library/` has 10 linked books and 83 downloaded papers. Matches are in `library-matches.json`.
-- #13, #14, #15 and #16 are merged. #27 (move to `book/`) is being built in its own worktree. After it comes #29, then the plan cleanup with `docs/migration/cleaning.md`.
-- After merging #27, run its library script once in the main checkout, since `.sources/` and `library/` are untracked and exist only there.
-- For #27: `.sources/esl/esl.pdf` and `.sources/rhul/rhul.pdf` are HTML pages, and `.sources/minderer21/` holds the wrong paper (the right one is in `library/papers/`). `isl` is a different edition in the vault. Set these aside instead of deleting them.
+- #13, #14, #15, #16 and #27 are merged. The library move has run: 2350 files before and after, `.sources/` is gone, and bad copies are in `library/other/bad/`.
+- `tools/chapters.ts` runs the chapter scripts in four processes, about two minutes. `initialisation.py` alone takes 90 seconds, so more processes do not help.
 
 ## Next
 
-Issues in this order: #27, #29, #17 with #18 to #26, #8, #28.
+Issues in this order: #29, #17 with #18 to #26, #8, #28.
 
 ## How to work
 

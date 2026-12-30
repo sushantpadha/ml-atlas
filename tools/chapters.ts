@@ -1,7 +1,7 @@
 import { book } from "../src/book";
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { byId } from "../src/graph";
 import katex from "katex";
 import ledger from "../book/sources.json";
@@ -104,9 +104,26 @@ for (const file of readdirSync("book/chapters").filter((name) =>
 }
 for (const id of Object.keys(book.exercises))
   assert(ids.has(id), id + " has exercises but no text");
-const result = spawnSync(python, ["checks/examples.py"], {
-  input: JSON.stringify(examples),
-  encoding: "utf8",
-});
-assert.equal(result.status, 0, result.stderr || String(result.error));
+// Four at a time, since each process loads its own numpy or torch.
+const workers = 4;
+await Promise.all(
+  Array.from({ length: workers }, (_, w) => {
+    const share = examples.filter((_, i) => i % workers === w);
+    return new Promise<void>((resolve, reject) => {
+      const child = spawn(python, ["checks/examples.py"], {
+        stdio: ["pipe", "ignore", "pipe"],
+      });
+      let stderr = "";
+      child.stderr.on("data", (chunk) => (stderr += chunk));
+      child.on("error", reject);
+      child.on("close", (code) =>
+        code === 0
+          ? resolve()
+          : reject(new Error(stderr || `examples.py exited with ${code}`)),
+      );
+      child.stdin.on("error", () => {}); // close reports a child that died early
+      child.stdin.end(JSON.stringify(share));
+    });
+  }),
+);
 console.log(ids.size, "chapter scripts and samples passed");

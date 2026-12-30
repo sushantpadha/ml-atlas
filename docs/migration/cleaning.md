@@ -21,7 +21,7 @@ Take each formula, number, page and warning in turn, and stop at the first match
 3. It is a result, a correction to a source, a computed number, or the page behind an uncited claim: keep it.
 4. Unsure: keep it, and report it.
 
-Put what you keep in the chapter's own pack. Without one, use the pack of its `coveredBy` survey, under `## Notes for <id>`. If neither exists, use `book/packs/part-<n>-notes.md`, with a heading for each chapter. Do not create a pack for a few notes. `checks/graph.ts` would require `pack: true`, and Draft would take it for finished research.
+Put what you keep in the chapter's own pack. Without one, use the pack of its `coveredBy` survey, under `## Notes for <id>`. If neither exists, use `book/packs/part-<n>-notes.md`, with a heading for each chapter. Do not create a pack for a few notes. `tools/graph.ts` would require `pack: true`, and Draft would take it for finished research.
 
 Expect to keep little. All 41 older plans belong to written chapters, and the three pilots left nothing to move.
 
@@ -42,4 +42,4 @@ The text derives the update, its unrolled form and the queue size, and has the f
 
 ## Finish
 
-Run `npm run plans`, `npx tsx checks/graph.ts` and `npm run plans -- --check`, then commit. Report topics the text lacks, details you kept and where, edges you added, and anything from steps 6 and 7 left open.
+Run `npm run plans`, `npx tsx tools/graph.ts` and `npm run plans -- --check`, then commit. Report topics the text lacks, details you kept and where, edges you added, and anything from steps 6 and 7 left open.

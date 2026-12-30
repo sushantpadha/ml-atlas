@@ -190,7 +190,7 @@ With a fixed number of bits, a number format trades range against precision. Flo
 Post-training quantisation puts the numbers of a trained model on a uniform grid without training it again, where a wide range rounds coarsely and a narrow one clips the outliers. The range that gives the smallest error in a tensor need not give the smallest error in the layer's output.
 - standard, reviewed. Has text.
 - teaches: Quantisation, Post-training quantisation.
-- graph-edges: needs formats; needed by qat; covers formats, qat, precision; same idea as flashattention-3; trades off with qat.
+- graph-edges: needs formats; needed by qat; covers formats, qat; same idea as flashattention-3; trades off with qat.
 
 ## qat: Quantisation-aware training
 

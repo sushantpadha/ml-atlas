@@ -171,50 +171,50 @@ One line per chapter: id, title, status and tour stop, then what exists. An inde
 
 ## Part 6. GPUs and memory (44)
 
-- profiling: Profiling GPU work [reviewed] text exercises
+- memory: The GPU memory hierarchy [reviewed, tour 72] text exercises
+- bandwidth: Bandwidth in numbers [reviewed, tour 76] text exercises
+- arithmetic-intensity: Arithmetic intensity [reviewed, tour 77] text exercises
+- roofline: The roofline model [reviewed, tour 78] pack text exercises
   - throughput: Throughput and latency [reviewed, tour 68] text exercises
   - cpu-gpu: CPU and GPU [reviewed, tour 69] text exercises
   - simt: SIMT execution [reviewed, tour 70] text exercises
   - warps: Warps and SMs [reviewed, tour 71] text exercises
-  - memory: The GPU memory hierarchy [reviewed, tour 72] text exercises
-  - bandwidth: Bandwidth in numbers [reviewed, tour 76] text exercises
-  - arithmetic-intensity: Arithmetic intensity [reviewed, tour 77] text exercises
-  - roofline: The roofline model [reviewed, tour 78] pack text exercises
-  - cuda-kernel: CUDA kernels [reviewed] text exercises
+- cuda-kernel: CUDA kernels [reviewed] text exercises
+- profiling: Profiling GPU work [reviewed] text exercises
+- cuda-blocks: CUDA blocks and grids [reviewed] text exercises
+- shared-memory: Shared memory [reviewed] text exercises
+- synchronisation: GPU synchronisation [reviewed] text exercises
+- occupancy: Occupancy [reviewed] text exercises
+- coalescing: Coalesced access [reviewed] text exercises
+- naive-matmul: Naive matmul [reviewed] text exercises
+- cache-tiled-matmul: Matmul tiled for caches [reviewed] text exercises
 - gpu-tiled-matmul: Matmul tiled for GPUs [reviewed] text exercises
-  - cuda-blocks: CUDA blocks and grids [reviewed] text exercises
-  - shared-memory: Shared memory [reviewed] text exercises
-  - synchronisation: GPU synchronisation [reviewed] text exercises
-  - occupancy: Occupancy [reviewed] text exercises
-  - coalescing: Coalesced access [reviewed] text exercises
-  - naive-matmul: Naive matmul [reviewed] text exercises
-  - cache-tiled-matmul: Matmul tiled for caches [reviewed] text exercises
   - tensor-cores: Tensor cores [reviewed] text exercises
 - precision: Mixed precision [reviewed, tour 73] text exercises
-  - loss-scaling: Loss scaling [reviewed] text exercises
-  - checkpointing: Activation checkpointing [reviewed, tour 74] text exercises
-  - accumulation: Gradient accumulation [reviewed, tour 75] text exercises
-  - effective-batch: Effective batch and contrastive negatives [reviewed, tour 79] text exercises
+- loss-scaling: Loss scaling [reviewed] text exercises
+- checkpointing: Activation checkpointing [reviewed, tour 74] text exercises
+- accumulation: Gradient accumulation [reviewed, tour 75] text exercises
+- effective-batch: Effective batch and contrastive negatives [reviewed, tour 79] text exercises
 - attention-io: Attention reads and writes [reviewed] text exercises
 - attention-matrix: The matrix that does not fit [reviewed] text exercises
 - attention-tiling: Tile attention [reviewed] text exercises
 - softmax-tiling-problem: The softmax obstacle [reviewed] text exercises
+- online-softmax: Online softmax [reviewed] text exercises
 - flashattention: FlashAttention [reviewed] text exercises
-  - online-softmax: Online softmax [reviewed] text exercises
+  - flashattention-2: FlashAttention-2 [reviewed] text exercises
+  - flashattention-3: FlashAttention-3 [reviewed] text exercises
+  - flashattention-later: After FlashAttention-3 [reviewed] text exercises
+  - triton: Triton [reviewed] text exercises
 - flashattention-backward: FlashAttention backward [reviewed] text exercises
-- flashattention-2: FlashAttention-2 [reviewed] text exercises
-- flashattention-3: FlashAttention-3 [reviewed] text exercises
-- flashattention-later: After FlashAttention-3 [reviewed] text exercises
-- triton: Triton [reviewed] text exercises
 - torch-compile: torch.compile [reviewed] text exercises
+- interconnects: GPU interconnects [reviewed] text exercises
+- collectives: Collective communication [reviewed] text exercises
+- data-parallel: Data parallelism [reviewed] text exercises
 - zero: ZeRO [reviewed] text exercises
-  - interconnects: GPU interconnects [reviewed] text exercises
-  - collectives: Collective communication [reviewed] text exercises
-  - data-parallel: Data parallelism [reviewed] text exercises
   - fsdp: Fully sharded data parallelism [reviewed] text exercises
-  - tensor-parallel: Tensor parallelism [reviewed] text exercises
-  - pipeline-parallel: Pipeline parallelism [reviewed] text exercises
-  - expert-parallel: Expert parallelism [reviewed] text exercises
+- tensor-parallel: Tensor parallelism [reviewed] text exercises
+- pipeline-parallel: Pipeline parallelism [reviewed] text exercises
+- expert-parallel: Expert parallelism [reviewed] text exercises
 
 ## Part 7. Scale and frontier models (41)
 

@@ -64,7 +64,7 @@ After attention, the same two-layer network rewrites each token's row on its own
 A pre-LN block adds two updates to a table of token rows, attention that mixes rows with weights computed from them and an MLP that rewrites each row alone, each reading a layer-normalised copy. With the attention weights held fixed, h heads form a linear map that is a sum of at most h products of a map on tokens and a map on features.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Residual stream, Permutation equivariance, Transformer, Pre-LN block.
-- graph-edges: needs attention, scaling, heads, masks, positions, transformer-mlp, residual, layernorm; needed by vit, bert, gpt, clip, redundancy, pipeline-parallel, a0; covers heads, transformer-mlp, rmsnorm, swiglu; same idea as boosting.
+- graph-edges: needs attention, scaling, heads, masks, positions, transformer-mlp, residual, layernorm; needed by vit, bert, gpt, clip, redundancy, tensor-parallel, pipeline-parallel, a0; covers heads, transformer-mlp, rmsnorm, swiglu; same idea as boosting.
 
 ## vit: Vision Transformer
 
@@ -197,4 +197,4 @@ A hybrid keeps full attention in a few layers and fixed-size state space layers 
 A router sends each token to a few of many expert MLPs, so stored weights can grow while arithmetic per token stays fixed. This needs tokens spread evenly over experts, and all weights must still be held in memory.
 - standard, reviewed. Has text, exercises.
 - teaches: Mixture of experts.
-- graph-edges: needs transformer-mlp, softmax; needed by expert-parallel; covers expert-parallel; same idea as k-means, trees, attention, sparse-attention; generalises transformer-mlp.
+- graph-edges: needs transformer-mlp, softmax; needed by expert-parallel; same idea as k-means, trees, attention, sparse-attention; generalises transformer-mlp.

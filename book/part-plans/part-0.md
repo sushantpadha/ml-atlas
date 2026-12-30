@@ -22,7 +22,7 @@ The dot product of two nonzero vectors is the product of their lengths and the c
 Each entry of a matrix product is the dot product of a row of the left matrix and a column of the right one. This definition is the one under which the product of two matrices applies one linear map and then the other.
 - full, reviewed. Has text, exercises.
 - teaches: Matrix multiplication.
-- graph-edges: needs dot, shapes; needed by least-squares, eigenvectors, svd, gradients, chain, gaussians, linear, softmax, mlp, convolution, word2vec, embeddings, attention, heads, state-space-models, naive-matmul, precision, tensor-parallel; same idea as embeddings.
+- graph-edges: needs dot, shapes; needed by least-squares, eigenvectors, svd, gradients, chain, gaussians, linear, softmax, mlp, convolution, word2vec, embeddings, attention, heads, state-space-models, naive-matmul, cache-tiled-matmul, precision, tensor-parallel; same idea as embeddings.
 
 ## projections: Projections
 
@@ -190,7 +190,7 @@ Momentum adds a fraction of the previous step to each new one, so gradients that
 Adam divides an average of recent gradients by their recent root mean square, coordinate by coordinate, after correcting both for their start at zero. Without the small constant in the denominator, rescaling a coordinate's gradients leaves its updates unchanged, but for any averaging rates with the first below the square root of the second, there are convex problems on which Adam does not converge.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Hessian, Adam.
-- graph-edges: needs momentum, variance; needed by adamw, warmup; covers adamw, warmup; same idea as moco; fixed by adamw.
+- graph-edges: needs momentum, variance; needed by adamw, warmup, zero; covers adamw, warmup; same idea as moco; fixed by adamw.
 
 ## adamw: AdamW
 

@@ -44,13 +44,13 @@ for each microbatch m:
 optimiser step
 ~~~
 
-Gao and colleagues published this as GradCache. OpenCLIP does something equivalent when you set its accum-freq option. Its README says that each example takes two forward passes, the first without gradients.
+[Gao and colleagues (2021, Section 3.3)](https://arxiv.org/pdf/2101.06983) published this as GradCache. OpenCLIP's accum-freq option reaches the same encoder gradient by another route. Its [README (2.32)](https://raw.githubusercontent.com/mlfoundations/open_clip/v2.32.0/README.md) says that each example takes two forward passes, the first without gradients, and its training loop then replays one microbatch at a time inside the full loss, with the cached embeddings of the others held constant. In [release 2.32](https://github.com/mlfoundations/open_clip/blob/v2.32.0/src/open_clip_train/train.py) each of those $k$ replays also adds the full temperature gradient, so the temperature receives $k$ times its share. The [main branch](https://github.com/mlfoundations/open_clip/blob/ae8a58aaefcf99658824f966f134acf355ec19dd/src/open_clip_train/utils.py) differentiates it only once.
 
 </Section>
 
 <Section id="price" title="Pay with time">
 
-You run the encoder forward twice and backward once. With the backward pass counted as two forward passes, that is four units instead of three, so up to a third more time. Gao and colleagues report about $20\%$ in their setting. Activation memory follows the microbatch.
+You run the encoder forward twice and backward once. With the backward pass counted as two forward passes, that is four units instead of three, so up to a third more time. [Gao and colleagues (Section 4.2)](https://arxiv.org/pdf/2101.06983) report about $20\%$ in their setting. Activation memory follows the microbatch.
 
 This is checkpointing, with the whole encoder as one group and the batch cut into slices. The replay has to match the first pass, so dropout needs the same random state both times. Batch norm would still see microbatches.
 
@@ -104,12 +104,12 @@ Distillation adds a twist. If a teacher's affinities are computed on the same gr
 
 <details>
 <summary>Eight GPUs each hold 8 pairs and average their gradients. How many wrong answers does each image see?</summary>
-Seven, unless the GPUs exchange embeddings. CLIP training code gathers the embeddings from all GPUs so that each loss covers all 64 pairs.
+Seven, unless the GPUs exchange embeddings. [OpenCLIP's loss](https://github.com/mlfoundations/open_clip/blob/v2.32.0/src/open_clip/loss.py) gathers the embeddings from all GPUs, so that each GPU's images and captions are scored against all 64 candidates.
 </details>
 
 <details>
-<summary>You compute the full grid but treat captions from other microbatches as constants. Is the gradient exact?</summary>
-No. Each caption also receives a signal from images that wrongly prefer it. Dropping that part gives a different gradient, though each image still sees all wrong answers.
+<summary>For each microbatch you score its images against all captions and its captions against all images, holding the other microbatches' embeddings constant. Is the summed gradient exact?</summary>
+No, although every softmax has all its wrong answers. An image is also a wrong answer for captions of other microbatches, and that term belongs to their part of the loss, where this image is a constant. The signal is lost. Evaluating the whole loss on every replay, as OpenCLIP does, keeps it.
 </details>
 
 <details>

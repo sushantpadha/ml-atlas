@@ -27,7 +27,7 @@ research:
 - heads: how multi-head attention is computed
 - structured: what removing whole heads and channels saves
 - factorisation: when two thinner maps cost less than one dense map
-- roofline: turning an operation count into a running time
+- roofline: what limits speed besides the operation count
 - families: what a fixed smaller model should match
 - ptq: storing weights and activations at lower precision
 - lora: training fewer parameters while the base stays fixed

@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: affinity
 question: "Can we move some teacher work out of the training loop?"
-essence: "A teacher's embedding depends only on its own input, so augmented views and captions fixed in advance need it computed only once, while the probabilities must be formed again from each batch. Storing it saves time only if later epochs repay the preparation, and a finite set of views limits reuse."
+essence: "A teacher's embedding depends only on its own input, so for augmented views and captions fixed in advance it can be computed once and stored, while the probabilities must be formed again from each batch. Storing saves time only if later epochs repay the preparation, and a finite set of views limits reuse."
 graph-edges:
   needs: [clip, affinity]
   coveredBy: [affinity]

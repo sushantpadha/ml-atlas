@@ -8,7 +8,7 @@ map-parent: families
 question: "How can layers of different widths agree?"
 essence: "FitNets trains the lower layers of a student to predict a middle layer of the teacher through a learned map, so the two layers may differ in width and need not share coordinates. This first pass needs matching spatial sites, and only sets the starting weights for a second pass on labels and teacher outputs."
 graph-edges:
-  needs: [soft-labels, mlp]
+  needs: [families, mlp]
 research:
   pack: false
   sources: [fitnets]

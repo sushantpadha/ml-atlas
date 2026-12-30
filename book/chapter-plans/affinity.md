@@ -6,9 +6,9 @@ status: reviewed
 tour: true
 map-parent: families
 question: "When the classes change with every batch, what can a smaller pair of encoders imitate?"
-essence: "Affinity mimicking trains a small image encoder and text encoder to match a frozen teacher's probabilities over the captions of a batch for each image, and over its images for each caption. At finite scores both match exactly only if the student's table of scores is the teacher's plus one constant, even when their embedding widths differ."
+essence: "Affinity mimicking trains a small image encoder and text encoder to match a frozen teacher's probabilities over the captions of a batch for each image, and over its images for each caption. At finite scores both sets match exactly when, and only when, the student's table of scores is the teacher's plus one constant, even if their embedding widths differ."
 graph-edges:
-  needs: [clip, soft-labels]
+  needs: [clip, families, t-squared]
   sameIdea:
     - { to: soft-labels, why: "Both train a student on a teacher's whole distribution. Soft labels range over a fixed set of classes, while affinity targets range over the captions or images that happen to be in the batch." }
   fixes:

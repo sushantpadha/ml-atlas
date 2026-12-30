@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: null
 question: "How do we represent an uncertain outcome numerically?"
-essence: "A random variable maps each possible outcome to a number and has a probability distribution."
+essence: "A random variable is a fixed function on a set of outcomes, so the probability on the outcomes gives it a distribution over its values. That distribution answers every question about the number alone, but does not record how the number depends on any other quantity."
 graph-edges:
   needs: []
 research:
@@ -18,7 +18,7 @@ research:
 
 - history: From events to numbers
 - definition: Outcomes, events and random variables
-- law: The distribution as a pushforward measure
+- law: The distribution as a pushforward measure (main result)
 - descriptions: Mass, density and cumulative distribution functions
 - functions: Functions of a random variable
 - relu: A rectified unit with a uniform input
@@ -29,6 +29,12 @@ research:
 
 - appendix-measure: measurability
 
-## Old plan, to trim
+## Left to other chapters
 
-(packed). Define a random variable as a map from outcomes to values and derive its law from preimages. Use mass, density and the cumulative distribution function to describe that law. A ReLU of a uniform input on [-1, 1] gives a worked example with both an atom and a density. Leave expectation and sampling to their own chapters.
+- expectation: the average of a quantity under its law
+- variance: spread and covariance
+- sampling: how to draw values with a given law
+- entropy: uncertainty as a property of a law
+- bayes: updating a probability on an observation
+- discriminative-generative: which part of a joint law a model describes
+- chain: the Jacobian that enters a change of variables

@@ -22,7 +22,7 @@ The dot product of two nonzero vectors is the product of their lengths and the c
 Each entry of a matrix product is the dot product of a row of the left matrix and a column of the right one. This definition is the one under which the product of two matrices applies one linear map and then the other.
 - full, reviewed. Has text, exercises.
 - teaches: Matrix multiplication.
-- graph-edges: needs dot, shapes; needed by least-squares, eigenvectors, svd, gradients, chain, linear, softmax, mlp, convolution, word2vec, embeddings, attention, heads, state-space-models, naive-matmul, precision, tensor-parallel; same idea as embeddings.
+- graph-edges: needs dot, shapes; needed by least-squares, eigenvectors, svd, gradients, chain, gaussians, linear, softmax, mlp, convolution, word2vec, embeddings, attention, heads, state-space-models, naive-matmul, precision, tensor-parallel; same idea as embeddings.
 
 ## projections: Projections
 
@@ -82,49 +82,49 @@ The eigenvalues of the Hessian are the curvatures of a loss along its eigenvecto
 
 ## random-variables: Random variables
 
-A random variable maps each possible outcome to a number and has a probability distribution.
+A random variable is a fixed function on a set of outcomes, so the probability on the outcomes gives it a distribution over its values. That distribution answers every question about the number alone, but does not record how the number depends on any other quantity.
 - full, reviewed. Has pack, text.
 - teaches: Random variable.
 - graph-edges: needed by expectation, bayes, sampling, entropy, discriminative-generative.
 
 ## expectation: Expectation
 
-Expectation is the probability-weighted average of a random variable's values.
+The expectation of a quantity weights each of its values by its probability, and is finite when the absolute values have a finite weighted sum. It is linear however strongly the terms depend on each other, but it does not in general commute with a nonlinear function.
 - full, reviewed. Has pack, text.
 - teaches: Expectation, Conditional expectation, Empirical risk, Population risk.
 - graph-edges: needs random-variables; needed by variance, sampling, monte-carlo, entropy, statistical-bias-variance, kernel-regression, k-means, em.
 
 ## variance: Variance
 
-Variance is the expected squared deviation from the mean.
+The variance of a random variable with a finite second moment is its expected squared distance from its mean. The variance of a sum is the sum of all pairwise covariances, so an average of B uncorrelated terms of equal variance has that variance divided by B, and correlated terms need not.
 - full, reviewed. Has pack, text.
 - teaches: Variance, Correlation, Covariance.
 - graph-edges: needs expectation; needed by gaussians, monte-carlo, statistical-bias-variance, adam, linear, pca, initialisation, batchnorm, layernorm, vae, diffusion, scaling, rmsnorm, representation; same idea as evaluation.
 
 ## gaussians: Gaussians
 
-A Gaussian density is determined by its mean and covariance.
+A Gaussian with a positive definite covariance matrix has a density fixed entirely by its mean vector and that matrix. The density depends on a point only through its squared distance from the mean measured with the inverse covariance, so its level sets are ellipsoids.
 - standard, planned. Has nothing yet.
 - teaches: Gaussian.
-- graph-edges: needs variance; needed by gda.
+- graph-edges: needs matmul, variance; needed by gda.
 
 ## bayes: Bayes' rule
 
-Posterior probability is proportional to likelihood times prior probability.
+Bayes' rule gives the probability of a hypothesis after an observation of positive probability: its prior probability times the probability of the observation under it, divided by the total probability of the observation. When the hypothesis is rare, even accurate evidence can leave it improbable.
 - standard, planned. Has nothing yet.
 - teaches: Bayes' rule.
 - graph-edges: needs random-variables; needed by priors-map, naive-bayes, gda; same idea as verifiers.
 
 ## sampling: Sampling
 
-Draw outcomes according to their probabilities and use the draws to estimate quantities.
+To sample from a law is to produce a random variable with that law, and one uniform number suffices for any law on the real line, through its quantile function. A batch also has a joint law fixed by how it is drawn, so draws with and without replacement can agree at every position and still differ as batches.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Ancestral sampling.
 - graph-edges: needs random-variables, expectation; needed by monte-carlo, mle, sgd, generalisation.
 
 ## monte-carlo: Monte Carlo estimates
 
-Average a function over independent draws. The standard error falls roughly as one over the square root of sample count.
+The average of a function over n independent draws from one law estimates its expectation, with standard deviation equal to that of the function divided by the square root of n when the variance is finite. If rows that depend on one another are counted as independent, the reported error can be too small by a factor that more data of the same kind does not remove.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Standard error, Monte Carlo method.
 - graph-edges: needs sampling, expectation, variance; needed by policy-gradients; same idea as self-consistency, speculative-decoding.

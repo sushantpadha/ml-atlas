@@ -14,7 +14,7 @@ This design raises two questions. How many warps does an SM need so that its sch
 
 <Section id="reduction" title="Waiting warps during a reduction">
 
-In the same reduction, each warp loads its input before it can calibrate and sum those values. While one warp waits on that load, the scheduler can issue work from another resident warp whose data has arrived. With a stream of batches, separate the time when the entire GPU waits for the next host copy from the time when one warp waits for device memory. In <Link id="profiling" />, the former is visible as a gap on the device timeline. Warp stall counters measure the latter.
+Consider a reduction in which each warp loads a set of values, calibrates them and adds them to a partial sum. The arithmetic depends on the load. While one warp waits on that load, the scheduler can issue work from another resident warp whose data has arrived. With a stream of batches, separate the time when the entire GPU waits for the next host copy from the time when one warp waits for device memory. In <Link id="profiling" />, the former is visible as a gap on the device timeline. Warp stall metrics can help identify the latter.
 
 </Section>
 
@@ -104,13 +104,13 @@ Serialising has a consequence for correctness. If one lane holds a lock while ot
 
 <figure><img src="figures/warps/volta-independent-scheduling.webp" alt="Two timelines in which statements of the two branches interleave; in the second a warp barrier brings all lanes together after Z." /><figcaption>Top: from Volta, the two sides may interleave and Z need not be issued to all lanes together. Bottom: a call to __syncwarp() after Z makes every lane arrive before any continues. <a href="https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf#page=33">NVIDIA Volta whitepaper (2017), Figures 22 and 23</a>.</figcaption></figure>
 
-The price is that code may no longer assume lockstep. A warp that writes to shared memory and reads a neighbour's value on the next line needs `__syncwarp()` between the two, which both makes the named lanes wait and orders their memory accesses ([synchronisation functions](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#synchronization-functions)). Without it the code may have run correctly on older hardware and be wrong now.
+Because the two paths can interleave, a shared-memory exchange must establish when the producer has finished writing. A warp that writes to shared memory and reads a neighbour's value on the next line needs `__syncwarp()` between the two, which both makes the named lanes wait and orders their memory accesses ([synchronisation functions](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#synchronization-functions)). Without it the code may have run correctly on older hardware and be wrong now.
 
 </Section>
 
 <Section id="check" title="Check yourself">
 
-The bound on $u$ describes waiting and the mask trace describes divergence. Neither includes the bytes per second that device memory can deliver, so a kernel with every scheduler busy can still be limited by <Link id="bandwidth" />. A profiler, not either formula, tells which limit a real kernel meets.
+The bound on $u$ describes waiting and the mask trace describes divergence. Neither includes the bytes per second that device memory can deliver, so a kernel with every scheduler busy can still be limited by <Link id="bandwidth" />. To tell which limit a real kernel meets, compare its measured memory traffic and scheduler activity.
 
 <details>
 <summary>In the trace, replace "t odd" by t &lt; 18. What is the lane efficiency?</summary>

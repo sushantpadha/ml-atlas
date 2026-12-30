@@ -37,10 +37,13 @@ The same argument with the smaller ratio gives the inequality in the other direc
 
 <figure>
 <table>
-<thead><tr><th>Chip</th><th>Cores or SMs</th><th>Transistors</th><th>Bandwidth</th><th>Float32 peak</th><th>Float64 peak</th></tr></thead>
+<thead><tr><th>Property</th><th>Core i7-960</th><th>GTX 280</th></tr></thead>
 <tbody>
-<tr><td>Core i7-960</td><td>4</td><td>0.7 billion</td><td>32 GB/s</td><td>102.4 GFLOP/s</td><td>51.2 GFLOP/s</td></tr>
-<tr><td>GTX 280</td><td>30</td><td>1.4 billion</td><td>141 GB/s</td><td>311.1 GFLOP/s</td><td>77.8 GFLOP/s</td></tr>
+<tr><td>Cores or SMs</td><td>4</td><td>30</td></tr>
+<tr><td>Transistors</td><td>0.7 billion</td><td>1.4 billion</td></tr>
+<tr><td>Bandwidth</td><td>32 GB/s</td><td>141 GB/s</td></tr>
+<tr><td>Float32 peak</td><td>102.4 GFLOP/s</td><td>311.1 GFLOP/s</td></tr>
+<tr><td>Float64 peak</td><td>51.2 GFLOP/s</td><td>77.8 GFLOP/s</td></tr>
 </tbody>
 </table>
 <figcaption>Lee et al. (2010), Table 2. The float32 peaks use vector instructions. Lee et al. give a higher peak of 933.1 GFLOP/s for the rare case in which the GPU can issue a fused multiply-add and an extra multiply together.</figcaption>

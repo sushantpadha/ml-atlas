@@ -36,7 +36,7 @@ A streaming multiprocessor keeps many warps of 32 threads on chip and issues fro
 A GPU's memories grow larger and slower with distance from the arithmetic units. When data do not fit close by and each word is used p times, reordering the work so that all p uses happen while the word stays close cuts the words fetched by a factor of p.
 - full, reviewed. Has text, exercises.
 - teaches: High-bandwidth memory.
-- graph-edges: needs warps; needed by bandwidth, shared-memory, coalescing, cache-tiled-matmul, precision, attention-io, interconnects, long-context; covered by profiling; same idea as gpu-tiled-matmul, attention-tiling, paged-attention.
+- graph-edges: needs warps; needed by bandwidth, shared-memory, coalescing, cache-tiled-matmul, precision, attention-io, long-context; covered by profiling; same idea as gpu-tiled-matmul, attention-tiling, paged-attention.
 
 ## bandwidth: Bandwidth in numbers
 
@@ -57,7 +57,7 @@ Arithmetic intensity is a kernel's floating-point operations divided by the byte
 A kernel that does W operations and moves D bytes, on a machine with peak rate P and bandwidth B, runs at most at min(P, BW/D) operations per second. Which of the two terms is smaller says whether to cut traffic or arithmetic, and a kernel may run far below both.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Roofline model.
-- graph-edges: needs arithmetic-intensity; needed by profiling, gpu-tiled-matmul, training-compute, experiment; covered by profiling; same idea as throughput, cpu-gpu, simt, occupancy, flops-dollar, prefill-decode.
+- graph-edges: needs arithmetic-intensity; needed by profiling, gpu-tiled-matmul, training-compute, experiment; covered by profiling; same idea as throughput, cpu-gpu, simt, occupancy, interconnects, flops-dollar, prefill-decode.
 
 ## cuda-kernel: CUDA kernels
 
@@ -162,7 +162,7 @@ Activation checkpointing saves the inputs of selected groups of layers and recom
 If a batch loss is an average of per-example terms, the size-weighted sum of microbatch gradients taken at the same weights is the batch gradient, so one step can use a batch too large to hold at once. A loss that couples examples, such as CLIP's contrastive loss, breaks this.
 - full, reviewed. Has text, exercises.
 - teaches: Gradient accumulation.
-- graph-edges: needs sgd, gradients; needed by effective-batch, data-parallel, experiment; covered by precision.
+- graph-edges: needs sgd, gradients; needed by effective-batch, data-parallel, experiment; covered by precision; same idea as pipeline-parallel.
 
 ## effective-batch: Effective batch and contrastive negatives
 
@@ -257,56 +257,56 @@ torch.compile records the tensor operations a Python function performs, guards t
 
 ## interconnects: GPU interconnects
 
-Link bandwidth and latency determine the cost of moving tensors between devices.
+Moving V bytes between GPUs takes about L + V/W seconds, for a start-up time L and a link bandwidth W, so a message much shorter than LW bytes gets little of that bandwidth. Links between GPUs are far slower than device memory, and measured rates can be less than half of the listed peaks.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs memory; needed by collectives; covered by zero; same idea as bandwidth, occupancy.
+- graph-edges: needed by collectives; covered by zero; same idea as bandwidth, roofline, occupancy.
 
 ## collectives: Collective communication
 
-All-reduce, reduce-scatter and all-gather move and combine data across a device group.
+An all-reduce leaves every one of N GPUs with the sum of their V-byte vectors, and a ring does it by sending 2V(N-1)/N bytes from each, the least the busiest GPU can send without compression or adding inside the network. This counts bytes only: for short vectors start-up time dominates and other algorithms are faster.
 - standard, reviewed. Has text, exercises.
 - teaches: All-reduce, Collective communication.
-- graph-edges: needs interconnects; needed by data-parallel, tensor-parallel, pipeline-parallel, expert-parallel; covered by zero; same idea as zero.
+- graph-edges: needs interconnects; needed by data-parallel, tensor-parallel, expert-parallel; covered by zero; same idea as zero.
 
 ## data-parallel: Data parallelism
 
-Each GPU computes local gradients and the group reduces them before a common update.
+Each GPU holds a copy of the model, computes a gradient on its own examples and combines it with the others by an all-reduce; for a mean of per-example losses and weights by shard size, every GPU then takes the step of the whole batch. At peak rates the backward pass can hide this traffic only above about C/W tokens per GPU, for compute rate C and link bandwidth W, and every GPU holds the whole training state.
 - standard, reviewed. Has text, exercises.
 - teaches: Data parallelism.
 - graph-edges: needs collectives, accumulation; needed by zero; covered by zero; same idea as arithmetic-intensity.
 
 ## zero: ZeRO
 
-Shard optimiser state, gradients and, at higher stages, parameters across workers.
+ZeRO gives each of N GPUs sole ownership of 1/N of the training state and moves gradients to owners and weights back, so a coordinate-wise optimiser makes the same updates as data parallelism, up to rounding. Of the 16 bytes per weight of mixed-precision Adam, stages 1 and 2 cut memory toward 4 and 2 at no extra traffic and stage 3 to 16/N at half as much again, while activation memory is not reduced.
 - standard, reviewed. Has text, exercises.
 - teaches: ZeRO.
 - graph-edges: needs data-parallel; needed by fsdp; covers interconnects, collectives, data-parallel, fsdp, tensor-parallel, pipeline-parallel, expert-parallel; same idea as collectives.
 
 ## fsdp: Fully sharded data parallelism
 
-FSDP gathers parameter shards for computation and reshards them after use.
+FSDP is PyTorch's form of ZeRO stage 3: each GPU keeps 1/N of the training state and gathers the whole weights of one unit of the model only while it computes, so the extra memory is set by the largest unit. It sends half as much again as plain data parallelism by default, and the extra gathers hide behind neighbouring units only above about C/W tokens per GPU, for compute rate C and link bandwidth W.
 - standard, reviewed. Has text, exercises.
 - teaches: Fully sharded data parallelism.
 - graph-edges: needs zero; covered by zero; same idea as checkpointing.
 
 ## tensor-parallel: Tensor parallelism
 
-Split its weight operations across devices and communicate partial results where required.
+Tensor parallelism splits each pair of matrices in a transformer layer across Y GPUs, the first by outputs and the second by inputs, so only the narrow result is all-reduced, once in each pass. Arithmetic outlasts these transfers only while Y is below about FW/C, for hidden width F, link bandwidth W and compute rate C, which usually keeps the split inside one server.
 - standard, reviewed. Has text, exercises.
 - teaches: Tensor parallelism.
-- graph-edges: needs collectives, matmul; covered by zero; same idea as online-softmax, expert-parallel.
+- graph-edges: needs collectives, matmul, block; covered by zero; same idea as online-softmax, expert-parallel; trades off with pipeline-parallel.
 
 ## pipeline-parallel: Pipeline parallelism
 
-Pass microbatches through layer stages while scheduling stages to reduce idle time.
+Pipeline parallelism gives each GPU a contiguous group of layers and passes only activations between neighbouring groups, far less traffic than splitting each layer. With M equal microbatches through S equal stages and transfers neglected, each stage is busy a share M/(M+S-1) of a pass, so more microbatches cut idle time but make each one smaller.
 - standard, reviewed. Has text, exercises.
 - teaches: Pipeline parallelism.
-- graph-edges: needs collectives, block; covered by zero; same idea as checkpointing.
+- graph-edges: needs block; covered by zero; same idea as checkpointing, accumulation; trades off with tensor-parallel.
 
 ## expert-parallel: Expert parallelism
 
-Route tokens to the devices that hold their selected experts and return outputs.
+Expert parallelism gives each of Z GPUs whole experts of a mixture and moves each token's row to its experts and back, so traffic grows with the routed tokens and not with the expert weights. With even routing, expert arithmetic takes longer than these exchanges when the hidden width of a two-matrix expert exceeds about (C/W)(Z-1)/Z, for compute rate C and link bandwidth W; uneven routing leaves GPUs idle.
 - standard, reviewed. Has text, exercises.
 - teaches: Expert parallelism.
 - graph-edges: needs collectives, moe; covered by moe, zero; same idea as tensor-parallel.

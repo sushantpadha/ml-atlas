@@ -25,3 +25,23 @@ Sketch for ordinary matrix products, from the old plan; check it against the pap
 Attention beats the matrix-product bound N^2 d / sqrt(M) by a factor sqrt(M)/d, because the scores are never output.
 
 **Correction to `flash`, Theorem 2.** It gives standard attention Theta(Nd + N^2) accesses for all M >= d. For M < d^2 this conflicts with the matrix-product bound. State M >= d^2.
+
+## zero
+
+The old plan treated this chapter as a survey of distributed training. Its
+open points and numbers that the text does not have:
+
+- Operations per byte sent, derived by the plan's writer, not checked against
+  `scaling-gpus`. Assumptions: float16, an MLP width of 4d, d the model width,
+  L layers, N GPUs, T tokens per GPU, all traffic overlapped with all
+  arithmetic. Data parallel 1.5T. Tensor parallel 4.5d/N (two MLP matrices
+  and attention). Pipeline 18dL/N. With the H100 balance on NVLink of about
+  2200, width 4096 supports about 8 GPUs of tensor parallelism.
+- The `data-parallel` text needs about 2200 tokens per GPU, since it lets the
+  all-reduce overlap only the backward pass. Overlap with forward and backward
+  arithmetic would give about 1466 (two thirds of C/W). Synchronous training
+  has no gradient during its forward pass, so settle this before using 1466.
+- The all-reduce bound covers an all-reduce, not training. The plan's writer
+  found no proof that 3P values is the least that stage 3 must send.
+- `caqa6` pp. 987-988 treat bisection bandwidth and p. 649 has an all-reduce
+  exercise. The plan's writer found no book on hand that covers ZeRO.

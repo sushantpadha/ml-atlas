@@ -64,7 +64,7 @@ A shared two-layer nonlinear map transforms each token's features independently.
 A pre-LN block applies layer norm before attention and before its MLP, adding each output back to its input.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Residual stream, Permutation equivariance, Transformer, Pre-LN block.
-- graph-edges: needs attention, scaling, heads, masks, positions, transformer-mlp, residual, layernorm; needed by vit, bert, gpt, clip, redundancy, pipeline-parallel, a0; covers heads, transformer-mlp, rmsnorm, swiglu; same idea as boosting.
+- graph-edges: needs attention, scaling, heads, masks, positions, transformer-mlp, residual, layernorm; needed by vit, bert, gpt, clip, redundancy, tensor-parallel, pipeline-parallel, a0; covers heads, transformer-mlp, rmsnorm, swiglu; same idea as boosting.
 
 ## vit: Vision Transformer
 

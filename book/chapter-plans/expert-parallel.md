@@ -5,12 +5,12 @@ tier: standard
 status: reviewed
 map-parent: collectives
 question: "How can a mixture of experts place different experts on different GPUs?"
-essence: "Route tokens to the devices that hold their selected experts and return outputs."
+essence: "Expert parallelism gives each of Z GPUs whole experts of a mixture and moves each token's row to its experts and back, so traffic grows with the routed tokens and not with the expert weights. With even routing, expert arithmetic takes longer than these exchanges when the hidden width of a two-matrix expert exceeds about (C/W)(Z-1)/Z, for compute rate C and link bandwidth W; uneven routing leaves GPUs idle."
 graph-edges:
   needs: [collectives, moe]
   coveredBy: [moe, zero]
   sameIdea:
-    - { to: tensor-parallel, why: "Both need a wide hidden layer to pay for each token's row on the link." }
+    - { to: tensor-parallel, why: "Both pay only with a wide hidden layer, but tensor parallelism moves partial sums for every token, while experts receive only the rows routed to them." }
 research:
   pack: false
   sources: [scaling-gpus, sparsemoe, gshard, switch, deepseekv3]
@@ -19,10 +19,14 @@ research:
 ## Topics
 
 - idle: Why replicating every expert is expensive
-- mail: The all-to-all exchange
+- mail: The all-to-all exchange (main result)
 - uneven: Load balance
 - compare: Comparison with data and tensor parallelism
 
-## Old plan, to trim
+## Left to other chapters
 
-Dispatch and return routed tokens. MoE owns the selection rule.
+- moe: the router and how balancing changes learning
+- data-parallel: replicating the model and its token threshold
+- tensor-parallel: splitting the matrices of one expert
+- collectives: the all-to-all
+- interconnects: link rates inside and between servers

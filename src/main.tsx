@@ -1092,11 +1092,6 @@ const Reader = memo(function Reader({
   };
   return (
     <Reading value={{ id: n.id, ticks, toggle }}>
-      {onTour && (
-        <div className="tour-rail-top" aria-hidden="true">
-          <div style={{ width: tourPct + "%" }} />
-        </div>
-      )}
       <article className={onTour ? "on-tour" : ""}>
         {detour && (
           <div

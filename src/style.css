@@ -369,49 +369,6 @@ sup {
   flex-direction: column;
   overflow: hidden;
 }
-.map-tour-dock {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  z-index: 8;
-  width: min(350px, calc(100% - 32px));
-  max-height: 58%;
-  display: flex;
-  flex-direction: column;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 12%, transparent);
-  overflow: hidden;
-}
-.map-tour-dock .tour-list {
-  display: flex;
-  flex-direction: column;
-  max-height: 100%;
-  margin: 0;
-  border: 0;
-  background: transparent;
-}
-.map-tour-dock .tour-list > summary {
-  padding: 9px 12px;
-  font: 600 13px/1.3 "IBM Plex Sans", sans-serif;
-  background: var(--panel);
-  border-bottom: 1px solid transparent;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.map-tour-dock .tour-list[open] > summary {
-  border-bottom-color: var(--line);
-}
-.map-tour-dock .stages {
-  max-height: 300px;
-  overflow-y: auto;
-  padding: 6px 12px 10px;
-}
-.map-tour-dock .ms-grid {
-  padding: 6px 12px 4px;
-}
 .canvas {
   flex: 1;
   overflow: auto;
@@ -884,13 +841,6 @@ td {
   .map-stage {
     overflow: visible;
   }
-  .map-tour-dock {
-    position: static;
-    width: 100%;
-    max-height: none;
-    margin: 10px 0 6px;
-    box-shadow: none;
-  }
   .search-wrap {
     order: 4;
     width: 100%;
@@ -1111,34 +1061,6 @@ figure input[type="checkbox"] {
 figure label {
   display: block;
   margin: 10px 0;
-}
-.tour-list {
-  margin-bottom: 15px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 8px;
-}
-.stages {
-  max-height: 35vh;
-  overflow: auto;
-}
-.stages h3 {
-  font-size: 17px;
-  margin: 16px 0 0;
-}
-.stages ol {
-  margin: 8px 0;
-  padding-left: 30px;
-}
-.stages button {
-  vertical-align: top;
-  padding-top: 0;
-}
-.tour-list summary {
-  color: var(--accent);
-}
-.llm sup,
-.llm .tour-list summary {
-  color: var(--ink);
 }
 .outline .lit {
   box-shadow: none;
@@ -2264,64 +2186,8 @@ figure label {
   box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
-/* Parts sidebar tour stop count */
+/* Parts sidebar tour highlight */
 .parts button.has-tour > span {
-  color: var(--accent);
-}
-.part-tour-count {
-  display: block;
-  color: var(--accent);
-  font: 600 13px/1.3 "IBM Plex Sans", sans-serif;
-  font-style: normal;
-  text-align: right;
-}
-
-/* Route banner above the canvas in tour view (compact 36px hairline strip) */
-.tour-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 36px;
-  padding: 4px 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
-  background: color-mix(in srgb, var(--accent) 5%, var(--paper));
-  font: 13px/1.3 "IBM Plex Sans", sans-serif;
-}
-.tour-endpoint {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  white-space: nowrap;
-  transition: background 150ms ease;
-}
-.tour-endpoint:hover {
-  background: color-mix(in srgb, var(--accent) 14%, var(--paper));
-  box-shadow: none;
-}
-.tour-endpoint-title {
-  color: var(--ink);
-  font-weight: 600;
-  max-width: 180px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.tour-banner-progress {
-  flex: 1;
-  min-width: 110px;
-  max-width: 340px;
-}
-.tour-banner-stats {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.tour-banner-stats strong {
   color: var(--accent);
 }
 
@@ -2388,46 +2254,6 @@ figure label {
   background: var(--accent);
   color: var(--paper);
   border-color: var(--accent);
-}
-
-/* Preview itinerary polish in tour mode */
-.tour .tour-list-bar {
-  margin: 6px 0 10px;
-}
-.tour .stages ol {
-  border-left: 1.5px solid color-mix(in srgb, var(--accent) 30%, var(--line));
-  padding-left: 26px;
-}
-.tour .stages li .tour-badge {
-  margin-left: 6px;
-}
-.tour .stages li.is-next > button {
-  font-weight: 600;
-  color: var(--accent);
-}
-.tour .stages li.is-done > button {
-  color: var(--muted);
-}
-
-/* Fixed hairline progress rail cleanly below the header border when walking the tour */
-.tour-rail-top {
-  position: fixed;
-  top: 48px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  z-index: 20;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  pointer-events: none;
-}
-.tour-rail-top > div {
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    var(--accent),
-    color-mix(in srgb, var(--accent) 65%, var(--link))
-  );
-  transition: width 300ms ease;
 }
 
 /* Compact tour progress strip at top of chapter */
@@ -2600,41 +2426,6 @@ figure label {
   }
 }
 
-/* Batch 1 refinements: tour banner controls, active endpoint, search meta/more, mobile 44px targets */
-.tour-banner {
-  flex-wrap: wrap;
-}
-.tour-endpoint[aria-current="true"] {
-  background: color-mix(in srgb, var(--accent) 16%, var(--paper));
-  box-shadow: inset 0 0 0 1.5px var(--accent);
-}
-.tour-banner-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.tour-banner-controls button {
-  padding: 4px 9px;
-  border-radius: 5px;
-  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
-  background: var(--paper);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.tour-banner-controls button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
-  box-shadow: none;
-}
-.tour-banner-controls button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.tour-banner-controls button.tour-locate {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
 .matches-meta {
   margin: 0 0 10px;
   font: 13px/1.4 "IBM Plex Sans", sans-serif;
@@ -2659,12 +2450,6 @@ figure label {
 
 /* Mobile parity & 44px touch targets */
 @media (max-width: 760px) {
-  .tour-banner-controls {
-    order: 4;
-    flex-basis: 100%;
-    flex-wrap: wrap;
-  }
-  .tour-banner-controls button,
   .tour-strip-nav a,
   .tour-finish-banner a {
     min-height: 44px;
@@ -2692,53 +2477,178 @@ figure label {
   margin: -0.2em 0 1em;
 }
 
-/* TinyCLIP milestone stop-squares inside tour itinerary */
-.ms-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  padding: 8px 0 6px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 8px;
-}
-.ms-group {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.ms-label {
-  font: 600 13px/1.2 "IBM Plex Sans", sans-serif;
-  color: var(--muted);
-  letter-spacing: 0.03em;
-}
-.ms-squares {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-}
-.ms-sq {
-  width: 11px;
-  height: 11px;
-  padding: 0;
-  border-radius: 2px;
+/* Prerequisite DAG in Map side panel + expanded labelled modal */
+.prereq-dag {
+  margin: 10px 0 18px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--paper);
   border: 1px solid var(--line);
-  background: transparent;
+  font: 13px/1.4 "IBM Plex Sans", sans-serif;
 }
-.ms-sq:hover {
-  background: color-mix(in srgb, var(--accent) 28%, var(--paper));
+.prereq-dag-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.prereq-dag-stats {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.prereq-expand-btn {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+}
+.prereq-expand-btn:hover {
+  background: var(--panel);
   box-shadow: none;
 }
-.ms-sq.done {
-  background: var(--accent);
-  border-color: var(--accent);
+.prereq-dag-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
 }
-.ms-sq.cur {
-  border: 2px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 20%, var(--paper));
+.prereq-dag-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
-.ms-sq.sel {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
+.prereq-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+.prereq-dot.is-done {
+  background: var(--ink);
+}
+.prereq-dot.is-unread {
+  border: 1.5px dashed var(--ink);
+  background: var(--paper);
+}
+.prereq-dot.is-target {
+  border: 2px solid var(--link);
+  background: var(--paper);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--link) 30%, transparent);
+}
+.prereq-canvas-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.prereq-canvas {
+  display: block;
+  width: 100%;
+}
+.prereq-tooltip {
+  position: absolute;
+  pointer-events: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  z-index: 4;
+}
+.prereq-inspector {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.prereq-inspector.is-modal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.prereq-inspector-q {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.prereq-inspector-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.prereq-inspector-actions button {
+  padding: 2px 6px;
+  color: var(--muted);
+}
+.prereq-state {
+  display: inline-block;
+  width: fit-content;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+}
+.prereq-state.is-done {
+  background: var(--status-done-bg);
+  color: var(--status-done-fg);
+  border-color: var(--status-done-bd);
+}
+.prereq-state.is-unread {
+  border-style: dashed;
+  color: var(--muted);
+}
+.prereq-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+}
+.prereq-modal {
+  width: min(980px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 18px 20px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 22px 60px rgb(0 0 0 / 0.28);
+}
+.prereq-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.prereq-modal-head h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.prereq-modal-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.prereq-modal-scroll {
+  overflow: auto;
+  border-radius: 6px;
+  border: 1px solid var(--line);
 }
 
 /* Command palette & grouped search hits */

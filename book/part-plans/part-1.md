@@ -43,7 +43,7 @@ Logistic regression takes a linear score of the features to be the log odds of a
 Softmax regression gives K exclusive classes probabilities proportional to the exponentials of their linear scores and fits them by cross-entropy, a convex problem whose gradient in each score is the predicted probability minus the target. Only differences between scores matter, and the probabilities compare only the classes that were listed.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Probit model, Softmax, Softmax regression, Softmax bottleneck, One-hot vector, Exponential family, Negative sampling, Sampled softmax, Neural collapse, Calibration, Label smoothing.
-- graph-edges: needs logistic, cross-entropy, matmul; needed by bahdanau-attention, attention, scaling, masks, decoding, decoder-sampling, moe, infonce, soft-labels, softmax-tiling-problem; same idea as attention, infonce, clip, zero-shot, flashattention-backward; generalises logistic.
+- graph-edges: needs logistic, cross-entropy, matmul; needed by bahdanau-attention, attention, scaling, masks, decoder-sampling, moe, infonce, soft-labels, softmax-tiling-problem; same idea as attention, infonce, clip, zero-shot, flashattention-backward; generalises logistic.
 
 ## discriminative-generative: Discriminative and generative models
 
@@ -99,7 +99,7 @@ The gradients of a network's output define the neural tangent kernel, which gove
 Kernel regression predicts the target at a query as the average of the stored targets, each weighted by a nonnegative function of its closeness, which is the least squares fit of one constant around the query. Only the width of the weighting function is fitted, and the number of examples needed grows exponentially with the input dimension.
 - full, reviewed. Has text, exercises.
 - teaches: Kernel regression, Leave-one-out.
-- graph-edges: needs expectation; needed by attention, linear-attention; covered by attention; same idea as nearest-neighbours, attention, masks, linear-attention, temperature.
+- graph-edges: needs expectation; covered by attention; same idea as nearest-neighbours, attention, masks, linear-attention, temperature.
 
 ## nearest-neighbours: Nearest neighbours
 

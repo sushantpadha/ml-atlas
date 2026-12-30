@@ -5,7 +5,7 @@ tier: standard
 status: reviewed
 map-parent: decoding
 question: "How can generation balance variety and likely outputs?"
-essence: "Temperature and probability truncation change which tokens can be sampled and how strongly high scores dominate."
+essence: "When tokens are drawn at random, temperature sharpens or flattens the next-token probabilities without changing their order, and truncation removes unlikely tokens before the draw. Truncation matters because unlikely tokens can together hold enough probability that one is almost surely drawn somewhere in a long text."
 graph-edges:
   needs: [decoding, softmax]
   coveredBy: [decoding]
@@ -17,10 +17,13 @@ research:
 ## Topics
 
 - tail: Cumulative probability of tail draws
-- shape: Temperature scaling
+- shape: Temperature scaling (main result)
 - cut: Truncation rules
 - settle: Choosing and diagnosing sampling rules
 
-## Old plan, to trim
+## Left to other chapters
 
-Track probability mass after truncation. Temperature also changes training gradients.
+- decoding: greedy and beam search, and choosing by expected utility
+- gpt: exact sampling from the model one token at a time
+- softmax: the softmax map and temperature as a comparison among classes
+- temperature: the gradient under a temperature, and choosing or learning it

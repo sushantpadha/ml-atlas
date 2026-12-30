@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: null
 question: "How can an output have the right shape but use the wrong examples?"
-essence: "Broadcasting aligns axes from the right. A singleton tells the operation which input to reuse."
+essence: "Broadcasting matches the axes of two arrays by position, counting from the last, and lets an axis of size one be read at any size. It cannot see what an axis means, so when axes of different meanings have equal sizes, a wrong alignment runs and returns an output of the correct shape."
 graph-edges:
   needs: []
 research:
@@ -18,12 +18,14 @@ research:
 
 - coincidence: Alignment by position
 - index: Indices and their meaning
-- right: The broadcasting rule and the error of a wrong alignment
+- right: The broadcasting rule and the error of a wrong alignment (main result)
 - test: Tests that expose a wrong alignment
 - loss: A broadcast inside a loss
 - names: Alternatives that name the axes
 - budget: Storage of the inputs and of the output
 
-## Old plan, to trim
+## Left to other chapters
 
-Track singleton reuse across examples. Matmul supplies the contraction rule.
+- matmul: products that sum over a shared axis
+- backprop: gradients through a whole network
+- masks: which entries an attention mask hides

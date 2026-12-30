@@ -113,7 +113,7 @@ Predicting nearby words or their contexts trains embeddings that reflect co-occu
 An RNN updates a shared hidden state using the current input and previous state.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
-- graph-edges: needs mlp, backprop; needed by lstm, seq2seq, state-space-models; same idea as linear-attention, chain-of-thought; fixed by lstm.
+- graph-edges: needs mlp, backprop; needed by lstm, seq2seq; same idea as linear-attention, chain-of-thought; fixed by lstm.
 
 ## lstm: LSTMs
 

@@ -13,7 +13,7 @@ graph-edges:
     - { to: autoencoders, why: "Both train an encoder and a decoder to reconstruct an input. A masked autoencoder shows the encoder only a quarter of the patches, so copying cannot solve the task." }
     - { to: bert, why: "Both hide part of the input and train the model to predict it from the rest. BERT selects about 15 percent of the tokens and classifies each, while a masked autoencoder hides 75 percent of the patches and regresses their pixels." }
   tradesOff:
-    - { to: dino, why: "With ViT-B on ImageNet, hiding patches gave a slightly better start for fine-tuning than DINO, and masked methods gave much weaker features for a frozen linear classifier.", source: mae }
+    - { to: dino, why: "With ViT-B on ImageNet, SimMIM gave a better start for fine-tuning than DINO (83.8 against 82.8 percent) and much weaker features for a frozen linear classifier (56.7 against 78.2).", source: simmim }
 research:
   pack: true
   sources: [mae, simmim, beit, contextenc, dae, vit, bert, simclr, ibot, park23-ssl, zhang22-mask, dinov2, bishop]

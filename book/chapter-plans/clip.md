@@ -45,7 +45,7 @@ research:
 
 - infonce: the optimal score of one retrieval direction
 - temperature: what the logit scale does to gradients
-- zero-shot: prompt wording, averaging and transfer evidence
+- zero-shot: prompt wording and averaging, transfer and scaling evidence, written words and the modality gap
 - metrics: top-1 accuracy and recall at K
 - noise: false negatives
 - siglip: the sigmoid loss

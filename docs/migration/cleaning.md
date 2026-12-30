@@ -4,12 +4,12 @@ A clean plan says what the chapter covers and where to look, and leaves out the 
 
 **Read** the old plan, the chapter text, the pack if there is one, the part-plan and `docs/style/graph-edges.md`. For Parts 4, 5 and 8, also read the first notes in `dropped.md`. An old plan may have a second "to trim" section, `## Old frame lines that differ`. Read it too.
 
-1. **Scope.** The finished text decides what the chapter covers. If the old plan lists a topic the text lacks, leave it out of Topics, add it to "Topics the text lacks" in `docs/next.md` and report it.
-2. **Essence.** Merge the two versions into one or two exact sentences without LaTeX. Check each claim against the text's core statement. Say what the method does and what that achieves, with any condition. Avoid "Add the squared norm".
+1. **Scope.** The finished text decides what the chapter covers. If the old plan lists a topic the text lacks, leave it out of Topics, add it to "Topics the text lacks" in your findings file.
+2. **Essence.** Merge the two versions into one or two exact sentences without LaTeX. Check each claim against the text's core statement. Say what the method does and what that achieves, with any condition. Avoid "Add the squared norm". If the text contradicts a sibling chapter, write what is true of both and report the sentence.
 3. **Question.** Keep it unless the old plan has a sharper one or the text contradicts it. It is plain text too.
 4. **Topics.** `npm run plans` writes Topics and Appendix for a written chapter. Add ` (main result)` to one topic. It is the section that proves the core statement, or explains the step the method depends on. For an unwritten chapter, write the topics as `docs/steps/scope.md` says.
-5. **Left to other chapters.** List three to eight lines of `id: what it owns`. Start from the old Neighbours or Boundaries and the links in the text. An old owner may be stale, as `infonce-bound` now holds the information bound that old plans give to `infonce`. Confirm each in the other chapter's text, or its plan if unwritten. Leave out facts that this chapter also proves.
-6. **Graph-edges.** `needs` holds only what the reader must know first. A link or comparison is not enough. Add an edge when the text or old plan relies on the relation, as `moco` does with the moving average of `adam`. In your group's plans, add it, rewrite a `why` that does not state the relation and remove a `needs` the reader can do without, then report each change. For a finished plan or another group's, only report.
+5. **Left to other chapters.** List three to eight lines of `id: what it owns`. Start from the old Neighbours or Boundaries and the links in the text. An old owner may be stale, as `infonce-bound` now holds the information bound that old plans give to `infonce`. Confirm each in the other chapter's text, or its plan if unwritten. If two texts prove one fact, name the owner here and report the cut for the other text. Do not edit the text.
+6. **Graph-edges.** `needs` holds only what the reader must know first. A link or comparison is not enough. For each, name the passage that uses it, and remove it if there is none. Add an edge when the text or old plan relies on the relation, as `moco` does with the moving average of `adam`. In your group's plans, add it, rewrite a `why` that does not state the relation and remove a `needs` the reader can do without, then report each change. The `source` must support every claim in the `why`. For a finished plan or another part's, only report.
 7. **Old plan.** Sort its details as below, then remove every "to trim" section.
 
 ## Keep or drop
@@ -41,5 +41,9 @@ After:
 The text derives the update, its unrolled form and the queue size, and has the figure, so all of it is dropped.
 
 ## Finish
+
+Write `docs/migration/findings/part-<n>.md` with four lists: topics the text lacks, proposed text changes with file and line, changes to plans outside your part, and open doubts. `part-4.md` shows the form.
+
+Parts are cleaned in parallel, and an edge changes the part-plans at both ends. After a merge, rerun `npm run plans` instead of resolving conflicts in generated files.
 
 Run `npm run plans`, `npx tsx tools/graph.ts` and `npm run plans -- --check`, then commit. Report topics the text lacks, details you kept and where, edges you added, and anything from steps 6 and 7 left open.

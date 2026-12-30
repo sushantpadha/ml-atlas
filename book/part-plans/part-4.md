@@ -5,7 +5,7 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 
 ## representation: Representation learning
 
-A representation is a vector computed from an input, meant to keep the differences that later tasks need and ignore the rest. Augmented views of one image can say what to ignore without labels, but a constant output also makes views agree, so training needs a further mechanism that keeps different images apart.
+A representation is a vector computed from an input, meant to keep the differences that later tasks need and ignore the rest. Augmented views of one image can say what to ignore without labels, but a constant output also makes views agree, so training needs a further mechanism that prevents this collapse.
 - full, reviewed. Has text.
 - teaches: Representation learning, Contrastive learning.
 - graph-edges: needs dot, variance; needed by triplet, infonce, masked-image; covers metric-learning, augmentation, triplet, simclr, moco, dino, masked-image.
@@ -78,21 +78,21 @@ CLIP scores an image and a caption by the scaled dot product of two separately c
 A zero-shot classifier takes the text embedding of a sentence about each class as that class's weight row in a shared image-text space, so a new class needs a sentence and no labelled images. Its probabilities are relative to the classes listed, and the wording is part of the classifier.
 - full, reviewed. Has text.
 - teaches: Zero-shot classification.
-- graph-edges: needs clip; needed by metrics, a1; covered by clip; same idea as softmax, gda.
+- graph-edges: needs clip; needed by a1; covered by clip; same idea as softmax, gda.
 
 ## metrics: Top-1 and recall at K
 
 Top-1 accuracy is the share of images whose highest-scored class is correct, and recall at K is the share of queries with at least one relevant item among their first K results. Recall figures can be compared only when the query direction, the gallery, the relevance labels and the tie rule all agree.
 - full, reviewed. Has text.
 - teaches: Recall at K.
-- graph-edges: needs zero-shot, generalisation; needed by clip-kd, rag, a1, results; covered by clip; same idea as nearest-neighbours, emergence.
+- graph-edges: needs generalisation; needed by noise, clip-kd, rag, a1, results; covered by clip; same idea as nearest-neighbours, emergence.
 
 ## noise: Web pairs and false negatives
 
 A batch of web pairs marks only the recorded caption of an image as correct, so the softmax loss lowers the score of any other caption that fits, most strongly when the model already gives it a high probability. When the valid captions are known, spreading the target evenly over them and placing it on their total probability ask for different scores.
 - full, reviewed. Has text.
 - teaches: False negative.
-- graph-edges: needs clip; needed by paper, data; covered by infonce, clip; same idea as pretraining-data.
+- graph-edges: needs clip, metrics; needed by paper, data; covered by infonce, clip; same idea as pretraining-data.
 
 ## siglip: SigLIP
 

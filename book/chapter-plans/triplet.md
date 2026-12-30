@@ -26,6 +26,6 @@ research:
 ## Left to other chapters
 
 - svm: the hinge loss and the maximum margin
-- metric-learning: learned distances and how to evaluate them
+- metric-learning: distances under a linear map, the hardest examples within a batch, and how to evaluate an embedding
 - infonce: the softmax loss over many candidates
 - representation: what pairs of views teach without labels

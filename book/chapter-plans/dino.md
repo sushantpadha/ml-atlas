@@ -10,7 +10,7 @@ graph-edges:
   needs: [moco, cross-entropy]
   coveredBy: [representation]
   tradesOff:
-    - { to: simclr, why: "DINO needs no negatives, so it needs no large batch to supply them. It gives up the guard they provide, since a constant output would solve its objective and only tuned centring and sharpening keep training away from it.", source: dino }
+    - { to: simclr, why: "DINO needs no negatives, so it needs no large batch to supply them. It gives up the guard they provide, since a constant output would solve its objective and avoiding that depends on the slow teacher and on tuned centring and sharpening.", source: dino }
 research:
   pack: false
   sources: [dino, byol, simsiam, barlow, vicreg]

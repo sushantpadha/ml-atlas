@@ -16,6 +16,7 @@ The book is a set of connected survey papers, one per idea. A good chapter devel
 - **Terse, disconnected sentences.** Begin each sentence from what the last one established and state the relation between them. When a passage is hard to follow, supply the missing step. Argue in full paragraphs, and keep lists for items that are truly parallel.
 - **Reporting without explaining.** Derive why a method works as well as what the paper did. Include the design a good student would propose first, and show where it fails.
 - **Assertions.** Replace "large" or "slow" with a symbol, shape, number or order of growth, and put each condition beside the claim it limits. After a result or experiment, say what it does not establish.
+- **Missing failures.** Include an unsuccessful approach when it reveals a limit, explains a later breakthrough or challenges conventional wisdom. Show why it looked promising and which observation or argument changed the picture.
 - **Flattened history.** Say who noticed what, when, and what came before. Separate what a famous paper introduced from what it borrowed, combined or scaled, and include what its authors got wrong. Write "first" only when a source supports it.
 
 The owner approved this correction, which replaces loose, choppy claims with connected quantities and conditions:
@@ -50,7 +51,7 @@ For example, a forest averages the predictions of its trees. This is the [varian
 
 ## Accuracy
 
-- Say where experts disagree and where a claim is uncertain. For current models, date each claim and separate what the lab published from what outsiders inferred.
+- Separate established results from open questions. When experts disagree about an explanation, give the evidence for each plausible account. Describe an experiment that could distinguish them and what each predicts. If no such test is known, say what the evidence leaves unresolved. For current models, date each claim and separate what the lab published from what outsiders inferred.
 - Call a derivation ours only when the pack records that no published version was found.
 
 ## Last step

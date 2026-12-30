@@ -7,7 +7,8 @@ Collect everything the writer needs, so that Draft takes no research. One chapte
 **Write:** `book/packs/<id>.md`, about 6,000 words, in the order of the plan's topics:
 
 - corrections to the plan, where the sources disagree with it
-- dated history with credit
+- dated history with credit, including failed approaches that explain why the field changed direction
+- for disputed results, what the evidence establishes, which explanations remain plausible and where their predictions differ
 - definitions, theorems with conditions, and complete proofs or proof ideas, in the symbols of `book/notation.md`
 - worked examples with computed numbers
 - evidence for and against, with exact numbers, and variants with their costs and the conditions under which each is the right choice

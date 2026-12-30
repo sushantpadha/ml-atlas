@@ -10,7 +10,7 @@ Replaced decisions live in git history. When a choice changes, edit its line her
 
 ## Content
 
-- The book covers machine learning from the math and the classical methods, through AlexNet, to the frontier LLMs and reasoning models of today, with the GPU and compute story alongside.
+- The atlas aims to cover machine learning as a whole, including the GPU and compute story. TinyCLIP is one route through the book. A field can deserve full coverage even if the experiment never uses it.
 - Part 4, Contrastive and multimodal learning, follows visual representation learning through contrastive losses, self-distillation and masked modelling to shared image-text representations and vision-language decoders.
 - The reader knows undergraduate ML. Foundational ideas still get full chapters in every part.
 - `needs` alone sets reading order. Part headings only group the roots. A chapter earns its place by teaching a distinct idea, derivation or way of thinking. The [writing guide](style/writing.md#form) explains when to follow the history, how to reuse a proof and when to let a chapter run long.

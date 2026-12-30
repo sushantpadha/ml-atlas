@@ -51,6 +51,26 @@ near(1 / log2, 1.4427)
 near(CE(a, b).exp(), 5.11, 2)
 near(H(a).exp(), 2.83, 2)
 
+# The divergence breaks the triangle inequality.
+x, y, z = T([.5, .5]), T([.25, .75]), T([.1, .9])
+near(KL(x, z), .511, 3)
+near(KL(x, y), .144, 3)
+near(KL(y, z), .092, 3)
+assert KL(x, z) > KL(x, y) + KL(y, z)
+
+
+# Zero-one score: proper only when tied modes share the reward.
+def zero_one(p, q):
+    modes = q == q.max()
+    return 1 - p[modes].sum() / modes.sum()
+
+
+truth, uniform = T([.5, .3, .2]), T([1., 1, 1]) / 3
+near(zero_one(truth, truth), .5, 1)
+near(zero_one(truth, uniform), .6667)
+assert zero_one(truth, truth) == zero_one(truth, T([.9, .05, .05]))
+assert 1 - truth[uniform == uniform.max()].sum() < zero_one(truth, truth)
+
 # Identity, inequality and the entropy range on random pairs, including zeros in p.
 gen = torch.Generator().manual_seed(0)
 ps = torch.rand(10000, 4, generator=gen)

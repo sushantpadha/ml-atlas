@@ -202,12 +202,12 @@ The roofline model | 73 | reviewed | :/Bound a kernel by two limits and predict 
 CUDA kernels |  | reviewed | :/Rewrite cuda-kernel
 Profiling GPU work |  | reviewed | :/Find the limit by asking three questions in order
 CUDA blocks and grids |  | reviewed | :/Rewrite cuda-blocks
-Shared memory |  | drafted | :/Stage a shared tile and count the reuse
-GPU synchronisation |  | drafted | :/Stage a shared tile and count the reuse
+Shared memory |  | reviewed | :/Rewrite shared-memory
+GPU synchronisation |  | reviewed | :/Rewrite synchronisation
 Occupancy |  | reviewed | :/Count the warps that hide a trip to device memory
 Coalesced access |  | reviewed | :/Count the packets a warp fetches for each index pattern
-Naive matmul |  | drafted | :/Write the threadwise and cache-tiled matrix products
-Matmul tiled for caches |  | drafted | :/Write the threadwise and cache-tiled matrix products
+Naive matmul |  | reviewed | :/Rewrite naive-matmul
+Matmul tiled for caches |  | reviewed | :/Rewrite cache-tiled-matmul
 Matmul tiled for GPUs |  | reviewed | :/Share matrix tiles inside a thread block and choose the tile width
 Tensor cores |  | reviewed | :/Explain matrix units by the inputs they reuse
 Mixed precision | 68 | reviewed | :/Freeze a float16 weight and keep a master copy

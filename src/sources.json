@@ -1,4 +1,12 @@
 {
+  "ampere-tuning": {
+    "title": "NVIDIA Ampere GPU Architecture Tuning Guide",
+    "authors": "NVIDIA",
+    "year": 2026,
+    "url": "https://docs.nvidia.com/cuda/ampere-tuning-guide/index.html#occupancy",
+    "bestFor": "A100 warp and register limits per streaming multiprocessor",
+    "opened": "2026-12-30"
+  },
   "caqa6": {
     "title": "Computer Architecture: A Quantitative Approach, 6th edition",
     "authors": "Hennessy and Patterson",

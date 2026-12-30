@@ -744,24 +744,24 @@
     "commit": ":/Rewrite cuda-blocks"
   },
   "shared-memory": {
-    "status": "drafted",
-    "commit": ":/Stage a shared tile and count the reuse"
+    "status": "reviewed",
+    "commit": ":/Rewrite shared-memory"
   },
   "synchronisation": {
-    "status": "drafted",
-    "commit": ":/Stage a shared tile and count the reuse"
+    "status": "reviewed",
+    "commit": ":/Rewrite synchronisation"
   },
   "mlp": {
     "status": "drafted",
     "commit": ":/Leave out the MLP figure until its file is committed"
   },
   "naive-matmul": {
-    "status": "drafted",
-    "commit": ":/Write the threadwise and cache-tiled matrix products"
+    "status": "reviewed",
+    "commit": ":/Rewrite naive-matmul"
   },
   "cache-tiled-matmul": {
-    "status": "drafted",
-    "commit": ":/Write the threadwise and cache-tiled matrix products"
+    "status": "reviewed",
+    "commit": ":/Rewrite cache-tiled-matmul"
   },
   "adam": {
     "status": "drafted",

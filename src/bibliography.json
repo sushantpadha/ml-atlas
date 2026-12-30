@@ -3075,12 +3075,12 @@
    {
     "chapter": "cache-tiled-matmul",
     "section": "tiles",
-    "title": "Three tiles in the cache"
+    "title": "Blocking all three loops"
    },
    {
     "chapter": "cache-tiled-matmul",
     "section": "which",
-    "title": "Which tile has to stay"
+    "title": "Keeping one input tile resident"
    }
   ]
  },
@@ -4433,7 +4433,7 @@
    {
     "chapter": "shared-memory",
     "section": "reread",
-    "title": "Neighbouring threads read the same words"
+    "title": "Overlapping inputs of a moving sum"
    },
    {
     "chapter": "memory",
@@ -16205,6 +16205,27 @@
   ]
  },
  {
+  "id": "1.2.961",
+  "url": "https://docs.nvidia.com/cuda/ampere-tuning-guide/index.html",
+  "title": "NVIDIA Ampere GPU Architecture Tuning Guide",
+  "authors": "NVIDIA",
+  "year": 2026,
+  "tag": "docs",
+  "fetched": "2026-12-30",
+  "topics": [
+   "naive-matmul"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "naive-matmul",
+    "section": "reuse",
+    "title": "Reuse inside one thread"
+   }
+  ]
+ },
+ {
   "id": "1.1.101",
   "url": "https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html",
   "title": "CUDA C++ Best Practices Guide 12.9",
@@ -16262,7 +16283,7 @@
    {
     "chapter": "synchronisation",
     "section": "warp",
-    "title": "Lockstep is not a barrier"
+    "title": "Warp-level synchronisation"
    },
    {
     "chapter": "gpu-tiled-matmul",
@@ -16271,8 +16292,8 @@
    },
    {
     "chapter": "naive-matmul",
-    "section": "",
-    "title": "Sources"
+    "section": "warps",
+    "title": "What each warp fetches"
    },
    {
     "chapter": "occupancy",
@@ -16287,7 +16308,7 @@
    {
     "chapter": "shared-memory",
     "section": "banks",
-    "title": "Thirty-two banks"
+    "title": "Shared-memory bank conflicts"
    },
    {
     "chapter": "memory",
@@ -16497,7 +16518,7 @@
    {
     "chapter": "shared-memory",
     "section": "capacity",
-    "title": "The copy has to fit"
+    "title": "Shared-memory capacity"
    }
   ]
  },
@@ -16519,12 +16540,12 @@
    {
     "chapter": "synchronisation",
     "section": "limits",
-    "title": "What a barrier does not cover"
+    "title": "Barrier scope and cost"
    },
    {
     "chapter": "synchronisation",
     "section": "warp",
-    "title": "Lockstep is not a barrier"
+    "title": "Warp-level synchronisation"
    },
    {
     "chapter": "naive-matmul",
@@ -16551,7 +16572,7 @@
    {
     "chapter": "shared-memory",
     "section": "capacity",
-    "title": "The copy has to fit"
+    "title": "Shared-memory capacity"
    },
    {
     "chapter": "memory",
@@ -16577,17 +16598,17 @@
    {
     "chapter": "synchronisation",
     "section": "barrier",
-    "title": "What the block barrier promises"
+    "title": "Barrier placement in a tiled loop"
    },
    {
     "chapter": "synchronisation",
     "section": "everyone",
-    "title": "Every thread has to arrive"
+    "title": "Block-uniform barrier calls"
    },
    {
     "chapter": "synchronisation",
     "section": "warp",
-    "title": "Lockstep is not a barrier"
+    "title": "Warp-level synchronisation"
    }
   ]
  },
@@ -19035,8 +19056,8 @@
    },
    {
     "chapter": "naive-matmul",
-    "section": "",
-    "title": "Sources"
+    "section": "time",
+    "title": "Time bounds from arithmetic and input traffic"
    },
    {
     "chapter": "structured",

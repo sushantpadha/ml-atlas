@@ -2303,7 +2303,7 @@ export const revision: Record<string, Review> = {
     recall: [
       [
         "stage",
-        "Staging pays when a block reads each loaded word more than once.",
+        "Staging reduces global load requests when a block reads a staged word more than once.",
       ],
       [
         "banks",
@@ -2324,7 +2324,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "everyone",
-        "A block barrier must be reached uniformly, so keep it outside conditions on the thread.",
+        "All non-exited threads in the block must reach the same block barrier.",
       ],
     ],
   },
@@ -2350,7 +2350,7 @@ export const revision: Record<string, Review> = {
     question:
       "Thread x now picks the row instead of the column. What happens to the bytes each warp fetches?",
     answer:
-      "The 32 lanes read A a full row apart, so a warp step fetches 33 segments instead of 5.",
+      "With aligned arrays and n divisible by 32, a warp step requests 33 segments instead of 5.",
     recall: [
       [
         "requests",
@@ -2358,7 +2358,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "warps",
-        "A warp fetches each distinct 32-byte segment once, so the thread mapping changes the traffic.",
+        "On the A100, a warp load requests one transaction per distinct aligned 32-byte segment touched.",
       ],
     ],
   },
@@ -2375,7 +2375,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "limits",
-        "Rows a power of two apart can compete for a few sets. Packing the tile avoids this.",
+        "Rows with strides that map to the same sets can cause conflict misses. Packing can reduce these conflicts.",
       ],
     ],
   },

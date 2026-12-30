@@ -619,7 +619,7 @@ const specific: Record<string, Source[]> = {
   "shared-memory": ["cuda-writing", "cuda-capabilities", "cudabest", "volta-latency"],
   synchronisation: ["cuda-extensions", "cuda-advanced", "cudabest"],
   mlp: ["bishop", "murphy", "dlbook"],
-  "naive-matmul": ["cudaguide", "cudabest", "ampere"],
+  "naive-matmul": ["cudaguide", "cudabest", "ampere", "ampere-tuning"],
   "cache-tiled-matmul": ["smith-lb", "goto"],
   adam: [
     "adam",

@@ -4,9 +4,9 @@ Entropy depends only on the list of probabilities, not on what the outcomes mean
 
 <Section id="introduction" title="Uncertainty of a law over unordered outcomes">
 
-Suppose that one of $K$ equally likely messages is chosen. Identifying it takes about $\log_2K$ yes-or-no questions, and two independent choices among $K_1$ and $K_2$ messages take $\log_2K_1+\log_2K_2$. The logarithm thus turns a count of possibilities into a quantity that adds. The count breaks down when the messages are not equally likely. A source that emits one message with probability $0.99$ and spreads the rest over a million others has a vast number of possible messages and very little uncertainty.
+Suppose that one of $K$ equally likely messages is chosen. Identifying it takes about $\log_2K$ yes-or-no questions, and two independent choices among $K_1$ and $K_2$ messages take $\log_2K_1+\log_2K_2$. The logarithm thus turns a count of possibilities into a quantity that adds. The count breaks down when the messages are not equally likely. A source that emits one message with probability $0.99$ and spreads the rest over a million others has a vast number of possible messages and less than $0.29$ bits of entropy, as the chain rule below will show.
 
-We already have a measure of spread, the <Link id="variance">variance</Link>, but it does not apply to tokens, classes or captions. It needs numerical values and a distance between them, and relabelling the outcomes changes it. We want a number that depends only on the probabilities.
+We already have a measure of spread, the <Link id="variance">variance</Link>, but applying it to tokens, classes or captions requires choosing numerical values for them, and the result can depend on that choice. We want a number that depends only on the probabilities.
 
 > **Entropy.** $H(X)=\mathbb E[-\log p(X)]$: the average surprise of $X$, measured with its own law. It obeys $H(X,Y)=H(X)+H(Y\mid X)$, so uncertainty is paid one conditional step at a time.
 
@@ -34,7 +34,7 @@ $$
 
 ([MacKay, equation 2.34](https://www.inference.org.uk/itprnn/book.pdf)). With $\log_2$ the unit is the **bit** and with the natural logarithm it is the **nat**; one nat is $1/\log 2\approx1.4427$ bits. In this book $\log$ is natural, and we write $\log_2$ when we mean bits. An outcome of probability $1/2$ carries 1 bit, and one of probability $0.001$ carries about 10 bits.
 
-Three things should be kept apart. The number $h(x)$ belongs to one outcome. The entropy, defined next, is its average over outcomes. Neither says anything about the meaning or the usefulness of the outcome. A random string of characters has high surprisal and no content.
+Three things should be kept apart. The number $h(x)$ belongs to one outcome. The entropy, defined next, is its average over outcomes. Neither says anything about the meaning or the usefulness of the outcome. For a uniform law over strings of a fixed length, every string has the same surprisal.
 
 </Section>
 
@@ -48,7 +48,7 @@ $$
 
 The convention is the limit of $u\log u$ as $u\to0^+$, so an impossible outcome contributes nothing. Every term is nonnegative, so the sum is a well-defined number in $[0,\infty]$. Observe that $p$ enters twice, as the function being averaged and as the law doing the averaging. When the two differ, so that outcomes from $p$ are scored with another law $q$, we obtain the <Link id="cross-entropy">cross-entropy</Link>.
 
-Entropy is a property of the law. A bijective relabelling of the outcomes leaves it unchanged. The variables $X$ and $1000X$ have the same entropy and variances differing by a factor of a million.
+Entropy is a property of the law. A bijective relabelling of the outcomes leaves it unchanged. The variables $X$ and $1000X$ have the same entropy. If $X$ has finite variance, scaling it by 1000 multiplies that variance by a million.
 
 **Binary entropy.** For a two-outcome law with probabilities $\theta$ and $1-\theta$, the entropy is
 
@@ -56,7 +56,7 @@ $$
 h_b(\theta)=-\theta\log\theta-(1-\theta)\log(1-\theta).
 $$
 
-It vanishes at $\theta=0$ and $1$, is concave, and is largest at $1/2$. Its derivative is $\log\frac{1-\theta}\theta$, which is infinite at both ends, so a little uncertainty about a nearly certain event costs comparatively much entropy. In bits, $h_b(0.5)=1$, $h_b(0.1)\approx0.47$ and $h_b(0.01)\approx0.081$.
+It vanishes at $\theta=0$ and $1$, is concave, and is largest at $1/2$. Its derivative is $\log\frac{1-\theta}\theta$, which tends to $+\infty$ at 0 and $-\infty$ at 1, so a little uncertainty about a nearly certain event costs comparatively much entropy. In bits, $h_b(0.5)=1$, $h_b(0.1)\approx0.47$ and $h_b(0.01)\approx0.081$.
 
 <figure>
 <img src="figures/entropy/shannon-binary-entropy.webp" alt="A concave symmetric curve rising from zero at probability zero to one bit at one half and falling back to zero at probability one." />
@@ -81,7 +81,7 @@ $$
 
 Equality requires $Kp(x)=1$ on $\mathcal S$ and $|\mathcal S|=K$. $\blacksquare$
 
-The deficit $\log K-H(X)$ is the <Link id="kl">KL divergence</Link> from $p$ to the uniform law. Note which assumption produces uniformity: only that there are $K$ outcomes. Under further constraints, such as a fixed mean of some function, the maximising law is different (<Link id="softmax" />). On infinitely many outcomes there is neither a uniform law nor an upper bound. The quantity $e^{H(X)}$, called the **perplexity**, lies between 1 and $K$ and is the size of a uniform law having the same entropy (<Link id="cross-entropy" />).
+The deficit $\log K-H(X)$ is the <Link id="kl">KL divergence</Link> from $p$ to the uniform law. Note which assumption produces uniformity: only that there are $K$ outcomes. Under further constraints, such as a fixed mean of some function, the maximising law is different (<Link id="softmax" />). On countably infinitely many outcomes there is neither a uniform law nor an upper bound. The quantity $e^{H(X)}$, called the **perplexity**, lies between 1 and $K$ and is the size of a uniform law having the same entropy (<Link id="cross-entropy" />).
 
 Entropy is also **concave** in the law: for two laws $p_0,p_1$ and $0\le\lambda\le1$,
 
@@ -101,7 +101,7 @@ $$
 H(Y\mid X)=\sum_xp(x)\,H(Y\mid X=x)=\mathbb E[-\log p(Y\mid X)].
 $$
 
-The distinction matters below. The quantity $H(Y\mid X=x)$ is a number for one observed value, and $H(Y\mid X)$ is a single number, the average, and not a random variable. Values with $p(x)=0$ do not enter.
+The distinction matters below. The quantity $H(Y\mid X=x)$ is the entropy for one observed value. Averaging it over all observations gives the number $H(Y\mid X)$. Values with $p(x)=0$ do not enter.
 
 **Theorem 2 (chain rule).** $H(X,Y)=H(X)+H(Y\mid X)$, and for $n$ variables
 
@@ -111,7 +111,9 @@ $$
 
 **Proof.** On the support, $p(x,y)=p(x)\,p(y\mid x)$. Take $-\log$ and then the expectation. All three terms are nonnegative, so the identity holds in $[0,\infty]$ with no finiteness assumption. Induction gives the second formula. $\blacksquare$
 
-No independence is used. A different ordering of the variables changes the individual terms and not their sum. Only the rearrangement $H(Y\mid X)=H(X,Y)-H(X)$ needs $H(X)\lt\infty$.
+For the message source in the introduction, first ask if the outcome is the message of probability 0.99. This answer has entropy $h_b(0.01)/\log 2$, and with probability 0.01 there is a further choice among a million messages. The chain rule bounds the entropy by $h_b(0.01)/\log 2+0.01\log_2(10^6)\approx0.280$ bits.
+
+No independence is used. A different ordering of the variables can change the individual terms while preserving their sum. Only the rearrangement $H(Y\mid X)=H(X,Y)-H(X)$ needs $H(X)\lt\infty$.
 
 The chain rule lets a choice be made in stages. Shannon's example is a choice among three outcomes with probabilities $1/2,1/3,1/6$, made at once, or by first tossing a fair coin and then, half the time, choosing between two outcomes with probabilities $2/3$ and $1/3$. The theorem says
 
@@ -136,9 +138,9 @@ Hence $H(f(X))\le H(X)$, and when $H(X)$ is finite, equality holds exactly when 
 
 <Section id="conditioning" title="Conditioning reduces entropy on average">
 
-**Theorem 3.** If $H(Y)\lt\infty$, then $H(Y\mid X)\le H(Y)$, with equality if and only if $X$ and $Y$ are independent.
+**Theorem 3.** $H(Y\mid X)\le H(Y)$. When $H(Y)\lt\infty$, equality holds if and only if $X$ and $Y$ are independent.
 
-**Proof.** Summing over the pairs with $p(x,y)\gt0$ and using $\log u\le u-1$,
+**Proof.** The inequality is automatic if $H(Y)=\infty$. For finite $H(Y)$, use $\log u\le u-1$ for each pair with $p(x,y)\gt0$ before summing. This bounds the positive part of the sum by the mass of the product law, so the following calculation is well defined.
 
 $$
 H(Y\mid X)-H(Y)=\sum p(x,y)\log\frac{p(x)p(y)}{p(x,y)}\le\sum\big[p(x)p(y)-p(x,y)\big]\le0 .
@@ -146,7 +148,7 @@ $$
 
 Equality in the first step requires $p(x,y)=p(x)p(y)$ on the support, and in the second that the product law put no mass outside it. $\blacksquare$
 
-The gap $I(X;Y)=H(Y)-H(Y\mid X)\ge0$ is the **mutual information** of $X$ and $Y$. Its use as a training objective is treated in <Link id="infonce" />. Together with the chain rule, Theorem 3 gives $H(X_1,\dots,X_n)\le\sum_iH(X_i)$, with equality, for finite entropies, exactly when the variables are mutually independent.
+For finite $H(Y)$ the gap $I(X;Y)=H(Y)-H(Y\mid X)\ge0$ is the **mutual information** of $X$ and $Y$. Its use as a training objective is treated in <Link id="infonce" />. Together with the chain rule, Theorem 3 gives $H(X_1,\dots,X_n)\le\sum_iH(X_i)$, with equality, for finite entropies, exactly when the variables are mutually independent.
 
 <figure>
 <img src="figures/entropy/murphy-information-diagram.webp" alt="Four pairs of overlapping circles shading marginal entropies, joint entropy as their union, mutual information as the overlap and conditional entropies as the differences." />
@@ -165,7 +167,7 @@ import torch
 def entropy(p):
     return torch.special.entr(p).sum(-1)  # entr(0) = 0, unit: nats
 
-joint = torch.tensor([[0.25, 0.0], [0.25, 0.5]], dtype=torch.double)  # rows: V, columns: X = U or V
+joint = torch.tensor([[0.25, 0.25], [0.0, 0.5]], dtype=torch.double)  # rows: V, columns: X = U or V
 pv = joint.sum(1)
 h_x = entropy(joint.sum(0))
 h_x_given_v = entropy(joint / pv[:, None])
@@ -191,23 +193,23 @@ Averaging over $S$ gives $H(J\mid S)=0.5551$ nats. Without knowledge of $S$, the
 
 The one-hot target of plain CLIP training has entropy zero in every batch. The teacher's row has positive entropy because it puts mass on the other caption. When the two pairs share a concept the row is uniform, at the maximum $\log2$, and the teacher does not distinguish the captions at all.
 
-This entropy also shows up in the value of the loss. With the student probabilities of the <Link id="monte-carlo">Monte Carlo</Link> version of this toy, the expected loss is $0.5823$ nats. No student can bring it below $H(J\mid S)=0.5551$, and the excess of $0.0272$ is a divergence between student and teacher (<Link id="cross-entropy" />). A raw distillation loss therefore mixes the teacher's entropy, which training the student cannot change, with the mismatch, which it can.
+This entropy also shows up in the value of the loss. With the student probabilities of the <Link id="monte-carlo">Monte Carlo</Link> version of this toy, the expected loss is $0.5823$ nats. No student can bring it below $H(J\mid S)=0.5551$, and the excess of $0.0272$ is the average KL divergence from the teacher row to the student row (<Link id="cross-entropy" />). A raw distillation loss therefore mixes the teacher's entropy, which training the student cannot change, with the mismatch, which it can.
 
-For a row over $B$ captions Theorem 1 gives $H\le\log B$, which is $15$ bits at $B=32{,}768$. These entropies belong to model outputs, which depend on the <Link id="temperature">temperature</Link>. They are not measurements of the uncertainty in the data.
+For a row over $B$ captions Theorem 1 gives $H\le\log B$, which is $15$ bits at the batch size of $32{,}768$ in [TinyCLIP's supplement, Table 8](https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf). These entropies belong to model outputs, which depend on the <Link id="temperature">temperature</Link>. They are not measurements of the uncertainty in the data.
 
 </Section>
 
 <Section id="sequences" title="Entropy per symbol of a sequence">
 
-Text is a sequence $X_1,X_2,\dots$, and by the chain rule the entropy of a block of $N$ symbols is a sum of conditional entropies. Assume the source is **stationary**, so that the law of a block does not depend on where it starts, and write $F_N=H(X_N\mid X_1,\dots,X_{N-1})$. By Theorem 3, dropping the oldest symbol from the condition cannot lower the entropy, and by stationarity the result is $F_{N-1}$. Hence $F_N$ is nonincreasing and tends to a limit $H_\infty$, the **entropy per symbol**, which the average $H(X_1,\dots,X_N)/N$ approaches as well. A block then costs about $NH_\infty$, which is far less than $N$ times the entropy of one symbol when symbols depend strongly on each other. A language model factorises text by the same chain rule over tokens (<Link id="gpt" />).
+Text is a sequence $X_1,X_2,\dots$, and by the chain rule the entropy of a block of $N$ symbols is a sum of conditional entropies. Assume the source has a finite alphabet and is **stationary**, so that the law of a block does not depend on where it starts, and write $F_N=H(X_N\mid X_1,\dots,X_{N-1})$. By Theorem 3, dropping the oldest symbol from the condition cannot lower the entropy, and by stationarity the result is $F_{N-1}$. Hence $F_N$ is nonincreasing and tends to a limit $H_{\rm rate}$, the **entropy per symbol**, which the average $H(X_1,\dots,X_N)/N$ approaches as well. A block then has entropy $NH_{\rm rate}+o(N)$. The difference from $NH(X_1)$ depends on how much the past tells us about the next symbol. A language model factorises text by the same chain rule over tokens (<Link id="gpt" />).
 
-For English letters [Shannon (1951)](https://www.princeton.edu/~wbialek/rome/refs/shannon_51.pdf) computed $F_N$ from frequency tables for small $N$. On 26 letters, a uniform law has $4.70$ bits, single-letter frequencies give $4.14$, pairs give $F_2=3.56$ and triples $F_3\approx3.3$. Tables for long contexts were out of reach, so he used a person as the predictor. The subject guessed a text letter by letter until correct, and the number of guesses was recorded. If $q_i$ is the frequency with which an ideal predictor is right on guess $i$, then
+For English letters [Shannon (1951)](https://sites.socsci.uci.edu/~rfutrell/teaching/itl-davis/readings/shannon1951prediction.pdf) computed $F_N$ from frequency tables for small $N$. The uniform benchmark on 26 letters is $4.70$ bits. Shannon reports $4.14$ bits for single-letter frequencies, $F_2=3.56$ for digrams and $F_3\approx3.3$ for trigrams. Tables for long contexts were out of reach, so he used a person as the predictor. The subject guessed a text letter by letter until correct, and the number of guesses was recorded. If $q_i$ is the probability that a predictor trying letters in order of decreasing conditional probability is first right on guess $i$, then
 
 $$
 \sum_ii\,(q_i-q_{i+1})\log_2i\;\le F_N\le\;-\sum_iq_i\log_2q_i .
 $$
 
-With an alphabet of 27 symbols the bounds ran from about $3.19$ to $4.03$ bits with no preceding letters, and from about $0.6$ to $1.3$ bits with 99 of them. Shannon concluded that over 100 letters of context the entropy is about 1 bit per letter, a redundancy of about 75%.
+Using the human guess frequencies with an alphabet of 27 symbols, the estimated bounds ran from about $3.19$ to $4.03$ bits with no preceding letters, and from about $0.6$ to $1.3$ bits with 99 of them. Shannon concluded that over 100 letters of context the entropy is about 1 bit per letter, a redundancy of about 75%.
 
 The evidence has limits. The samples were 100 passages from a single book, the lower bound is proved for an ideal predictor and not for a person, and Shannon reports considerable sampling error: his tabulated bounds are not monotone in $N$, although the ideal ones must be. These are bounds obtained from one predictor, not a measurement of English as such.
 
@@ -215,15 +217,15 @@ The evidence has limits. The samples were 100 passages from a single book, the l
 
 <Section id="estimation" title="Estimating entropy from samples">
 
-In practice $p$ is unknown and we have $n$ samples. The obvious **plug-in estimate** substitutes the observed frequencies $\hat p$ for $p$. Since $\mathbb E\hat p=p$ and $H$ is concave, Jensen's inequality gives
+In practice $p$ is unknown and we have $n\ge1$ i.i.d. samples. The obvious **plug-in estimate** substitutes the observed frequencies $\hat p$ for $p$. Since $\mathbb E\hat p=p$ and $H$ is concave, Jensen's inequality gives
 
 $$
 \mathbb E\,H(\hat p)\le H(\mathbb E\hat p)=H(p).
 $$
 
-The plug-in estimate is biased **downward**, strictly so unless $p$ is a point mass. For a fair bit, whose entropy is 1 bit, its expectation is $0$, $0.5$, $0.781$ and $0.923$ bits for $n=1,2,4,10$. Nor can the bias be removed entirely: no unbiased estimator of entropy exists, because the expectation of any function of $n$ samples is a polynomial in the probabilities and $H$ is not ([Paninski, 2003, proposition 8](https://www.stat.columbia.edu/~liam/research/pubs/info_est-nc.pdf)).
+The plug-in estimate is biased **downward**, strictly so unless $p$ is a point mass. For a fair bit, whose entropy is 1 bit, its expectation is $0$, $0.5$, $0.781$ and $0.923$ bits for $n=1,2,4,10$. Nor can the bias be removed entirely: for fixed $n$, no estimator is unbiased over all laws on a finite alphabet of at least two symbols, because its expectation is polynomial in the probabilities while $H$ is nonpolynomial ([Paninski, 2003, proposition 8](https://www.stat.columbia.edu/~liam/research/pubs/info_est-nc.pdf)).
 
-The **Miller-Madow correction** adds $(\hat m-1)/(2n)$ nats, where $\hat m$ is the number of distinct outcomes observed. It is the leading term of the bias when $n$ is large compared with the number of outcomes, and it is not adequate when the two are comparable ([Paninski](https://www.stat.columbia.edu/~liam/research/pubs/info_est-nc.pdf)).
+The **Miller-Madow correction** adds $(\hat m-1)/(2n)$ nats, where $\hat m$ is the number of distinct outcomes observed. It is the leading term of the bias in the limit of large $n$ for a fixed law with finite support. When $n$ is comparable with the support size the correction can be too small ([Paninski](https://www.stat.columbia.edu/~liam/research/pubs/info_est-nc.pdf)).
 
 <figure>
 <img src="figures/entropy/paninski-plugin-bias.webp" alt="Four histograms of the plug-in entropy estimate for sample sizes 10, 100, 500 and 1000 from a uniform law on 500 outcomes. Each is narrow and lies well below the true value near 9 bits, moving closer as the sample grows." />
@@ -236,16 +238,16 @@ The figure carries the main warning. At $n=1000$, twice the number of outcomes, 
 
 <Section id="variants" title="Other measures of uncertainty">
 
-Entropy is one of a family. The **Renyi entropy** of order $\alpha\ne1$ is $H_\alpha=\frac1{1-\alpha}\log\sum_xp(x)^\alpha$. On $K$ outcomes it lies between 0 and $\log K$, does not increase with $\alpha$, and tends to $H$ as $\alpha\to1$ ([Polyanskiy and Wu, section 1.2](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf)).
+Entropy is one of a family. The **Renyi entropy** of order $\alpha\gt0$, $\alpha\ne1$, is $H_\alpha=\frac1{1-\alpha}\log\sum_xp(x)^\alpha$. On $K$ outcomes it lies between 0 and $\log K$, does not increase with $\alpha$, and tends to $H$ as $\alpha\to1$ ([Polyanskiy and Wu, section 1.2](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf)).
 
 | quantity | formula | what it is sensitive to |
 | --- | --- | --- |
 | Shannon $H$ | $\mathbb E[-\log p(X)]$ | the average surprise; obeys the chain rule |
 | Hartley $H_0$ | log of the number of possible outcomes | only which outcomes are possible |
-| Renyi $H_\alpha$ | as above | frequent outcomes for $\alpha\gt1$, rare ones for $\alpha\lt1$ |
+| Renyi $H_\alpha$ | as above | frequent outcomes for $\alpha\gt1$, rare ones for $0\lt\alpha\lt1$ |
 | min-entropy $H_\infty$ | $-\log\max_xp(x)$ | the chance of guessing the outcome in one try |
 
-The limit $H_\infty$ of Renyi entropies in this table is not the entropy per symbol of <Ref id="sequences" />, which uses the same letter for a different limit. Shannon's is the default because of the chain rule, and because his three requirements admit no other (<Ref id="uniqueness" />).
+Shannon entropy has the chain rule of <Ref id="chain-rule" /> and is unique up to a choice of units under Shannon's three requirements (<Ref id="uniqueness" />).
 
 </Section>
 
@@ -281,7 +283,7 @@ No. The map from word to sequence of pieces is one-to-one, so it preserves entro
 <details>
 <summary>Show that H(Y given X, Z) is at most H(Y given X).</summary>
 
-For each value $x$, apply Theorem 3 to the joint law of $(Y,Z)$ given $X=x$, which gives $H(Y\mid Z,X=x)\le H(Y\mid X=x)$. Then average over $x$. Assume $H(Y\mid X=x)$ finite.
+For each value $x$, apply Theorem 3 to the joint law of $(Y,Z)$ given $X=x$, which gives $H(Y\mid Z,X=x)\le H(Y\mid X=x)$. Then average over $x$. The inequality holds also if $H(Y\mid X)$ is infinite.
 
 </details>
 

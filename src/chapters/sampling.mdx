@@ -1,4 +1,4 @@
-To sample from a law $P$ is to produce a value of a random variable whose law is $P$. A uniform number on $(0,1)$ suffices to draw from any law on the real line, through its quantile function. A batch of several draws has in addition a joint law, which is fixed by the procedure that makes the draws. Uniform draws of $B$ records out of $n$ give every position the same uniform law whether or not records are replaced, yet the two joint laws differ in total variation by exactly the probability that draws with replacement repeat a record. The law of a single draw also changes when a dataset is mixed, repeated or filtered.
+To sample from a law $P$ is to produce a value of a random variable whose law is $P$. A uniform number on $(0,1)$ suffices to draw from any law on the real line, through its quantile function. A batch of several draws has in addition a joint law, which is fixed by the procedure that makes the draws. For $1\le B\le n$, uniform draws of $B$ record indices out of $n$ give every position the same uniform law whether or not records are replaced, yet the two joint laws differ in total variation by exactly the probability that draws with replacement repeat a record. The law of a single draw also changes when a dataset is mixed, repeated or filtered.
 
 The chapter fixes the law of the draws. It does not say how close an average over them lies to the corresponding expectation, which is the subject of <Link id="monte-carlo" />.
 
@@ -6,9 +6,9 @@ The chapter fixes the law of the draws. It does not say how close an average ove
 
 Suppose that a random variable takes the values 1, 2 and 3 with probabilities $1/2$, $3/10$ and $1/5$. With this list we can compute any <Link id="expectation">expectation</Link> $\mathbb E f(Z)$ by a sum of three terms. A program often needs something else, namely particular outcomes: a next record to read, a token to emit, or a batch of examples on which to evaluate a gradient. A sum over all outcomes does not produce any of these. When the outcomes are the batches of $B$ records out of hundreds of millions, listing them is also impossible, since their number grows like the $B$th power of the number of records.
 
-The instruction "pick records at random" does not settle the matter. From four records we can pick two so that a record may appear twice, or so that it may not, or by choosing one of two fixed pairs and returning both. Under all three rules each position of the batch can be uniform over the four records, while the batches that can occur are different. A statement about randomness therefore has to name a joint law.
+The instruction "pick records at random" does not settle the matter. From four records we can pick two so that a record may appear twice, or so that it may not, or by choosing one of two fixed pairs and returning both. Under all three rules each position of the batch can be uniform over the four records, while the batches that can occur are different. For the third rule, choose between the two disjoint pairs uniformly and return the chosen pair in random order. A statement about randomness therefore has to name a joint law.
 
-> **Sampling.** To sample from $P$ is to produce a value of a random variable whose law is $P$; $B$ draws are independent samples only if their joint law is the product $P\times\cdots\times P$. The procedure that collects, mixes, filters and picks records determines both.
+> **Sampling.** To sample from $P$ is to produce a value of a random variable whose law is $P$; $B$ draws are independent samples exactly when their joint law is the product $P\times\cdots\times P$. The procedure that collects, mixes, filters and picks records determines both.
 
 The use of physical and arithmetic sources of randomness is older than the computer. In the account of [Grinstead and Snell, pp. 17-19](https://math.dartmouth.edu/~prob/prob/prob.pdf#page=17), L. H. C. Tippett published in 1927 a table of 41,600 digits taken haphazardly from census reports. In the late 1940s John von Neumann proposed that a computer generate its own numbers by squaring and keeping the middle digits, so that 6235 gives $38{,}875{,}225$ and hence 8752. In 1955 the RAND Corporation printed a million random digits generated from electronic noise. The simulation of neutron transport by von Neumann and Ulam at Los Alamos received the code name "Monte Carlo", a name that now belongs to the estimation method of <Link id="monte-carlo" />.
 
@@ -33,7 +33,7 @@ $$
 p_1+\cdots+p_{j-1}\lt U\le p_1+\cdots+p_j
 $$
 
-([Ross, section 10.4](https://www.pearson.com/en-us/subject-catalog/p/first-course-in-probability-a/P200000006334)). For the law $(0.5,0.3,0.2)$ on $\{1,2,3\}$ the cumulative sums are $0.5$, $0.8$ and $1$. The numbers $u=0.12$, $0.50$, $0.61$ and $0.93$ give the values 1, 1, 2 and 3.
+([Ross, 8th ed., section 10.3](https://www.pearson.com/en-us/subject-catalog/p/first-course-in-probability-a/P200000006334)). For the law $(0.5,0.3,0.2)$ on $\{1,2,3\}$ the cumulative sums are $0.5$, $0.8$ and $1$. The numbers $u=0.12$, $0.50$, $0.61$ and $0.93$ give the values 1, 1, 2 and 3.
 
 <figure>
 <img src="figures/sampling/inverse-cdf.webp" alt="Step function of the cumulative distribution with jumps at 1, 2 and 3. An arrow enters at height 0.61 and descends at the jump located at 2." />
@@ -81,7 +81,7 @@ $$
 
 The two words state separate conditions. "Identically distributed" concerns each marginal law, and "independent" concerns the joint law. Let $X_1$ be uniform on $\{a,b\}$ and set $X_2=X_1$. Both marginals are uniform, yet the pair takes only the values $(a,a)$ and $(b,b)$, and it carries no more randomness than a single draw.
 
-From the definition we can read off what a procedure must do to produce i.i.d. draws. Each draw uses fresh randomness, leaves the population as it was, and follows a rule that does not depend on earlier outcomes. Under the assumption on the generator, the values $Q(U_1),\dots,Q(U_B)$ satisfy all three.
+One way to produce i.i.d. draws is to apply the same rule to fresh independent randomness each time. For example, $Q(U_1),\dots,Q(U_B)$ are independent because each is a function of its own $U_i$, and Theorem 1 gives them a common law.
 
 Learning theory places the same assumption on the data itself. In the standard model of [Shalev-Shwartz and Ben-David, section 2.1](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning) the training set consists of examples drawn i.i.d. from a distribution $\mathcal D$, each freshly sampled. This is an assumption about how the records came to exist, and no operation on a stored file can establish it. Frames of one video, pages of one site or several captions of one image are plausibly dependent, however well the file is later shuffled.
 
@@ -108,7 +108,7 @@ A small pool makes the difference visible. Take four image-caption pairs $a_1,a_
 <figcaption>Top: the number of concept-b pairs in a batch of two drawn from a, a, a, b. Both rules give each position probability 1/4 of b, but the joint laws differ. Bottom: the probability of concept b in one draw under three constructions of the data, discussed in the section on constructed datasets.</figcaption>
 </figure>
 
-The second row of the table is equal in the two columns and the rows below it are not. The marginals cannot distinguish the rules, and this holds for every $n$ and $B$.
+The two probabilities in the second row agree across rules, while each of the next three rows differs. The marginals cannot distinguish the rules, and this holds whenever $1\le B\le n$.
 
 **Proposition.** Without replacement ($B\le n$), every position is uniform on the $n$ indices and the law of the batch is unchanged by permuting positions. For $B\ge2$ and $n\ge2$ the draws are not independent.
 
@@ -122,9 +122,9 @@ $$
 \mathrm{TV}\big(P,\;P(\cdot\mid E)\big)=P(E^c)=1-\prod_{j=0}^{B-1}\Big(1-\frac jn\Big)\le\frac{B(B-1)}{2n}.
 $$
 
-**Proof.** Under $P$ every tuple has mass $n^{-B}$, so conditioning on $E$ gives the uniform law on tuples of distinct indices, which is the law without replacement. The total variation is attained on the set of tuples where $P(\cdot\mid E)$ exceeds $P$. That set is $E$, where the excess is $P(E\mid E)-P(E)=1-P(E)$. The product formula for $P(E)$ is the chain rule: given $j$ distinct earlier indices, the next one is new with probability $1-j/n$. For the bound, $E^c$ is the union over the $B(B-1)/2$ pairs of positions of the event that the pair agrees, and each such event has probability $1/n$. $\blacksquare$
+**Proof.** Under $P$ every tuple has mass $n^{-B}$, so conditioning on $E$ gives the uniform law on tuples of distinct indices, which is the law without replacement. The total variation is attained on the set of tuples where $P(\cdot\mid E)$ exceeds $P$. The difference is nonnegative on $E$ and nonpositive outside it, so the maximum absolute difference is $P(E\mid E)-P(E)=1-P(E)$. The product formula for $P(E)$ is the chain rule: given $j$ distinct earlier indices, the next one is new with probability $1-j/n$. For the bound, $E^c$ is the union over the $B(B-1)/2$ pairs of positions of the event that the pair agrees, and each such event has probability $1/n$. $\blacksquare$
 
-In the pool of four with $B=2$ the distance is $1/4$. A function of the draws can differ by less than the draws themselves. The number of $b$ pairs, for instance, has laws at distance $1/8$. In general the number of marked records in the batch is binomial with replacement and hypergeometric without, and with the marked fraction fixed the second law converges to the first as $n\to\infty$ ([Blitzstein and Hwang, theorem 3.9.3](https://projects.iq.harvard.edu/stat110/home)).
+In the pool of four with $B=2$ the distance is $1/4$. A function of the draws can differ by less than the draws themselves. The number of $b$ pairs, for instance, has laws at distance $1/8$. In general the number of marked records in the batch is binomial with replacement and hypergeometric without, and with $B$ and the marked fraction fixed the second law converges to the first as $n\to\infty$ ([Blitzstein and Hwang, theorem 3.9.3](https://projects.iq.harvard.edu/stat110/home)).
 
 A large pool does not by itself make the two rules interchangeable, because the distance depends on $B^2/n$ and not on $n$ alone. Drawing 1,200 times from a million objects with replacement repeats one with probability about $0.51$. For a batch of $B=32{,}768$ records from $n=413\times10^6$, the sizes that reappear in <Ref id="tinyclip" />, uniform draws with replacement repeat some record with probability $0.727$. The expected number of repeating pairs of positions, $B(B-1)/(2n)$, is about $1.30$. A repeat is therefore likely although almost all records in the batch are distinct. The total variation answers whether the two laws can be told apart, and how much a repeat matters to a loss is a further question.
 
@@ -146,7 +146,7 @@ So far the records were given. In practice a dataset is assembled, and each step
 
 **Repetition.** A record stored $k$ times among $n$ stored entries is drawn with probability $k/n$. Storing $a_1$ twice in our pool raises its probability from $1/4$ to $2/5$.
 
-**Filtering.** Keeping only the records that pass a test is conditioning: $p(z\mid\text{keep})=p(z)\,\mathbf 1[\text{keep}(z)]/\mathbb P(\text{keep})$.
+**Filtering.** If the probability of passing the test is positive, keeping only the records that pass is conditioning: $p(z\mid\text{keep})=p(z)\,\mathbf 1[\text{keep}(z)]/\mathbb P(\text{keep})$.
 
 Split the pool into source 1, $\{a_1,a_2,a_3\}$, and source 2, $\{b\}$.
 
@@ -156,9 +156,9 @@ Split the pool into source 1, $\{a_1,a_2,a_3\}$, and source 2, $\{b\}$.
 | sources chosen in ratio 2:1 | $2/9$ | $1/3$ |
 | a filter removes $a_3$ | $1/3$ | $1/3$ |
 
-The probability of concept $b$ moves although no image and no caption has changed, and shuffling the result does not move it back. Uniform draws with replacement from any of these collections are still i.i.d., from the new law. Independence and "distributed according to $\mathcal D$" are separate properties, and a procedure can have the first without the second.
+The probability of concept $b$ moves although no image and no caption has changed, and shuffling the result does not move it back. Uniform draws with replacement from any of these fixed collections are i.i.d. from their respective laws. Independence and "distributed according to $\mathcal D$" are separate properties, and a procedure can have the first without the second.
 
-A published construction shows how many such steps there can be. LAION-400M takes pairs of image and alt-text from web pages in Common Crawl ([Schuhmann et al., 2021, p. 3](https://arxiv.org/abs/2111.02114)). It drops pairs whose text is shorter than 5 characters or whose image is smaller than 5 KB, removes duplicates by URL and alt-text, and drops pairs whose cosine similarity under a CLIP model falls below $0.3$, a threshold chosen by inspection. Further filtering removes illegal content. The authors report 413 million samples. The empirical law of this dataset is thus a law of web pairs conditioned on passing all these tests, one of which is the judgement of a model. A duplicate test keyed on URL and text does not remove the same picture published at two addresses.
+A published construction shows how many such steps there can be. LAION-400M takes pairs of image and alt-text from web pages in Common Crawl ([Schuhmann et al., 2021, p. 3](https://arxiv.org/abs/2111.02114)). It drops pairs whose text is shorter than 5 characters or whose image is smaller than 5 KB, uses a Bloom filter keyed on URL and alt-text to remove duplicates, and drops pairs whose cosine similarity under a CLIP model falls below $0.3$, a threshold chosen by inspection. Further filtering removes illegal content. The authors report 413 million samples. The empirical law of this dataset is thus a law of web pairs conditioned on passing all these tests, one of which is the judgement of a model. A duplicate test keyed on URL and text does not remove the same picture published at two addresses.
 
 </Section>
 
@@ -170,7 +170,7 @@ Let us see what a ratio does, **reading** 2:1 as LAION to YFCC in the order of t
 
 The joint law matters for the negatives. When two pairs of one concept land in the same batch, a caption that matches an image is treated as a mismatch for it (<Link id="infonce" />). In our pool of four this happens in $5/8$ of batches with replacement and $1/2$ without.
 
-The [released training code](https://github.com/microsoft/Cream/blob/main/TinyCLIP/src/training/data.py), as fetched in December 2026, shows that the choice of unit matters as much as the choice of rule. Its option for sampling with replacement applies to **shards**, files that each hold many records, so the records of a shard arrive together. The default streaming path shuffles the list of shards and passes records through a shuffle buffer, which is not a uniform permutation of the dataset. We could not determine from the paper or the code which path, if either, produced the 2:1 mixture.
+The [released training code](https://github.com/microsoft/Cream/blob/a9e4359984d47924e588a12e5316ffccb095b98a/TinyCLIP/src/training/data.py), at commit `a9e4359`, shows that the choice of unit matters as much as the choice of rule. Its option for sampling with replacement selects **shards**, files that each hold many records. The loader then reads the records from the chosen files and shuffles them through a finite buffer. The default streaming path shuffles the list of shards and passes records through a shuffle buffer, which is not a uniform permutation of the dataset. We could not determine from the paper or the code which path, if either, produced the 2:1 mixture.
 
 The effect of drawing whole shards can be computed in a small case. Let the shards be $\{a_1,a_2\}$ and $\{b_1,b_2\}$, choose one uniformly and read all of it as a batch of two. Each position shows concept $a$ with probability $1/2$, yet every batch contains a single concept. Under the product law half of all batches would be mixed.
 
@@ -215,7 +215,7 @@ With probability $\lambda$ for source 1 we need $(1-\lambda)/100=2\lambda/900$, 
 <details>
 <summary>Every position of every batch is uniform over the records. Does it follow that the records of a batch are i.i.d.?</summary>
 
-No. Draws from a random permutation are uniform in every position and never repeat, and a batch made of one randomly chosen shard can be uniform in every position while containing a single concept.
+No. Draws from a random permutation are uniform in every position and never repeat, and a batch made of one uniformly chosen shard in a uniformly random order can be uniform in every position while containing a single concept.
 
 </details>
 
@@ -223,7 +223,7 @@ No. Draws from a random permutation are uniform in every position and never repe
 
 <Section id="random-dataset" title="Appendix: The empirical law of a random dataset">
 
-When the dataset is itself random there are two levels of randomness, and "independent" must say what is held fixed. Draw $S=(Z_1,\dots,Z_n)$ i.i.d. from $\mathcal D$ and then two indices $I_1,I_2$ uniformly with replacement, independently of $S$. Given $S$, the records $Z_{I_1}$ and $Z_{I_2}$ are i.i.d. from $\mathcal D_S$. Averaged over $S$, each has law $\mathcal D$, but they are no longer independent, because with probability $1/n$ they are the same record. Suppose a record carries a binary label that is positive with probability $p$. Then
+When the dataset is itself random there are two levels of randomness, and "independent" must say what is held fixed. Draw $S=(Z_1,\dots,Z_n)$ i.i.d. from $\mathcal D$ and then two indices $I_1,I_2$ uniformly with replacement, independently of $S$. Given $S$, the records $Z_{I_1}$ and $Z_{I_2}$ are i.i.d. from $\mathcal D_S$. Averaged over $S$, each has law $\mathcal D$, but they can be dependent, since with probability $1/n$ both indices select the same record. Suppose a record carries a binary label that is positive with probability $p$. Then
 
 $$
 \mathbb P(\text{both positive})=\frac pn+\Big(1-\frac1n\Big)p^2=p^2+\frac{p(1-p)}n .

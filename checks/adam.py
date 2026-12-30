@@ -208,9 +208,8 @@ w0 = np.array([1.0, 1.0])
 for name, H, start in [("diagonal", D, w0), ("rotated 45 deg", rot, R @ w0)]:
     for method, lr in [("gd", 0.01), ("adagrad", 0.5), ("adam", 0.01)]:
         print(f"   {name}: {method} lr={lr}: {run(H, start, method, lr)}")
-w = w0.copy()
-for H in (D, np.eye(2)):
-    pass
+assert [run(D, w0, m, lr) for m, lr in [("gd", 0.01), ("adagrad", 0.5), ("adam", 0.01)]] == [653, 13, 269]
+assert [run(rot, R @ w0, m, lr) for m, lr in [("gd", 0.01), ("adagrad", 0.5), ("adam", 0.01)]] == [653, 973, 3306]
 a = [run(np.diag([h, 1.0]), w0, "adam", 0.01) for h in (1.0, 100.0, 1e4)]
 print(f"   adam on diag(h,1) for h=1,100,1e4: {a}")
 assert a[0] == a[1] == a[2]
@@ -234,6 +233,9 @@ def nodata(kind, lam, T=1000, alpha=1e-3, theta=1.0):
 for lam in (1e-2, 1e-4):
     for T in (100, 500, 1000):
         print(f"   lambda={lam} T={T}: L2-in-Adam {nodata('l2', lam, T):.4f}, AdamW {nodata('adamw', lam, T):.6f}")
+for T, want in [(100, 0.90), (500, 0.56), (1000, 0.26)]:
+    assert all(round(float(nodata("l2", lam, T)), 2) == want for lam in (1e-2, 1e-4))
+assert [round(nodata("adamw", 1e-2, T), 4) for T in (100, 500, 1000)] == [0.999, 0.995, 0.99]
 m = v = 0.0
 for t in range(1, 101):
     m = 0.9 * m + 0.1e-8
@@ -286,7 +288,7 @@ z = np.zeros(20000)
 for k, want in [(2, 4.25), (5, 5.80), (12, 6.57)]:
     assert round(float(ratios(np.r_[z, np.ones(k)])[-1]), 2) == want
 assert [round(float(bound(0.9, b)), 2) for b in (0.999, 0.99, 0.95)] == [7.27, 2.35, 1.16]
-assert round(float(bound(0.9, 0.999) * 0 + bound(0.0, 0.999)), 1) == 31.6
+assert round(float(bound(0.0, 0.999)), 1) == 31.6
 assert round(float(0.999 / 0.9), 2) == 1.11
 assert int(np.sum(np.sign(np.r_[np.full(9, 0.1), -0.9]))) == 8
 assert int(np.ceil(np.log(1e-3 * np.sqrt(2)) / np.log(0.99))) == 653

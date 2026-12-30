@@ -2,7 +2,7 @@ Triton is a language and compiler in which a GPU kernel is a program on tiles, s
 
 <Section id="level" title="The tile as the unit of programming">
 
-Consider the [CUDA matrix product](#/gpu-tiled-matmul/share). Its mathematical content is one line, namely load a tile of $A$ and a tile of $B$, multiply them, add the product to an accumulator and advance along the inner dimension. The code is nevertheless the program of one thread. It states which entry that thread copies into shared memory, at which barrier it waits, and how the 1024 threads of a block are arranged so that their loads fall in shared memory transactions. An error in any of these gives a kernel that is wrong or slow, although the mathematics is unchanged. Libraries such as cuBLAS and cuDNN hide this work, but only for the operations their authors chose to provide.
+Consider the [CUDA matrix product](#/gpu-tiled-matmul/share). Its mathematical content is one line, namely load a tile of $A$ and a tile of $B$, multiply them, add the product to an accumulator and advance along the inner dimension. The code is nevertheless the program of one thread. It states which entry that thread copies into shared memory, at which barrier it waits, and how the 1024 threads of a block are arranged so that their loads fall in shared memory transactions. Libraries such as cuBLAS and cuDNN hide this work, but only for the operations their authors chose to provide.
 
 [Tillet, Kung and Cox (2019)](https://www.eecs.harvard.edu/~htk/publication/2019-mapl-tillet-kung-cox.pdf) proposed to make the tile the unit of programming. Domain-specific languages such as TVM and Tensor Comprehensions already generated kernels from tensor expressions, but the paper found them often much slower than vendor libraries and unable to express some sparsity structures. Their Triton was a C-like language with an intermediate representation in which tiles are values, followed by compiler passes that split tiles into smaller ones, coalesce memory accesses, and allocate and synchronise shared memory, with an automatic tuner for the tile sizes. In 2021 [OpenAI](https://openai.com/index/triton/), which Tillet had joined, released Triton 1.0, embedded in Python. It reported FP16 matrix product kernels on par with cuBLAS in under 25 lines, and kernels of its researchers up to twice as efficient as equivalent PyTorch implementations. These are the developers' own measurements on selected operations.
 
@@ -25,7 +25,7 @@ Before reading the table, sort these decisions into those that remain with the a
 <figcaption>Division of labour between author and compiler, following OpenAI's 2021 introduction of Triton.</figcaption>
 </figure>
 
-The traffic to device memory is set mainly by the first two rows, since they determine what each program loads and how often it loads it again. Those stay with the author. The compiler takes over the decisions inside one block, which need care but rarely change which data must cross to the chip. The rest of the chapter asks what a fused kernel looks like in this model, how much traffic it saves, and which choices the model cannot express.
+The traffic to device memory is set mainly by the first two rows, since they determine what each program loads and how often it loads it again. Those stay with the author. The compiler takes over the decisions inside one block, which need care but rarely change which data must cross to the chip.
 
 </Section>
 
@@ -125,7 +125,7 @@ The interpreter's result agrees with ordinary attention for 50 tokens with tiles
 
 The variables `m`, `z` and `u` are the quantities above for all $B$ queries at once, with shapes $[B]$, $[B]$ and $[B,D]$. The keys are loaded transposed. Their address tile has shape $[D,B]$, with entry $(c,j)$ pointing to coordinate $c$ of key $j$, so `tl.dot(q, k)` is the $[B,B]$ tile of scores. There is no matrix type and no transpose operation here, only a different tile of addresses. Positions beyond $n$ receive score $-\infty$, hence weight zero. Rows beyond $n$ are computed from zero queries and then discarded by the store mask.
 
-The program names no barrier and no shared memory. Placing them, and coalescing the loads, is the compiler's task ([OpenAI, 2021](https://openai.com/index/triton/)). We have not inspected what it generates for this kernel.
+The program names no barrier and no shared memory, which with coalescing are left to the compiler. We have not inspected what it generates for this kernel.
 
 The source does determine the traffic requested from global memory, apart from what caches absorb. There are $\lceil n/B\rceil$ programs. Each loads its own query rows and all keys and values, and stores its own outputs, so the total is $2nD$ words for $Q$ and $Y$ plus $2nD\lceil n/B\rceil$ for $K$ and $V$. With $n=4096$, $D=64$ and $B=128$ this is about $17.3$ million words. Writing the $n^2\approx16.8$ million scores to memory once and reading them back would already cost $33.6$ million. Doubling $B$ nearly halves the traffic of the keys and values.
 
@@ -137,9 +137,7 @@ The source does determine the traffic requested from global memory, apart from w
 
 **Program order.** Programs that run near each other in time can share tiles in the L2 cache. Take a matrix product of $9\times9$ output tiles with $9$ tiles along the inner dimension, and count the input tiles needed by the first nine programs. In row-major order they compute one row of output tiles, which uses $9$ tiles of $A$ and $81$ of $B$, or $90$ in all. If they compute a $3\times3$ square instead, they use $27$ of each, or $54$. The tutorial launches programs in grouped order for this reason and reports more than $10\%$ gain on some hardware, for example from $220$ to $245$ TFLOPS on an A100. The body of the kernel is the same, apart from how it derives its tile indices from its program index.
 
-**Schedules within a block.** [FlashAttention-3](#/flashattention-3/pingpong) lets one group of warps run matrix products while another computes a softmax, and it is written with NVIDIA's CUTLASS primitives ([Shah et al., 2024](https://arxiv.org/pdf/2407.08608), sections 3 and 4). A program on tiles has no name for a group of warps, so it cannot state such a schedule, although a compiler may overlap work on its own. The authors of FlashAttention-4 report a forward pass $2.1$ to $2.7$ times faster than a Triton version on a B200 in BF16, using a lower-level Python language ([Dao et al., 2026](https://tridao.me/blog/2026/flash4/)). This is one operation on one GPU, tuned intensively by its authors. It shows that the gap can be large for a kernel of this kind, not that it is large for a fused softmax or an ordinary matrix product.
-
-A reasonable practice is therefore to write the first fused kernel in Triton, measure which unit limits it, and move to a lower level only when the missing control concerns that unit.
+**Schedules within a block.** [FlashAttention-3](#/flashattention-3/pingpong) lets one group of warps run matrix products while another computes a softmax, and it is written with NVIDIA's CUTLASS primitives ([Shah et al., 2024](https://arxiv.org/pdf/2407.08608), sections 3 and 4). A program on tiles has no name for a group of warps, so it cannot state such a schedule, although a compiler may overlap work on its own. The authors of FlashAttention-4 report a forward pass $2.1$ to $2.7$ times faster than a Triton version on a B200 in BF16, using a lower-level Python language ([Dao et al., 2026](https://tridao.me/blog/2026/flash4/)). This shows the gap for one intensively tuned operation on one GPU, not for a fused softmax or a matrix product. A reasonable practice is to write the first fused kernel in Triton, measure which unit limits it, and go lower only when the missing control concerns that unit.
 
 </Section>
 
@@ -162,7 +160,7 @@ No. Programs in a launch run in no guaranteed order, so the result is one of the
 
 <details>
 <summary>You normalise each row by its root mean square, using separate operations for square, mean, square root and division. How much traffic does one fused kernel save?</summary>
-The square reads and writes $MN$ words. The mean reads $MN$ and writes $M$. The root reads and writes $M$. The division reads $MN+M$ and writes $MN$. The total is $5MN+4M$ against $2MN$ for the fused kernel, a ratio near $2.5$. The kernel is the softmax program with the maximum, exponential and sum replaced by the sum of squares, the root and a division.
+The square reads and writes $MN$ words. The mean reads $MN$ and writes $M$. The root reads and writes $M$. The division reads $MN+M$ and writes $MN$. The total is $5MN+4M$ against $2MN$ for the fused kernel, a ratio near $2.5$.
 </details>
 
 </Section>

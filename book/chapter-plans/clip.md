@@ -5,8 +5,8 @@ tier: full
 status: reviewed
 tour: true
 map-parent: infonce
-question: "How can images and sentences share a classifier?"
-essence: "Each tower embeds its input. Rows and columns of the similarity matrix give two matching tasks."
+question: "How can images and sentences share one classifier, without a fixed list of classes?"
+essence: "CLIP scores an image and a caption by the scaled dot product of two separately computed unit vectors, and trains both encoders to pick the true partner in each row and column of the batch."
 graph-edges:
   needs: [temperature, vit, block]
   sameIdea:
@@ -24,7 +24,7 @@ research:
 - history: Joint image-text models from 1999 to 2021
 - towers: Encoders, projections and the score matrix
 - loss: The symmetric contrastive loss and its gradient
-- optimum: The population optimum and its rank condition
+- optimum: The population optimum and its rank condition (main result)
 - targets: Hard targets in the two retrieval directions
 - classification: Zero-shot classification under a uniform prior
 - cost: Computational cost of the pairwise scores
@@ -40,14 +40,6 @@ research:
 - simplex: The regular-simplex construction
 - sharding: Sharded computation of the loss
 - bias: Demographic probes
-
-## Old frame lines that differ, to trim
-
-**Essence correction.** CLIP scores each image and caption by a scaled dot product of two separately computed unit vectors. On a finite product space with full support and independent marginal negatives, attaining the unrestricted symmetric population optimum requires the pointwise mutual information matrix to have rank at most $d+1$.
-
-**Main result correction.** The score has rank at most $d$ and differs at that optimum from pointwise mutual information by one global constant. This necessary condition specifies no matrix approximation norm. Move the penalised linear expansion to the appendix. Its truncated singular value decomposition solves the first-order problem with a penalty on the product and no feature normalisation. See the pack, sections 4.1-4.3, and Uesaka et al., pp. 4 and 6.
-
-**Transition.** Keep the two probabilities for cell $(3,1)$ in the pack. CLIP assigns that cell target zero in both directions. Ask what targets a second pair of towers could supply on the same batch. Radford et al., pp. 4-5, Figure 3.
 
 ## Left to other chapters
 

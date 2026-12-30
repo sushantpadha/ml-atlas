@@ -1,14 +1,6 @@
-DRAFTED (awaiting review): Short tier, satellite of `structured`. The main explanation fits the satellite length. The input-weighted optimum is in the appendix.
+PASS. The chapter distinguishes a low-rank replacement from a low-rank update and explains when weight savings carry over to latency or task accuracy.
 
-Numbers checked against `.sources/packs/factorisation.md` on 2026-12-30. The cited papers were not reopened.
-
-Checks run: `checks/factorisation.py` recomputes the ledger, the break-even ranks, the weighted examples and the code sample. `--time` on the same machine gave 18.76 and 3.74 microseconds, a ratio of 5.0, in line with the pack's three runs, which are the ones printed.
-
-Double-check:
-
-- The throughput values 1000 and 2200 tokens per second are read by eye from Wang et al., Figure 3.
-- Sainath et al. (2013) is cited from its abstract only.
-- The timing covers one CPU, one thread and a synthetic matrix.
-- The link to `low-rank` is only in the graph's needs list. That chapter is not written, so the optimality proof is in this page's appendix and may move there.
-
-Style check (issue #9, 2026-12-30): meets STYLE.md. Two unclear sentences rewritten.
+- Checked the forward maps, storage and operation counts, truncation and weighted-fit derivations, rank examples, and whole-model speed bound. Rechecked the ASVD scaling, SVD-LLM whitening and sequential update, and Denton's weight and timing rows against the extracted papers. The Python chapter check passed.
+- Restored the activation counterexample, rectangular break-even counts, equal-spectrum example, and classification counterexample from the pre-cut chapter. The Python check now verifies the classification example. Restored the held-out relative error with a positive-denominator condition and separated SVD-LLM's whitening from its sequential parameter update.
+- The historical sequence, published quality and throughput evidence, and original tables survived the cut. Sainath et al. is supported by the abstract. Figure 3 throughput values are approximate readings from the plot recorded in the source pack. The timing table is limited to one CPU thread and one synthetic layer. Timings were not repeated for this review.
+- See `src/chapters/factorisation.mdx` and `checks/factorisation.py`.

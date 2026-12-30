@@ -96,14 +96,14 @@ A batch of web pairs marks only the recorded caption of an image as correct, so 
 
 ## siglip: SigLIP
 
-A sigmoid loss judges each pair independently with a shared bias.
+SigLIP replaces the softmax over a batch by a separate logistic loss for each image-caption pair, with one shared learned bias that absorbs the rarity of matches. The score matrix can then be computed in blocks and discarded, though the number of dot products is unchanged.
 - standard, reviewed. Has text.
 - teaches: SigLIP, Sigmoid loss.
 - graph-edges: needs clip, logistic; covered by clip; same idea as logistic; fixes clip.
 
 ## vlm: Vision-language models
 
-A connector maps visual features into inputs the language model can use.
+A vision-language model gives a text decoder vectors computed from an image and trains it to predict the answer tokens. LLaVA maps each patch vector of a frozen vision encoder into the decoder's input space with one learned matrix, so the decoder can use only what that encoder computed.
 - standard, reviewed. Has text.
 - teaches: Vision-language model.
 - graph-edges: needs clip, gpt.

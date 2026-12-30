@@ -33,9 +33,9 @@ More features give more ways to fit the same noise with small weights spread thi
 
 The wall is not a law of nature. A small ridge penalty, the dashed line, removes it. The second valley need not be deeper than the first either. It depends on the data, the noise and the features. In linear theory by Hastie and colleagues, a well-chosen penalty is never worse than none.
 
-Nakkiran and colleagues saw the same shape in deep networks when they varied the width, and also when they varied the training time. Near the edge, more data can even hurt for a while, since extra examples move the wall towards your model. The effect was strongest with noisy labels, and stopping early often hid it.
+Nakkiran and colleagues saw the same shape in deep networks when they varied the width, and also when they varied the training time. Near the edge, more data can even hurt for a while, since extra examples move the wall towards your model. The effect was strongest with noisy labels, and with well-chosen early stopping it often did not appear.
 
-Do not use this as an excuse to skip a held-out set. It says that a large model may be fine. <Link id="chinchilla" /> asks a different question, how to split a fixed budget between size and data, and language models are usually trained far from the point where they fit every token.
+Do not use this as an excuse to skip a held-out set. It says that a large model may be fine. <Link id="chinchilla" /> asks a different question, how to split a fixed budget between size and data.
 
 <details>
 <summary>What happens if you replace the smallest weights by some other perfect fit?</summary>

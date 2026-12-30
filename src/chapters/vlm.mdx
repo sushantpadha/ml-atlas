@@ -29,6 +29,14 @@ Assume 224 pixel input, so patches of 14 pixels give $N=16^2=256$, with $d_v=102
 
 </Section>
 
+<Section id="queries" title="Learned queries as a visual bottleneck">
+
+[BLIP-2, Li et al. (2023), sections 3.1 to 3.3](https://arxiv.org/pdf/2301.12597#page=3) uses 32 learned queries in a Q-Former. The queries cross-attend to the frozen vision features and return 32 vectors, which a learned projection maps into the frozen language model's embedding space. The Q-Former and queries train first against image-text objectives, then the connector trains with the frozen language model. The LLaVA example above gives the decoder 256 patch positions, while BLIP-2 gives it 32 query positions. In LLaVA the projection trains in both stages and the decoder also trains in stage 2.
+
+The shorter prefix discards the direct correspondence between a prefix position and one patch. A learned query can summarise several regions, so ask whether a small object with little training relevance survives that summary. Hold the question fixed and swap in an image that differs in just that object. Compare answer correctness and sensitivity to the swap. The position count measures input length and leaves both quality measurements open.
+
+</Section>
+
 <Section id="loss" title="Predict the answer, token by token">
 
 Let $v$ be the image, $q$ the prompt and $a=(a_1,\dots,a_n)$ the answer tokens. By the chain rule of probability,

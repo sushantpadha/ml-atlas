@@ -127,7 +127,7 @@ Suppose a caption occurs with probability $0.3$ given an image and $0.2$ in gene
 
 If independent negatives are drawn instead from a density $n(y\mid x)$ with adequate support, the same cancellation replaces the denominator of (2) by $n(y\mid x)$. Suppose every caption in a batch describes a street scene. A word such as "pavement" might be strong evidence against random captions and weak evidence among street captions. The optimal ranking can change even with the very same positive distribution.
 
-This substitution has conditions of its own. For a known topic, independent draws within that topic admit the calculation conditional on it. If a shared hidden topic influences the whole batch, averaging over topics generally leaves dependent entries. Choosing the nearest negatives after looking at the positive also changes their joint law. In either case return to $p(Y\mid x,J=i)$. It may no longer factor into a common term times a function of $x,y_i$ alone. When the pairs themselves are identically distributed but dependent, the bound we derive in <Ref id="length" /> fails too, and the gain can lie on either side of the mutual information ([Tschannen et al. (2020), p. 8](https://arxiv.org/pdf/1907.13625#page=8)).
+This substitution has conditions of its own. For a known topic, independent draws within that topic admit the calculation conditional on it. If a shared hidden topic influences the whole batch, averaging over topics generally leaves dependent entries. Choosing the nearest negatives after looking at the positive also changes their joint law. In either case return to $p(Y\mid x,J=i)$. It may no longer factor into a common term times a function of $x,y_i$ alone. When the pairs themselves are identically distributed but dependent, the [information bound](#/infonce-bound/gaps) fails too, and the gain can lie on either side of the mutual information ([Tschannen et al. (2020), p. 8](https://arxiv.org/pdf/1907.13625#page=8)).
 
 Here is our extreme example. Let $X$ and $Y_+$ be independent fair bits and always set the one negative to $X$. If the two candidates differ, the partner must be the one unequal to $X$. If they agree, either slot is equally likely. The infimum loss is therefore $\tfrac12\log2$, achieved in the limit by scoring mismatches infinitely far above matches. The gain over guessing is positive even though the pair shares zero information. The negative sampler has supplied the evidence. Adding an arbitrarily small probability of flipping the negative restores full support and still leaves a detectable difference.
 
@@ -135,93 +135,11 @@ A negative drawn correctly from the marginal can itself be an excellent match. I
 
 </Section>
 
-<Section id="length" title="How much a longer list can teach">
+<Section id="length" title="Gain over uniform guessing">
 
-The best score in (2) has no $K$. Why then go to the trouble of finding more negatives? Suppose a feature shared by the pair occurs in a fraction $a$ of marginal draws. The probability that at least one negative also has it is $1-(1-a)^{K-1}$. At $a=0.01$, a single negative poses this difficulty only once in a hundred draws. With 255 independent negatives the probability is about $0.923$. A feature sufficient to win almost every short comparison can leave many long ones undecided.
+The gain $G_K(s)=\log K-\mathbb E\ell$ measures how much the predicted positions improve on uniform guessing. Since the loss is nonnegative, the gain is at most $\log K$. A shared feature that occurs in a fraction $a$ of marginal draws collides with at least one of $K-1$ independent negatives with probability $1-(1-a)^{K-1}$. At $a=0.01$ this happens about $92\%$ of the time with 255 negatives. A feature that solves a short position task may leave a long one undecided.
 
-### Two gaps in the information bound
-
-Return to the independent marginal sampler in <Ref id="ratio" />. Measure the gain over uniform guessing by $G_K(s)=\log K-\mathbb E\ell$. It cannot exceed $\log K$ because the loss is nonnegative. More surprisingly, it cannot exceed the mutual information of the original pair,
-
-$$
-G_K(s)\le\mathcal I(X;Y_+)
-=\mathbb E_{X,Y_+}\log r(X,Y_+).
-\tag{5}
-$$
-
-The [CPC appendix](https://arxiv.org/pdf/1807.03748#page=13) substitutes an average for a random sum inside a logarithm in equation 8. That approximation cannot establish an exact inequality. [Poole et al. (2019), equations 9 and 10](https://arxiv.org/pdf/1905.06922#page=4) prove the bound without the substitution, with $y$ as the query and several $x$ as candidates in their derivation. Here is our derivation, which also tells us exactly how much is missing. Assume the mutual information is finite.
-
-Write $P_x$ for the law of the whole list given $x$ but before learning which slot was marked. Averaging the $K$ likelihoods gives
-
-$$
-\frac{P_x(Y)}{Q(Y)}=\frac1K\sum_j r_j .
-$$
-
-At the optimal posterior the gain on a single list is $\log(K\pi_J)$. Substituting (3) gives
-
-$$
-\log(K\pi_J)=\log r_J-\log\frac{P_x(Y)}{Q(Y)}.
-$$
-
-The first term averages to mutual information because the marked pair has the original joint distribution. The second averages at fixed $x$ to the divergence of $P_x$ from $Q$. Finally (4) gives the additional loss incurred by arbitrary scores. Combining the three identities proves
-
-$$
-\begin{gathered}
-\mathcal I(X;Y_+)-G_K(s)\\
-=\mathbb E_X D_{\rm KL}(P_X\Vert Q)\\
-+\mathbb E_{X,Y}D_{\rm KL}(\pi\Vert q).
-\end{gathered}
-\tag{6}
-$$
-
-The first term measures how well one could distinguish a list containing a partner from an entirely random list, even without locating the partner. The position loss gives no credit for that distinction. The second measures how poorly the model predicts the marked position relative to Bayes. At fixed data and list length only the second can be reduced by training. With 256 candidates even a perfect decision can certify at most about 5.5 nats. With 65,536 the ceiling is about 11.1 nats. Doubling the ceiling requires squaring the list length.
-
-### Does the best bound actually improve?
-
-Raising a ceiling need not raise what is attainable. In this experiment we can prove that the best gain is nondecreasing. The useful change of measure is to draw *every* candidate independently from the marginal. For fixed $x$ let $R_K$ be the sample mean of the $K$ ratios under this all-negative law. Its mean is one. By the likelihood identity above,
-
-$$
-D_{\rm KL}(P_x\Vert Q)=\mathbb E_Q[R_K\log R_K].
-$$
-
-Take $K+1$ such draws and omit each in turn. The average of the $K+1$ resulting means of size $K$ is exactly $R_{K+1}$, since each draw occurs in $K$ of the means. Apply convexity of $t\log t$ to this average and then take expectations. Every smaller mean has the same law as $R_K$. The first gap in (6) therefore cannot increase, and the second is zero for a Bayes predictor at every length.
-
-We can even bound the size of the remaining gap. Since $\log t\le t-1$, its value at fixed $x$ is at most $\mathbb E_Q[R_K(R_K-1)]$, the variance of $R_K$. For independent draws with finite ratio variance this is $\operatorname{Var}_{p(y)}[r(x,y)]/K$. Averaging gives a useful rate when the expected variance is finite. Rare partners with very large ratios can make this upper bound enormous. Our argument concerns the optimal gain under a specified sampler. It makes no claim that a fixed training budget is best spent on the longest list.
-
-### Testing the list length
-
-A prediction about the optimal score is best tested where that score is known. [Poole et al. (2019), figure 3](https://arxiv.org/pdf/1905.06922#page=7) drew pairs of correlated 20-dimensional Gaussians, for which the density ratio and the mutual information $\mathcal I$ are available in closed form, and gave InfoNCE the exact optimal critic. Nothing is trained, so the second term of (6) is zero and whatever the estimate misses is the first gap. Our argument says that this shortfall cannot grow as $K$ grows, and (5) says that it is at least $\mathcal I-\log K$. Their batch size is our $K$, varied from 8 to 512.
-
-<figure>
-<img src="figures/infonce/bias-batch.webp" alt="Grid of bias, variance and error against mutual information; InfoNCE bias shrinks as batch size grows." />
-<figcaption>Look at the top row, InfoNCE column: with the optimal critic the estimate still falls short, less so for larger batches. Poole et al., [On Variational Bounds of Mutual Information](https://arxiv.org/pdf/1905.06922#page=7), fig. 3, p. 7.</figcaption>
-</figure>
-
-The estimate is below the truth, by more when the mutual information is larger, and by less with every increase in batch size. The table gives the shortfall at $\mathcal I=8$ nats, read from the plot to within about 0.3 nats, beside the part that the ceiling alone forces. The curves for 8 and 16 are off the scale there.
-
-| $K$ | 64 | 128 | 256 | 512 |
-| --- | --- | --- | --- | --- |
-| Measured shortfall, nats | 3.9 | 3.3 | 2.7 | 2.2 |
-| Forced by the ceiling, $8-\log K$ | 3.8 | 3.1 | 2.5 | 1.8 |
-
-At 64 the ceiling accounts for almost the whole shortfall, so the optimal score wins nearly as much as any score could on a list that short. At 512 about 0.4 nats are lost beyond the ceiling. The differences between the rows are comparable to the reading error, so their sizes are only roughly known, but the largest suggests that even a perfect critic can stop measurably short of $\log K$. The [same authors' figure 2](https://arxiv.org/pdf/1905.06922#page=6) shows the other regime: with the batch fixed at 64 while the true information steps from 2 to 10 nats, the InfoNCE estimate levels off near $\log64\approx4.16$.
-
-The rate we proved is of little help at the top of this range. Suppose, as in this kind of benchmark, that the coordinate pairs are independent of one another, each with correlation $\rho$. One pair carries $-\tfrac12\log(1-\rho^2)$ nats and has $\mathbb E_{p(x)p(y)}[r^2]=1/(1-\rho^2)$. Information adds over independent coordinates and ratios multiply, so the expected variance of the ratio is $e^{2\mathcal I}-1$, and our bound on the gap is $(e^{2\mathcal I}-1)/K$. At $\mathcal I=2$ and $K=512$ it promises a gap of at most about 0.1 nats. At $\mathcal I=8$ it allows about $17{,}000$ nats, when the gap can never exceed $\mathcal I$ itself. At high information the bound is correct but empty until $K$ is far larger than any batch tried here.
-
-The experiment therefore agrees with (6) on data whose densities are known. It does not say whether a longer list gives better features, which is usually why one pays for it. Nothing in (6) speaks to that either, so it has to be measured.
-
-[He et al. (2020), figure 3](https://arxiv.org/pdf/1911.05722#page=5) varied the number of negatives in three ways of supplying them, and scored the features of a ResNet-50 by linear classification on ImageNet, with top-1 accuracy. An end-to-end method takes its negatives from the current batch. A memory bank stores a representation of every training image and samples from the store. MoCo keeps a queue of recent keys.
-
-<figure>
-<img src="figures/infonce/moco-negatives.webp" alt="Accuracy rises with the number of negatives and flattens." />
-<figcaption>Compare the slopes at small and large numbers of negatives, which the authors call $K$. He et al., [Momentum Contrast](https://arxiv.org/pdf/1911.05722#page=5), fig. 3, p. 5.</figcaption>
-</figure>
-
-MoCo reached 54.7% with 256 negatives, 57.5% with 1,024, 59.0% with 4,096, 60.4% with 16,384 and 60.6% with 65,536. The first fourfold increase bought 2.8 points and the last 0.2, although each raises the ceiling by about $\log4$. How the negatives are produced mattered too. At 1,024 the memory bank scored 54.1% against MoCo's 57.5%, a larger difference than MoCo gained between 4,096 and 65,536. The end-to-end method scored 57.3% there (its runs have one negative fewer than the label says).
-
-A plateau is not the only possibility. [Ash et al. (2021), figure 3](https://arxiv.org/pdf/2106.09943#page=8) trained a bag-of-words encoder on the Wiki-3029 sentences with a logistic NCE loss, choosing the number of negatives separately from the batch size of 1,000, and classified each sentence using class means of the features. Over five runs, accuracy rose quickly up to about 50 negatives and then fell slowly. The best number rose slowly with the number of classes. Removing negatives of the query's own class, which requires the labels, raised accuracy by 1.5 points at 200 classes and 1,000 negatives and flattened the decline. Their image experiments on CIFAR-10 and SVHN were mixed, and with pairs made by augmentation accuracy there improved with more negatives.
-
-They also give a clean case where the two objectives disagree ([figure 2](https://arxiv.org/pdf/2106.09943#page=6)). On a problem with 40 classes, an encoder that merges the classes in pairs has a lower contrastive loss than another encoder when the negatives are very few or very many, although the other classifies better. So the number of negatives can decide which of two encoders the loss prefers. These experiments establish that more negatives raise downstream accuracy over part of the range in several settings, with returns that can vanish or reverse. They do not give a rule for finding the best number on a new dataset.
+Even a gain from better position scores can hurt another task. [Ash et al., figure 2](https://arxiv.org/pdf/2106.09943#page=6) construct a 40-class problem where merging classes in pairs can lower the contrastive loss while worsening classification. <Link id="infonce-bound" /> proves what the loss can certify under independent marginal draws and follows the known-density and linear-probe experiments.
 
 </Section>
 
@@ -284,43 +202,9 @@ There are two independent choices in designing a contrastive task. What do we re
 | SimSiam | Another view, with its gradient stopped | No negatives |
 | Barlow Twins | Another view | No negatives: a target for the cross-correlation of the embeddings |
 
-[Chen et al. (2020)](https://arxiv.org/pdf/2002.05709#page=2) produce two augmented views of every image in <Link id="simclr" />. Each view is a query once. Excluding the query itself leaves one positive and $2B-2$ negatives. The two views of another image share a source, so they are generally dependent. Counting them as two competitors is correct for the loss. Counting them as two independent draws in the proof of (5) would require justification.
+Follow <Link id="simclr" /> for the correlated views in each batch, <Link id="moco" /> for the trade between queue size and key freshness, <Link id="clip" /> for the joint optimum in two directions, and <Link id="siglip" /> for the binary class prior.
 
-[He et al. (2020), equation 1](https://arxiv.org/pdf/1911.05722#page=2) write $K$ for the number of negatives in <Link id="moco" />, giving $K+1$ positions in our convention. They store keys across updates and change the key encoder by a moving average. A stored vector is enough to differentiate its dot product with respect to the current query. It may nevertheless come from a different encoder than today's positive. A long queue trades more alternatives for older features.
-
-[Radford et al. (2021), figure 3](https://arxiv.org/pdf/2103.00020#page=5) train <Link id="clip" /> in both directions. Our image-to-caption optimum contains an arbitrary image-dependent shift. A caption-to-image comparison would notice that shift. For strictly positive joint tables the log ratio $\log[p(x,y)/(p(x)p(y))]$ works in both directions, since Bayes' rule makes the two ratios equal. Any other jointly optimal score must differ from it by a function of the image alone and also by a function of the caption alone. On a full product support only a global constant has both properties.
-
-For comparison, [Zhai et al. (2023)](https://arxiv.org/pdf/2303.15343) use a binary sigmoid loss for each pairing in <Link id="siglip" />. If the positive class supplies joint pairs and the negative class independent pairs with prior odds one to $m$, the optimal binary logit is $\log r-\log m$. The offset now matters. Adding ten to every logit changes every fitted probability, while the same addition cancels from (1).
-
-### Correcting what counts as a negative
-
-<Ref id="sampler" /> warned that removing apparent false negatives changes the experiment. [Chuang et al. (2020), equations 7 and 8](https://arxiv.org/pdf/2007.00224#page=4) set out to change it on purpose, while still sampling only what an unlabelled dataset offers. Suppose the data fall into latent classes of equal probability, so that a draw from the data shares the query's class with probability $\eta$ (their $\tau^+$; we keep $\tau$ for temperature). The marginal is then a mixture of same-class and other-class draws, $p(y)=\eta\,p_+(y\mid x)+(1-\eta)\,p_-(y\mid x)$. Solving for $p_-$ shows that for any integrable $h$,
-
-$$
-\mathbb E_{p_-}h=\frac{\mathbb E_{p}h-\eta\,\mathbb E_{p_+}h}{1-\eta}.
-$$
-
-An average over the negatives we want is thus a difference of averages over two distributions we can sample. Take $h=e^{s}$, with $N$ unlabelled draws $y_i'$ and $M$ extra positives $y_j^+$. The method replaces the sum over negatives in the softmax denominator by $N\hat\mu$, where
-
-$$
-\hat\mu=\max\left\{\frac{\frac1N\sum_{i}e^{s(x,y_i')}-\frac{\eta}{M}\sum_{j}e^{s(x,y_j^+)}}{1-\eta},\;e^{-1/\tau}\right\}.
-$$
-
-The scores are dot products of unit vectors divided by $\tau$, so the true average of $e^{s}$ is at least $e^{-1/\tau}$, and the maximum stops sampling noise in the difference from going below that floor. The price is that $\eta$ has to be assumed or estimated, and that the correction is only as good as the latent-class model.
-
-With labels there is nothing to estimate. SupCon, by [Khosla et al. (2020)](https://arxiv.org/pdf/2004.11362#page=5), takes each of the $2B$ views in turn as the query, makes all other views candidates, and counts as positive every one in the set $P(i)$ with the same label as view $i$. With $q_{ij}$ the softmax over the $2B-1$ candidates of the scores $z_i^\top z_j/\tau$, where the $z$ are unit embeddings, the loss for this query is
-
-$$
-\ell_i=-\frac1{|P(i)|}\sum_{j\in P(i)}\log q_{ij}.
-$$
-
-This is a cross-entropy against the uniform distribution on $P(i)$. By the argument under (4), its ideal is to give every same-label view the share $1/|P(i)|$ and every other view nothing, which unit embeddings at a finite temperature cannot quite do. Over unrestricted scores, moving the average inside the logarithm, $-\log\bigl(\frac1{|P(i)|}\sum_j q_{ij}\bigr)$, has the same infimum $\log|P(i)|$ but is satisfied by any split of the probability within $P(i)$, including all of it on one view. On ImageNet with a ResNet-50 and batches of 6,144, the authors report 78.7% top-1 accuracy with the average outside and 67.4% with it inside. Labels, and not the sampling of pairs, now decide what is positive, so these scores should not be read through (2).
-
-### Doing without negatives
-
-Is a list needed at all? One thing it does is penalise the trivial encoder. A constant output gives every candidate the same score, which costs $\log K$ and gains nothing. A loss that only pulls two views together has no such guard, since a constant output satisfies it exactly. Yet [BYOL, by Grill et al. (2020)](https://arxiv.org/pdf/2006.07733#page=1), trains without negatives, predicting from one view the output that a moving-average encoder gives for another. It reports 74.3% linear top-1 accuracy on ImageNet with a ResNet-50, and its accuracy [stays stable for batch sizes from 256 to 4,096](https://arxiv.org/pdf/2006.07733#page=8) while SimCLR's degrades. [SimSiam, by Chen and He (2020)](https://arxiv.org/pdf/2011.10566#page=1), drops the moving average as well and shows that in its design the stop-gradient, which treats the other view's output as a constant during differentiation, is what prevents collapse. [Barlow Twins, by Zbontar et al. (2021)](https://arxiv.org/pdf/2103.03230#page=1), puts the guard in the objective. It drives the cross-correlation matrix between the two views' embeddings, computed over a batch, towards the identity, so matching coordinates must agree and different coordinates must be uncorrelated. A constant cannot do that.
-
-None of these three poses a question about which candidate is the partner. There is no position posterior, and so none of (2) to (6) applies to them: the density ratio, the ceiling and the information bound are all statements about a classification they do not perform.
+See <Link id="noise" /> for corrected negative sampling and multiple positives, and <Link id="dino" /> for the comparison of methods that learn without a position label.
 
 </Section>
 
@@ -339,32 +223,9 @@ Contrastive accuracy falls as the horizon increases. Yet in [table 2 of the same
 
 Changing the negatives tests a different hypothesis. A speaker's identity is shared across a recording. If every candidate has the same speaker, identity alone cannot identify the partner. With twelve steps and the current sequence excluded from negative sampling, the paper reports 57.3% phone accuracy for mixed speakers and 64.6% for the same speaker. With the current sequence allowed, the corresponding scores were 64.6% and 65.5%. The size of the difference depends on how sequences enter the pool. These comparisons agree with a role for the sampler without telling us exactly which acoustic features changed.
 
-### Information and linear prediction
-
-A sharper test holds the true mutual information fixed. [Tschannen et al. (2020)](https://arxiv.org/pdf/1907.13625#page=4) split each MNIST digit into top and bottom halves and used invertible encoders on the two halves. An invertible transformation preserves the information in each input because the original can be recovered exactly. In particular the mutual information between the two encoded halves cannot change.
-
-<figure>
-<img src="figures/infonce/invertible.webp" alt="Two plots show increasing variational estimates and increasing accuracy of a linear digit classifier during invertible training." />
-<figcaption>Trace the InfoNCE curve in each panel. The left plots the information bound and the right plots linear classification accuracy using the top half. Tschannen et al., [On Mutual Information Maximization for Representation Learning](https://arxiv.org/pdf/1907.13625#page=4), fig. 1a and 1b, p. 4.</figcaption>
-</figure>
-
-Both curves rise, though the InfoNCE one soon flattens. With batches of 128 it cannot exceed $\log128\approx4.85$ nats ([note 5](https://arxiv.org/pdf/1907.13625#page=4)). Reading the plots, it is near 4.4 after a thousand steps, 4.7 after five thousand and 4.8 after twenty thousand, while accuracy goes from about 86% to 89% and then 89.6%. The first gap in (6) is unchanged, since invertible recoding preserves the likelihood ratios. What can improve is the fit of the restricted scoring function to those ratios. A linear classifier can likewise recover a label more easily after a nonlinear change of coordinates even when it receives precisely the same information. It can also do worse. An invertible encoder trained adversarially against the classifier dropped from about 85%, the accuracy on raw pixels, to between 40 and 55% (fig. 1c of the same paper). This is why a claim about representation quality needs to name the downstream predictor, the target and the evaluation data. An information bound by itself specifies none of them.
-
 </Section>
 
 <Section id="limits" title="Limits and open questions">
-
-### What a finite sample can certify
-
-The first limit is the one proved and tested in <Ref id="length" />: a list of $K$ cannot certify more than $\log K$ nats, and even a perfect score may certify less. It is tempting to blame InfoNCE and look for a bound with no ceiling. There is a limit on that search too. Suppose a procedure reads $N$ independent samples and returns a number which, for every distribution, is at most the mutual information with probability at least 0.99. Then [McAllester and Stratos (2020), theorem 1.1](https://arxiv.org/pdf/1811.04251#page=2) show that for $N\ge50$, whatever the distribution, the number is at most $2\log N+5$ with probability at least 0.96. Here $N$ counts samples and not list positions. A million samples give about 33 nats, well above the 11.1 of a list with 65,536 positions, so at these sizes the list binds first. But no estimator that makes no assumption about the distribution can certify a large mutual information without a sample exponential in it.
-
-Bounds without the $\log K$ ceiling, such as NWJ and MINE, pay in variance. They estimate the normalising term of a critic by an average of its exponential over $n$ draws from the product of the marginals. Give them the true ratio $r$, so that the average has variance $\operatorname{Var}(r)/n$ under those draws. The second moment of $r$ there equals the mean of $r$ over true pairs, and Jensen's inequality gives $\mathbb E_{X,Y_+}[r]\ge\exp\mathbb E_{X,Y_+}[\log r]=e^{\mathcal I}$. The variance of the average is therefore at least $(e^{\mathcal I}-1)/n$ ([Song and Ermon (2020), theorem 2](https://arxiv.org/pdf/1910.06222#page=5)). InfoNCE has low variance, but its bias is at least $\mathcal I-\log K$, so it needs $K$ of order $e^{\mathcal I}$ before the bias can be small. This is also why the rate in <Ref id="length" /> arrives so late, since it is governed by the same variance.
-
-### Information is not usefulness
-
-<Ref id="evidence" /> showed accuracy changing while the information stayed fixed. The critic matters as well. In [Tschannen et al. (2020), figure 3](https://arxiv.org/pdf/1907.13625#page=6), a critic that passes both codes through a multilayer perceptron reached a higher NWJ estimate than bilinear or separable critics and yet gave features with worse linear accuracy. The InfoNCE estimate was near its cap for all three. The authors conclude that much of the effect comes from the architecture of the encoder and critic, which the bound does not mention.
-
-A longer list can also work against the downstream task. Under the latent-class model above, the chance that $K-1$ negatives include at least one of the query's class is $1-(1-\eta)^{K-1}$. This is the calculation that opened <Ref id="length" />, now counting the alternatives we did not want: a list long enough to pose hard comparisons also collects collisions. [Arora et al. (2019), section 6.2](https://arxiv.org/pdf/1902.09229#page=6) give examples in this model where more negatives hurt, and the measurements of Ash et al. in <Ref id="length" /> show a decline on text.
 
 ### What the loss asks of the geometry
 
@@ -381,7 +242,7 @@ This describes the solutions, and also shows how much they leave open. Suppose $
 
 ### Open questions
 
-Why, then, do contrastive features transfer? Mutual information does not explain it, and alignment with uniformity cannot by itself say which different inputs should be neighbours. An explanation has to bring in the encoder's architecture, the way positives are made and what optimisation finds. How should negatives be sampled when we cannot tell which share the query's class? The correction above answers within a latent-class model with a known $\eta$, and gives no guarantee outside it. And why do methods without negatives not collapse? The ablations show which ingredients SimSiam needs, which is less than a general account of when a stop-gradient or a moving average is enough.
+Why, then, do contrastive features transfer? Mutual information does not explain it, and alignment with uniformity cannot by itself say which different inputs should be neighbours. An explanation has to bring in the encoder's architecture, the way positives are made and what optimisation finds. How should negatives be sampled when we cannot tell which share the query's class? The [debiasing correction](#/noise/debiasing) answers within a latent-class model with a known $\eta$, and gives no guarantee outside it. And why do methods without negatives not collapse? The ablations show which ingredients SimSiam needs, which is less than a general account of when a stop-gradient or a moving average is enough.
 
 </Section>
 

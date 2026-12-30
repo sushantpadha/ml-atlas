@@ -4,7 +4,7 @@ Distillation needs a teacher, and a teacher is usually a larger network trained 
 
 DINO builds the teacher from the student's own past. It has the same architecture, and its weights are an exponential moving average of the student's ([Caron et al., section 3](https://arxiv.org/pdf/2104.14294)), the device <Link id="moco" /> uses for its key encoder. It is plausible that this helps because averaging over past weights smooths out the noise of individual updates and so gives better targets than the current student would. In the paper's run the averaged network scored above the student throughout training (Figure 6). The student is trained toward a slightly better version of itself, which improves in turn as the student does.
 
-DINO has no queue of negatives and no contrastive list. Its objective therefore has a trivial solution, since a network that returns the same constant for every image satisfies "both crops agree" perfectly. Most of the design below exists to keep training away from that solution.
+The student matches the teacher distribution using the cross-entropy of <Link id="soft-labels" />. DINO has no queue of negatives and no contrastive list. Its objective therefore has a trivial solution, since a network that returns the same constant for every image satisfies "both crops agree" perfectly. Most of the design below exists to keep training away from that solution.
 
 What the method can learn without labels shows in the attention of a Vision Transformer trained this way.
 
@@ -128,6 +128,17 @@ $$
 If a student copies a constant teacher, the KL term is zero in both cases. The entropy is 0 for a single class and $\log K$ for a uniform output, about 11.1 at $K=65536$. The paper reports these two limits when centring or sharpening is removed ([section 5.3, Eq. 5](https://arxiv.org/pdf/2104.14294)).
 
 The diagnostic needs one more check. Zero entropy with zero KL also describes a healthy batch in which each image gets a confident and different dimension, so the mean of $P_t$ over a batch is also needed. A single-class collapse puts that mean on one dimension, while a healthy batch spreads it over many.
+
+Compare those two constant-output cases with other methods that train views to agree. Ask what term or update changes if both views of every image give the same vector.
+
+| Method | What the objective or update does at constant output |
+| --- | --- |
+| [BYOL, Grill et al. (2020)](https://arxiv.org/pdf/2006.07733#page=1) | A predictor that matches a constant target can minimise the agreement term. The predictor trains by gradient descent while the target encoder updates by an exponential moving average. |
+| [SimSiam, Chen and He (2020)](https://arxiv.org/pdf/2011.10566#page=1) | The predictor can also match a constant target, but the target branch is held fixed during differentiation. The paper's ablation collapses when it removes that stop-gradient. |
+| [Barlow Twins, Zbontar et al. (2021)](https://arxiv.org/pdf/2103.03230#page=1) | Constant features give no cross-covariance, so they cannot attain the target cross-correlation identity. |
+| [VICReg, Bardes et al. (2022), section 4.1](https://arxiv.org/abs/2105.04906) | A hinge penalises each coordinate's batch standard deviation below a threshold. Equal views can make the agreement term vanish while the variance penalty stays positive. |
+
+For the all-one-class and uniform DINO outputs, the teacher's distribution changes shape but has zero variation across examples in both cases. If the embedding fed to a VICReg variance term is identical for every example, either collapse would be penalised there. These comparisons identify mechanisms and ablation results. A positive loss at constant output does not prove that every optimiser run avoids collapse.
 
 </Section>
 

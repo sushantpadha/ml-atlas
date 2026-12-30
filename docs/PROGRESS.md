@@ -134,7 +134,7 @@ State space models |  | drafted | :/Carry history in a linear state and merge it
 Attention and state space hybrids |  | drafted | :/Mix a few attention layers into a state space stack
 Mixture of experts |  | drafted | :/Route tokens to a few experts and count what they cost
 
-## 4. Contrastive learning
+## 4. Contrastive and multimodal learning
 
 Chapter | Tour | Status | Commit
 ---|---|---|---
@@ -142,8 +142,11 @@ Representation learning | 38 | done | :/Draft Batch 1 of Part 4
 Triplet loss |  | done | :/Draft Batch 1 of Part 4
 InfoNCE | 39 | done | :/Complete the InfoNCE survey chapter
 Temperature | 40 | done | :/Draft Batch 1 of Part 4
+What does the InfoNCE bound measure? |  | drafted | :/Split contrastive proofs and move visual self-distillation into Part 4
 SimCLR |  | done | :/Draft Batch 1 of Part 4
 MoCo |  | done | :/Draft Batch 1 of Part 4
+Self-distillation and DINO |  | done | :/Explain why DINO's averaged teacher helps and when its settings collapse
+Masked image modelling |  | planned | -
 CLIP and its two towers | 41 | reviewed | :/Integrate the first survey batch for TinyCLIP and GPT
 Zero-shot classification | 42 | done | :/Draft Batch 2 of Part 4
 Top-1 and recall at K | 44 | done | :/Draft Batch 2 of Part 4
@@ -171,7 +174,6 @@ Contrastive representation distillation |  | done | :/Derive the information bou
 Decoupled distillation |  | done | :/Explain the wrong-class weight as the second of two decisions
 The DeiT distillation token |  | done | :/Motivate the distillation token by the compromise one output forces
 Patient and consistent teachers |  | done | :/Explain why a shared view makes every crop a valid comparison
-Self-distillation and DINO |  | done | :/Explain why DINO's averaged teacher helps and when its settings collapse
 Sequence distillation |  | done | :/Derive why one teacher string is a biased target for sequence distillation
 Forward and reverse KL |  | done | :/Show with logit gradients why reverse KL is slow to recover a missed mode
 On-policy distillation |  | done | :/Separate the gradient on-policy distillation follows from the coupled one

@@ -1,4 +1,20 @@
 {
+  "mae": {
+    "title": "Masked Autoencoders Are Scalable Vision Learners",
+    "authors": "He et al.",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2111.06377",
+    "bestFor": "Learning visual features by reconstructing hidden patches",
+    "opened": "2026-12-30"
+  },
+  "vicreg": {
+    "title": "VICReg: Variance-Invariance-Covariance Regularization for Self-Supervised Learning",
+    "authors": "Bardes, Ponce and LeCun",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2105.04906",
+    "bestFor": "Explicit variance regularisation for learning from paired views",
+    "opened": "2026-12-30"
+  },
   "denton14": {
     "title": "Exploiting Linear Structure Within Convolutional Networks for Efficient Evaluation",
     "authors": "Denton et al.",

@@ -171,6 +171,8 @@ Hence $a(x)=b(y)$ for every pair. Because all pairs are available, $a$ and $b$ a
 
 Each direction by itself leaves a whole function undetermined, the shift per row that we found above. The second direction removes it and leaves only the shift of the entire matrix. Notice also that $B$ does not appear in the optimum. [Uesaka et al. (2025), proposition 4.1](https://arxiv.org/pdf/2404.19228) state the result for the symmetric loss, restating work of Zhang and coauthors from 2023.
 
+<Link id="infonce" /> leaves a separate offset for each query when fitting one population direction. Under the full-support assumptions here, fitting both directions leaves only a common offset. <Link id="affinity" /> obtains the same freedom for matching the two softmaxes of a fixed finite teacher matrix. That finite-batch statement compares student and teacher logits. The population statement here identifies a density ratio.
+
 ### The condition on the width
 
 Now restore the two towers. Their matrix of all scores is $e^tUV^\top$, where $U$ and $V$ have $m$ and $n$ rows of width $d$. Let $J$ be the $m\times n$ matrix of ones.
@@ -183,23 +185,7 @@ The condition is necessary and is not claimed to be sufficient. If the embedding
 
 The corollary is also silent when the width is too small. It identifies no matrix of rank $d$ that training will approach. The truncated singular value decomposition gives the best approximation in the sum of squared errors, but (3) is not a squared error on $Q$, and we have no result saying which approximation it selects. [Uesaka et al., section 5.1 and proposition C.1](https://arxiv.org/pdf/2404.19228) conclude from the rank condition that exact representation needs a width comparable with the number of distinct instances, and propose representing each instance by a weighted set of points instead. Whether the PMI of natural images and captions is close to low rank is a property of the data that the theorem does not supply.
 
-### Noisy captions of $n$ concepts
-
-The next example shows that the condition can be met with equality. Let images and captions each come in $n\ge2$ concepts, chosen uniformly. With probability $1-\varepsilon$ the caption names the concept of its image, and otherwise it is drawn uniformly from all $n$, where $0\lt\varepsilon\lt1$. Then
-
-$$
-p(i,j)=\frac{(1-\varepsilon)\,\mathbf 1[i=j]}{n}+\frac{\varepsilon}{n^2},
-$$
-
-and both marginals are uniform. Consequently the PMI is $\log\big(n(1-\varepsilon)+\varepsilon\big)$ on the diagonal and $\log\varepsilon$ elsewhere, so that
-
-$$
-Q=aI+(\log\varepsilon)\,J,\qquad a=\log\Big(1+\frac{n(1-\varepsilon)}{\varepsilon}\Big)>0.
-$$
-
-The choice $c=-\log\varepsilon-a/n$ gives $Q+cJ=a(I-J/n)$. This matrix has rank $n-1$, and no constant gives a smaller rank, because $aI+bJ$ multiplies every vector with zero sum by $a$. A model therefore needs $d\ge n-1$. That width is also enough. Let both towers send concept $i$ to vertex $i$ of a regular simplex in $\mathbb R^{n-1}$, whose unit vertices have pairwise cosine $-1/(n-1)$, and take $e^t=a(n-1)/n$. The scores are then exactly $Q+cJ$ (<Ref id="simplex" />). The remaining eigenvalue of $Q$ is $a+n\log\varepsilon$. It is negative because each row contains the logarithms of $n$ positive numbers with arithmetic mean one, and their mean logarithm is strictly negative by strict concavity of the logarithm. Thus $Q$ has full rank $n$, and this example attains the bound $d+1$.
-
-For $n=5$ and $\varepsilon=0.1$ we find $a=3.83$ and $e^t=3.06$. The two parameters of the model play different parts here. The width must grow with the number of concepts that are to be distinguished, while the scale grows with the reliability of the captions. As $\varepsilon\to0$ we have $a\to\infty$, and a capped scale can no longer represent the optimum.
+The [noisy-caption construction](#/clip/simplex) gives a full-rank population score that a tower of width one below that rank can realise.
 
 </Section>
 
@@ -280,50 +266,17 @@ The other designs keep the pairing of images with text and change the data, the 
 
 The practical claim for CLIP is that one pretraining serves many classification tasks. The best model reached 76.2% top-1 and 95% top-5 accuracy on ImageNet by zero-shot prediction, matching a supervised ResNet-50 without using any of the 1.28 million training labels ([Radford et al., p. 7](https://arxiv.org/pdf/2103.00020)). The earlier phrase model had reached 11.5%, but the authors warn that the comparison is not controlled. CLIP used ten times the data, about a hundred times the compute per prediction and probably a thousand times the training compute. A CLIP ResNet-50 trained on the public YFCC100M data matched the phrase model's number within one V100 GPU-day.
 
-Across other datasets the picture is mixed. Against a linear classifier fitted to the features of a supervised ResNet-50, zero-shot CLIP won on 16 of 27 datasets (figure 5). It gained 28.9 points on Stanford Cars and 22.5 on Food101, and it lost 37.1 on EuroSAT satellite images, 34.0 on KITTI distance estimation and 18.2 on counting in CLEVR. Against a linear classifier on CLIP's own features, zero-shot prediction matched training with 4 examples per class on average. The number of examples needed to match it ranged from under 1 to 184, with median 5.4, mean 20.8 and 16 for ImageNet (pp. 9-11). Zero-shot accuracy was usually 10 to 25 points below the fully supervised linear probe, with correlation $r=0.82$ between the two across datasets.
-
-The features themselves can be tested with linear probes. The best CLIP model beat the best prior models by 2.6% on a suite of 12 datasets and by 5% on the 27, and won on 21 of the 27 against a Noisy Student EfficientNet-L2, which remained ahead on ImageNet, where CLIP's probe reached 85.4% (pp. 11-13). The small CLIP ResNets lost to ImageNet-21k models on the suite of 12. For retrieval without fine-tuning, recall at 1 (<Link id="metrics" />) was 88.0% from image to text and 68.7% from text to image on Flickr30k, and 58.4% and 37.8% on COCO, against 73.5% and 57.5% for fine-tuned systems of the time on COCO (table 13). The authors also checked for leakage. The median overlap between the training data and an evaluation set was 2.2%, and the largest effect on accuracy was 0.6% (section 5).
-
-### Scaling laws
-
-To study scale one needs data that others can use. [Cherti et al. (2023)](https://arxiv.org/pdf/2212.07143) trained OpenCLIP models on public LAION subsets of 80 million, 400 million and 2 billion pairs, with image towers from ViT-B/32 to ViT-g/14 and between 3 and 34 billion training samples. The zero-shot error followed a power law $E=\beta C^{\alpha}$ in the total training compute $C$.
-
-<figure>
-<img src="figures/clip/cherti-fig1-compute.webp" alt="ImageNet error against total compute on logarithmic axes, with a shallow fitted line for OpenCLIP models and a steeper one for OpenAI's models" />
-<figcaption>Both lines are power laws with different slopes. Orange marks are OpenCLIP trained on LAION (triangles 80M, circles 400M, squares 2B pairs; larger marks have seen more samples and darker ones have larger image towers), and blue stars are OpenAI's models. Cherti et al., [Reproducible Scaling Laws](https://arxiv.org/pdf/2212.07143#page=3), figure 1a, CC BY 4.0.</figcaption>
-</figure>
-
-On ImageNet the fits are $E=5.86\,C^{-0.11}$ for OpenCLIP and $E=23.18\,C^{-0.16}$ for OpenAI's models on WIT. By our arithmetic, halving the error at exponent $-0.11$ takes about $2^{1/0.11}\approx545$ times the compute. On datasets with shifted ImageNet distributions the exponents are $-0.13$ and $-0.24$, while on COCO retrieval they are $-0.08$ and $-0.05$, in favour of LAION. The exponent therefore depends on the training data, and no single scaling law belongs to "CLIP".
-
-Compute alone is also not enough. The ViT-L/14 on 400 million pairs barely improved between 13 and 34 billion samples, whereas on 2 billion pairs it did (p. 7). A ViT-H/14 on the 2 billion reached 78.0% on ImageNet and 73.4% COCO recall at 5, against 75.5% and 61.1% for OpenAI's ViT-L/14 (table 1). The paper's figure of 79.1% for a ViT-g/14 after 34 billion samples is an extrapolation and was not measured.
+<Link id="zero-shot" /> and <Link id="metrics" /> cover prompting and reporting. The [optional scaling and transfer evidence](#/zero-shot/transfer-studies) compares datasets and linear probes.
 
 </Section>
 
 <Section id="shift" title="Robustness under natural distribution shift">
 
-A classifier trained on ImageNet typically loses accuracy on images of the same classes collected differently. [Radford et al., section 3.3](https://arxiv.org/pdf/2103.00020) reported that zero-shot CLIP shrinks this gap on seven natural shifts by up to 75%. Their ViT-L/14 at 336 pixels and a supervised ResNet-101 both score 76.2% on ImageNet, yet on the shifted sets they score 70.1% and 64.3% on ImageNet-V2, 88.9% and 37.7% on ImageNet-R, 72.3% and 32.6% on ObjectNet, 60.2% and 25.2% on ImageNet-Sketch, and 77.1% and 2.7% on ImageNet-A.
-
-<figure>
-<img src="figures/clip/clip-fig13-shift.webp" alt="Average accuracy on seven shifted datasets against accuracy on ImageNet, with zero-shot CLIP models far above supervised ImageNet models and below the diagonal" />
-<figcaption>Compare the purple and blue curves at the same horizontal position. The dashed line is a model that loses nothing under shift. Radford et al., [figure 13, left](https://arxiv.org/pdf/2103.00020#page=15).</figcaption>
-</figure>
-
-The purple curve of zero-shot CLIP lies well above the blue curve of supervised models, although still below the diagonal. Fitting a linear probe on ImageNet raised CLIP's ImageNet accuracy by 9.2 points, to 85.4%, and slightly lowered its average on the shifted sets (figure 14). The authors could not tell whether the robustness came from language, from the data or from zero-shot use.
-
-[Fang et al. (2022)](https://arxiv.org/pdf/2205.01397) ran controlled comparisons to separate these causes. They attribute the gain to the diverse training distribution, and not to language supervision, the size of the training set alone, the prompts or the contrastive loss. One test paired 463,622 ImageNet images with their original Flickr text. CLIP trained on these pairs was no more robust than a classifier trained on the same images.
-
-<figure>
-<img src="figures/clip/fang-fig1-robustness.webp" alt="Accuracy under shift against ImageNet accuracy, where CLIP trained on ImageNet images and captions lies on the line of supervised ImageNet models" />
-<figcaption>Watch the green points. Training with language on ImageNet's images leaves them on the classification line. Fang et al., [Data Determines Distributional Robustness in CLIP](https://arxiv.org/pdf/2205.01397#page=2), figure 1.</figcaption>
-</figure>
-
-A second test removed the language model from a diverse dataset. On 15 million YFCC pairs, CLIP reached 37.9% on ImageNet. SimCLR pretraining followed by fine-tuning on class labels matched from the captions by text search, which covered about 11% of the data, reached 35.7% with similar robustness (p. 11). Language still helps indirectly, because it makes a diverse training set easy to collect. The controlled parts of the study are at a far smaller scale than WIT, so they do not show that the same holds at 400 million pairs.
+The [zero-shot evidence](#/zero-shot/distribution-shift) gives the matched ImageNet baselines and the data controls under natural shifts.
 
 </Section>
 
-<Section id="failures" title="Word order, concept frequency and embedding geometry">
-
-### Word order and attribute binding
+<Section id="failures" title="Word order and attribute binding">
 
 "A horse eating grass" and "grass eating a horse" contain the same words. If the text tower returned a sum of one vector per word, the two would receive identical embeddings and hence identical scores. The causal Transformer can distinguish them, so the question is whether training makes it do so.
 
@@ -339,24 +292,7 @@ Those gains were later questioned. [SugarCrepe](https://arxiv.org/pdf/2306.14610
 
 The model nearly matches humans at noticing a replaced object. Swaps, which test order and binding alone, are the weakest and do not improve with model scale. Zero-shot ImageNet accuracy correlates with performance on replacements and additions, but not on swaps.
 
-### Concept frequency
-
-Zero-shot means that no labelled examples of the task are used, and not that the model has never seen the concept. [Udandarao et al. (2024)](https://arxiv.org/pdf/2404.04125) counted 4,029 concepts from 27 tasks in five pretraining sets and tested 34 models. Zero-shot accuracy and recall on a concept rose about linearly in the logarithm of its frequency in the pretraining data, so that equal gains in performance require exponentially more examples.
-
-<figure>
-<img src="figures/clip/udandarao-fig2-frequency.webp" alt="Three curves for image towers of different sizes, rising with the number of times a concept appears in the LAION-400M pretraining data, shown on a logarithmic axis" />
-<figcaption>Each step along the horizontal axis is ten times as many examples of a concept. The vertical axis is zero-shot accuracy (%), averaged over concepts from 17 datasets, for models trained on LAION-400M. Udandarao et al., [No Zero-Shot Without Exponential Data](https://arxiv.org/pdf/2404.04125#page=5), figure 2, one panel, CC BY 4.0.</figcaption>
-</figure>
-
-The larger image towers are higher at every frequency, but all three rise with it. The trend persists when similarity to the test sets is controlled and when the pretraining data are synthetic. The frequencies are estimated from captions and image tags, and the core evidence is a correlation in observational data.
-
-### Written words in images
-
-Web images often carry the words that their captions use, so a model can learn to read them in place of recognising the object. [Materzynska et al. (2022), p. 8](https://arxiv.org/pdf/2206.07835) photographed 20 objects with misleading words written on them, 180 photos in all with 8 such words. CLIP named the true object 49.4% of the time, and 77.2% after a learned subspace associated with spelling was projected out. The collection is small and was made by the authors.
-
-### The modality gap
-
-A shared space does not mean that a caption's vector lies near its image's vector. [Liang et al. (2022)](https://arxiv.org/pdf/2203.02053) found the image embeddings and text embeddings of CLIP in two separate regions, with a distance of 0.82 between their centres. They explain that random deep networks map their inputs into narrow cones, so the towers start apart, and that contrastive training preserves the separation, to a degree that depends on the temperature; shifting the embeddings to close it raises the loss. The position of the two regions still matters downstream. Widening the gap to 0.97 reduced harmful misclassifications on FairFace for all groups at a cost of 0.0008 in top-1 accuracy (pp. 8-9).
+See [the zero-shot frequency study](#/zero-shot/concept-frequency) for how accuracy varies with exposure during pretraining.
 
 </Section>
 
@@ -398,7 +334,7 @@ For a matched pair the derivative is $(P^{\rm r}_{ii}+P^{\rm c}_{ii}-2)/(2B)$. E
 <details>
 <summary>A sigmoid loss scores each pair by s plus a bias b, and its optimum is s + b = Q - log k, where k is the number of independent pairs per observed pair. What must the width satisfy, and what changes if b is fixed at zero?</summary>
 
-With $s=e^tu^\top v$ the optimum requires $e^tUV^\top=Q-(b+\log k)J$. A free bias plays the part of $-c$ (up to the known $\log k$), so the condition is again $\operatorname{rank}(Q+cJ)\le d$ for some $c$. With $b=0$ the constant is fixed at $c=-\log k$. In the noisy-caption example $Q-(\log k)J$ then has rank $n$ for all but special values of $\varepsilon$ and $k$, so width $n-1$ no longer suffices. The sigmoid optimum itself is derived in <Link id="infonce" />.
+With $s=e^tu^\top v$ the optimum requires $e^tUV^\top=Q-(b+\log k)J$. A free bias plays the part of $-c$ (up to the known $\log k$), so the condition is again $\operatorname{rank}(Q+cJ)\le d$ for some $c$. With $b=0$ the constant is fixed at $c=-\log k$. In the noisy-caption example $Q-(\log k)J$ then has rank $n$ for all but special values of $\varepsilon$ and $k$, so width $n-1$ no longer suffices. The [SigLIP chapter](#/siglip/bias) derives the binary optimum.
 
 </details>
 
@@ -447,7 +383,25 @@ The result describes the penalised linearised problem. It assumes linear encoder
 
 <Section id="simplex" title="Appendix: The regular-simplex construction">
 
-We complete the noisy-caption example of <Ref id="optimum" />. Let $e_1,\dots,e_n$ be the standard basis of $\mathbb R^n$ and $\mathbf 1$ the vector of ones, and set
+### Noisy captions of $n$ concepts
+
+The next example shows that the condition can be met with equality. Let images and captions each come in $n\ge2$ concepts, chosen uniformly. With probability $1-\varepsilon$ the caption names the concept of its image, and otherwise it is drawn uniformly from all $n$, where $0\lt\varepsilon\lt1$. Then
+
+$$
+p(i,j)=\frac{(1-\varepsilon)\,\mathbf 1[i=j]}{n}+\frac{\varepsilon}{n^2},
+$$
+
+and both marginals are uniform. Consequently the PMI is $\log\big(n(1-\varepsilon)+\varepsilon\big)$ on the diagonal and $\log\varepsilon$ elsewhere, so that
+
+$$
+Q=aI+(\log\varepsilon)\,J,\qquad a=\log\Big(1+\frac{n(1-\varepsilon)}{\varepsilon}\Big)>0.
+$$
+
+The choice $c=-\log\varepsilon-a/n$ gives $Q+cJ=a(I-J/n)$. This matrix has rank $n-1$, and no constant gives a smaller rank, because $aI+bJ$ multiplies every vector with zero sum by $a$. A model therefore needs $d\ge n-1$. That width is also enough. Let both towers send concept $i$ to vertex $i$ of a regular simplex in $\mathbb R^{n-1}$, whose unit vertices have pairwise cosine $-1/(n-1)$, and take $e^t=a(n-1)/n$. The scores are then exactly $Q+cJ$ (the construction below). The remaining eigenvalue of $Q$ is $a+n\log\varepsilon$. It is negative because each row contains the logarithms of $n$ positive numbers with arithmetic mean one, and their mean logarithm is strictly negative by strict concavity of the logarithm. Thus $Q$ has full rank $n$, and this example attains the bound $d+1$.
+
+For $n=5$ and $\varepsilon=0.1$ we find $a=3.83$ and $e^t=3.06$. The two parameters of the model play different parts here. The width must grow with the number of concepts that are to be distinguished, while the scale grows with the reliability of the captions. As $\varepsilon\to0$ we have $a\to\infty$, and a capped scale can no longer represent the optimum.
+
+To construct the simplex explicitly, start with the standard basis. Let $e_1,\dots,e_n$ be the standard basis of $\mathbb R^n$ and $\mathbf 1$ the vector of ones, and set
 
 $$
 w_i=\sqrt{\frac{n}{n-1}}\,\Big(e_i-\frac{\mathbf 1}{n}\Big).

@@ -35,7 +35,15 @@ For a unit step on the logits themselves, the diagonal target lowers caption 2 b
 
 </Section>
 
+<Section id="supcon" title="Supervised contrastive targets">
+
+[Khosla et al., 2020, section 3.2](https://arxiv.org/pdf/2004.11362#page=5) use the uniform-target loss above when each image has two views and every other view with the query's class label is positive. Their comparison moves the average over positives inside the log. With the factor $1/m$ inside, its loss is $\ell_{\rm mass}+\log m$: it takes all target probability reaching the positive set as equally successful across allocations. In the ImageNet ResNet-50 experiment with batch size 6144, the outside average gives 78.7% top-1 against 67.4% for the inside average. Here the class labels define the positive set, while our gallery uses caption annotations.
+
+</Section>
+
 <Section id="audit" title="Audit a repeated image">
+
+Use the [two-image gallery](#/metrics/example). For image A the relevant caption IDs are 1, 3 and 4. At rank two, caption 4 gives a hit even though it covers just one third of A's relevant set. If all five captions are placed in a training row that marks only caption 1, the single target penalises captions 3 and 4. The uniform target gives all three relevant captions a third of its mass. The set target rewards their total mass. Carry the same relation, defined by image and caption IDs, into <Link id="data" />.
 
 Encode the same image twice without random augmentation or dropout, with captions $a$ and $b$, both valid. Its two rows of $S$ are identical, so they share one distribution $p$. The diagonal loss asks for $-\log p_a-\log p_b$, and since $p_a+p_b\le1$ this is at least $2\log2$. In the column for caption $a$ the two copies have equal scores, so neither can exceed probability $1/2$, and that column costs at least $\log2$. Neither floor can be trained away.
 
@@ -76,5 +84,23 @@ Yes, if the others take all the mass, since only their sum appears. The uniform 
 <summary>Does a larger batch always make false negatives worse?</summary>
 In the latent class model the expected number grows linearly with B, while the fraction of negatives that are false stays at $\tau^+$. A real batch built by topic can behave differently.
 </details>
+
+</Section>
+
+<Section id="debiasing" title="Appendix: Debiasing the negative sampler">
+
+[The negative sampling argument](#/infonce/sampler) warned that removing apparent false negatives changes the experiment. [Chuang et al. (2020), equations 7 and 8](https://arxiv.org/pdf/2007.00224#page=4) set out to change it on purpose, while still sampling only what an unlabelled dataset offers. Suppose the data fall into latent classes of equal probability, so that a draw from the data shares the query's class with probability $\eta$ (their $\tau^+$; we keep $\tau$ for temperature). The marginal is then a mixture of same-class and other-class draws, $p(y)=\eta\,p_+(y\mid x)+(1-\eta)\,p_-(y\mid x)$. Solving for $p_-$ shows that for any integrable $h$,
+
+$$
+\mathbb E_{p_-}h=\frac{\mathbb E_{p}h-\eta\,\mathbb E_{p_+}h}{1-\eta}.
+$$
+
+An average over the negatives we want is thus a difference of averages over two distributions we can sample. Take $h=e^{s}$, with $N$ unlabelled draws $y_i'$ and $M$ extra positives $y_j^+$. The method replaces the sum over negatives in the softmax denominator by $N\hat\mu$, where
+
+$$
+\hat\mu=\max\left\{\frac{\frac1N\sum_{i}e^{s(x,y_i')}-\frac{\eta}{M}\sum_{j}e^{s(x,y_j^+)}}{1-\eta},\;e^{-1/\tau}\right\}.
+$$
+
+The scores are dot products of unit vectors divided by $\tau$, so the true average of $e^{s}$ is at least $e^{-1/\tau}$, and the maximum stops sampling noise in the difference from going below that floor. The price is that $\eta$ has to be assumed or estimated, and that the correction is only as good as the latent-class model.
 
 </Section>

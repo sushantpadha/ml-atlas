@@ -47,8 +47,8 @@ A pack, when there is one, is `.sources/packs/<id>.md`. `docs/status.json` holds
 | | `test-time-compute` | `chain-of-thought`, `self-consistency`, `verifiers`, `process-rewards`, `search`, `o1-generation` in part |
 | | `grpo` | `rlvr`, `r1-generation` in part |
 | Serving | `long-context` | `rag`, then `agents-tools` |
-| Contrastive learning | `infonce` | `noise` in part |
-| | `representation` | `triplet`, `metric-learning`, `simclr`, `moco`, `augmentation`, `dino` |
+| Contrastive and multimodal learning | `infonce` | `infonce-bound` and `noise` |
+| | `representation` | `triplet`, `metric-learning`, `simclr`, `moco`, `dino`, `masked-image`, `augmentation` |
 | | `temperature` | |
 | | `clip` | `zero-shot`, `metrics`, `siglip`, `noise` |
 | Change the student | `redundancy` | `magnitude`, `lottery`, `structured`, `learned-masks`, `factorisation` |
@@ -1337,7 +1337,7 @@ as a sum over hidden units. The surviving terms give exactly $\phi(XW_1[:,J]+b[J
 
 These plans for Parts 4, 8 and 5 were made for shorter chapters. Their math, page references and boundaries still help. Page numbers count PDF sheets from 1. Each lowercased paper id names a copy at `.sources/<id>/paper.pdf`. Use ledger ids `kd` for hinton and `transformer` for attention.
 
-### Part 4. Contrastive learning
+### Part 4. Contrastive and multimodal learning
 
 Use [SimCLR](https://arxiv.org/pdf/2002.05709), [FaceNet](https://arxiv.org/pdf/1503.03832), [CPC](https://arxiv.org/pdf/1807.03748), [MoCo](https://arxiv.org/pdf/1911.05722), [CLIP](https://arxiv.org/pdf/2103.00020), [SCAN](https://arxiv.org/pdf/1803.08024), [debiased](https://arxiv.org/pdf/2007.00224), [SigLIP](https://arxiv.org/pdf/2303.15343) and [LLaVA](https://arxiv.org/pdf/2304.08485).
 

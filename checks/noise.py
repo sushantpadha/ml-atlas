@@ -80,3 +80,9 @@ torch.set_default_dtype(torch.float32)  # later scripts share this process
 print("noise ok")
 
 assert (0.5 + (0.5 - 1)) / 2 == 0
+
+# Debiasing: the marginal is a mixture of same-class and other-class draws.
+eta = .2
+p_pos, p_neg, h = (torch.tensor(t, dtype=torch.double) for t in ([.7, .2, .1], [.1, .3, .6], [2., -1., 5.]))
+p_all = eta * p_pos + (1 - eta) * p_neg
+torch.testing.assert_close(p_neg @ h, (p_all @ h - eta * (p_pos @ h)) / (1 - eta))

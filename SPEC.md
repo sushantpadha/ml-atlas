@@ -6,6 +6,8 @@
 
 A web app that is a book, organised around a map. It covers machine learning from the math and the classical methods, through AlexNet, to the frontier LLMs and reasoning models of today, with the GPU and compute story alongside. One route through the map is optional: the parts I need for TinyCLIP.
 
+Part 4, Contrastive and multimodal learning, follows visual representation learning through contrastive losses, self-distillation and masked modelling to shared image-text representations and vision-language decoders.
+
 I am a third-year CS student at IIT Bombay. I am strong in systems and C++ and comfortable with math. I am reimplementing TinyCLIP as a winter project, on an RTX 4050 laptop (6 GB of GPU memory) and Kaggle T4s.
 
 I want to end up knowing this field as if I had always known it. Every chapter should train five things:

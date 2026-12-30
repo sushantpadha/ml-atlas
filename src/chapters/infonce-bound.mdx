@@ -1,0 +1,129 @@
+The gain from predicting a marked position is a lower bound on the information in its original pair when the negatives are drawn independently from the marginal. The gap splits into one term fixed by the sampling experiment and another set by the quality of the score. Increasing the number of candidates improves the optimal bound under this sampler. Downstream accuracy still depends on what a new predictor can recover from the representation.
+
+<Section id="gaps" title="Two gaps in the information bound">
+
+Use the [InfoNCE sampling experiment](#/infonce/ratio). For query $X=x$, one uniformly marked slot $J$ receives a draw conditional on $x$. The other $K-1$ slots are drawn independently from the marginal $p(y)$, independently of the marked draw given $x,J$. Let $Q$ be the all-marginal product law, $r(x,y)=p(y\mid x)/p(y)$ the density ratio on its support, $r_j=r(x,y_j)$, $\pi$ the posterior distribution of $J$, and $q$ the score softmax. Measure the gain over uniform guessing by $G_K(s)=\log K-\mathbb E\ell$. It cannot exceed $\log K$ because the loss is nonnegative. More surprisingly, it cannot exceed the mutual information of the original pair,
+
+$$
+G_K(s)\le\mathcal I(X;Y_+)
+=\mathbb E_{X,Y_+}\log r(X,Y_+).
+\tag{5}
+$$
+
+The [CPC appendix](https://arxiv.org/pdf/1807.03748#page=13) substitutes an average for a random sum inside a logarithm in equation 8. That approximation cannot establish an exact inequality. [Poole et al. (2019), equations 9 and 10](https://arxiv.org/pdf/1905.06922#page=4) prove the bound without the substitution, with $y$ as the query and several $x$ as candidates in their derivation. Here is our derivation, which also tells us exactly how much is missing. Assume the mutual information is finite.
+
+Write $P_x$ for the law of the whole list given $x$ but before learning which slot was marked. Averaging the $K$ likelihoods gives
+
+$$
+\frac{P_x(Y)}{Q(Y)}=\frac1K\sum_j r_j .
+$$
+
+At the optimal posterior the gain on a single list is $\log(K\pi_J)$. Substituting the [posterior](#/infonce/ratio) gives
+
+$$
+\log(K\pi_J)=\log r_J-\log\frac{P_x(Y)}{Q(Y)}.
+$$
+
+The first term averages to mutual information because the marked pair has the original joint distribution. The second averages at fixed $x$ to the divergence of $P_x$ from $Q$. The [same posterior calculation](#/infonce/ratio) gives the additional loss incurred by arbitrary scores. Combining the three identities proves
+
+$$
+\begin{gathered}
+\mathcal I(X;Y_+)-G_K(s)\\
+=\mathbb E_X D_{\rm KL}(P_X\Vert Q)\\
++\mathbb E_{X,Y}D_{\rm KL}(\pi\Vert q).
+\end{gathered}
+\tag{6}
+$$
+
+The first term measures how well one could distinguish a list containing a partner from an entirely random list, even without locating the partner. The position loss gives no credit for that distinction. The second measures how poorly the model predicts the marked position relative to Bayes. At fixed data and list length only the second can be reduced by training. With 256 candidates even a perfect decision can certify at most about 5.5 nats. With 65,536 the ceiling is about 11.1 nats. Doubling the ceiling requires squaring the list length.
+
+</Section>
+
+<Section id="monotonicity" title="Monotonicity for the optimal critic">
+
+Raising a ceiling need not raise what is attainable. In this experiment we can prove that the best gain is nondecreasing. The useful change of measure is to draw *every* candidate independently from the marginal. For fixed $x$ let $R_K$ be the sample mean of the $K$ ratios under this all-negative law. Its mean is one. By the likelihood identity above,
+
+$$
+D_{\rm KL}(P_x\Vert Q)=\mathbb E_Q[R_K\log R_K].
+$$
+
+Take $K+1$ such draws and omit each in turn. The average of the $K+1$ resulting means of size $K$ is exactly $R_{K+1}$, since each draw occurs in $K$ of the means. Apply convexity of $t\log t$ to this average and then take expectations. Every smaller mean has the same law as $R_K$. The first gap in (6) therefore cannot increase, and the second is zero for a Bayes predictor at every length.
+
+We can even bound the size of the remaining gap. Since $\log t\le t-1$, its value at fixed $x$ is at most $\mathbb E_Q[R_K(R_K-1)]$, the variance of $R_K$. For independent draws with finite ratio variance this is $\operatorname{Var}_{p(y)}[r(x,y)]/K$. Averaging gives a useful rate when the expected variance is finite. Rare partners with very large ratios can make this upper bound enormous. Our argument concerns the optimal gain under a specified sampler. It makes no claim that a fixed training budget is best spent on the longest list.
+
+</Section>
+
+<Section id="experiment" title="Testing the list length with known densities">
+
+A prediction about the optimal score is best tested where that score is known. [Poole et al. (2019), figure 3](https://arxiv.org/pdf/1905.06922#page=7) drew pairs of correlated 20-dimensional Gaussians, for which the density ratio and the mutual information $\mathcal I$ are available in closed form, and gave InfoNCE the exact optimal critic. Nothing is trained, so the second term of (6) is zero and whatever the estimate misses is the first gap. Our argument says that this shortfall cannot grow as $K$ grows, and (5) says that it is at least $\mathcal I-\log K$. Their batch size is our $K$, varied from 8 to 512.
+
+<figure>
+<img src="figures/infonce/bias-batch.webp" alt="Grid of bias, variance and error against mutual information; InfoNCE bias shrinks as batch size grows." />
+<figcaption>Look at the top row, InfoNCE column: with the optimal critic the estimate still falls short, less so for larger batches. Poole et al., [On Variational Bounds of Mutual Information](https://arxiv.org/pdf/1905.06922#page=7), fig. 3, p. 7.</figcaption>
+</figure>
+
+The estimate is below the truth, by more when the mutual information is larger, and by less with every increase in batch size. The table gives the shortfall at $\mathcal I=8$ nats, read from the plot to within about 0.3 nats, beside the part that the ceiling alone forces. The curves for 8 and 16 are off the scale there.
+
+| $K$ | 64 | 128 | 256 | 512 |
+| --- | --- | --- | --- | --- |
+| Measured shortfall, nats | 3.9 | 3.3 | 2.7 | 2.2 |
+| Forced by the ceiling, $8-\log K$ | 3.8 | 3.1 | 2.5 | 1.8 |
+
+At 64 the ceiling accounts for almost the whole shortfall, so the optimal score wins nearly as much as any score could on a list that short. At 512 about 0.4 nats are lost beyond the ceiling. The differences between the rows are comparable to the reading error, so their sizes are only roughly known, but the largest suggests that even a perfect critic can stop measurably short of $\log K$. The [same authors' figure 2](https://arxiv.org/pdf/1905.06922#page=6) shows the other regime: with the batch fixed at 64 while the true information steps from 2 to 10 nats, the InfoNCE estimate levels off near $\log64\approx4.16$.
+
+The rate we proved is of little help at the top of this range. Suppose, as in this kind of benchmark, that the coordinate pairs are independent of one another, each with correlation $\rho$. One pair carries $-\tfrac12\log(1-\rho^2)$ nats and has $\mathbb E_{p(x)p(y)}[r^2]=1/(1-\rho^2)$. Information adds over independent coordinates and ratios multiply, so the expected variance of the ratio is $e^{2\mathcal I}-1$, and our bound on the gap is $(e^{2\mathcal I}-1)/K$. At $\mathcal I=2$ and $K=512$ it promises a gap of at most about 0.1 nats. At $\mathcal I=8$ it allows about $17{,}000$ nats, when the gap can never exceed $\mathcal I$ itself. At high information the bound is correct but empty until $K$ is far larger than any batch tried here.
+
+The experiment therefore agrees with (6) on data whose densities are known. It does not say whether a longer list gives better features, which is usually why one pays for it. Nothing in (6) speaks to that either, so it has to be measured.
+
+</Section>
+
+<Section id="linear" title="Information and linear prediction">
+
+A sharper test holds the true mutual information fixed. [Tschannen et al. (2020)](https://arxiv.org/pdf/1907.13625#page=4) split each MNIST digit into top and bottom halves and used invertible encoders on the two halves. An invertible transformation preserves the information in each input because the original can be recovered exactly. In particular the mutual information between the two encoded halves cannot change.
+
+<figure>
+<img src="figures/infonce/invertible.webp" alt="Two plots show increasing variational estimates and increasing accuracy of a linear digit classifier during invertible training." />
+<figcaption>Trace the InfoNCE curve in each panel. The left plots the information bound and the right plots linear classification accuracy using the top half. Tschannen et al., [On Mutual Information Maximization for Representation Learning](https://arxiv.org/pdf/1907.13625#page=4), fig. 1a and 1b, p. 4.</figcaption>
+</figure>
+
+Both curves rise, though the InfoNCE one soon flattens. With batches of 128 it cannot exceed $\log128\approx4.85$ nats ([note 5](https://arxiv.org/pdf/1907.13625#page=4)). Reading the plots, it is near 4.4 after a thousand steps, 4.7 after five thousand and 4.8 after twenty thousand, while accuracy goes from about 86% to 89% and then 89.6%. The first gap in (6) is unchanged, since invertible recoding preserves the likelihood ratios. What can improve is the fit of the restricted scoring function to those ratios. A linear classifier can likewise recover a label more easily after a nonlinear change of coordinates even when it receives precisely the same information. It can also do worse. An invertible encoder trained adversarially against the classifier dropped from about 85%, the accuracy on raw pixels, to between 40 and 55% (fig. 1c of the same paper). This is why a claim about representation quality needs to name the downstream predictor, the target and the evaluation data. An information bound by itself specifies none of them.
+
+A plateau is not the only possibility. [Ash et al. (2021), figure 3](https://arxiv.org/pdf/2106.09943#page=8) trained a bag-of-words encoder on the Wiki-3029 sentences with a logistic NCE loss, choosing the number of negatives separately from the batch size of 1,000, and classified each sentence using class means of the features. Over five runs, accuracy rose quickly up to about 50 negatives and then fell slowly. The best number rose slowly with the number of classes. Removing negatives of the query's own class, which requires the labels, raised accuracy by 1.5 points at 200 classes and 1,000 negatives and flattened the decline. Their image experiments on CIFAR-10 and SVHN were mixed, and with pairs made by augmentation accuracy there improved with more negatives.
+
+They also give a clean case where the two objectives disagree ([figure 2](https://arxiv.org/pdf/2106.09943#page=6)). On a problem with 40 classes, an encoder that merges the classes in pairs has a lower contrastive loss than another encoder when the negatives are very few or very many, although the other classifies better. So the number of negatives can decide which of two encoders the loss prefers. These experiments establish that more negatives raise downstream accuracy over part of the range in several settings, with returns that can vanish or reverse. They do not give a rule for finding the best number on a new dataset.
+
+</Section>
+
+<Section id="limits" title="Limits of information estimates and representation tests">
+
+### What a finite sample can certify
+
+The first limit is the one proved in <Ref id="gaps" />: a list of $K$ cannot certify more than $\log K$ nats, and even a perfect score may certify less. It is tempting to blame InfoNCE and look for a bound with no ceiling. There is a limit on that search too. Suppose a procedure reads $N$ independent samples and returns a number which, for every distribution, is at most the mutual information with probability at least 0.99. Then [McAllester and Stratos (2020), theorem 1.1](https://arxiv.org/pdf/1811.04251#page=2) show that for $N\ge50$, whatever the distribution, the number is at most $2\log N+5$ with probability at least 0.96. Here $N$ counts samples and not list positions. A million samples give about 33 nats, well above the 11.1 of a list with 65,536 positions, so at these sizes the list binds first. But no estimator that makes no assumption about the distribution can certify a large mutual information without a sample exponential in it.
+
+Bounds without the $\log K$ ceiling, such as NWJ and MINE, pay in variance. They estimate the normalising term of a critic by an average of its exponential over $n$ draws from the product of the marginals. Give them the true ratio $r$, so that the average has variance $\operatorname{Var}(r)/n$ under those draws. The second moment of $r$ there equals the mean of $r$ over true pairs, and Jensen's inequality gives $\mathbb E_{X,Y_+}[r]\ge\exp\mathbb E_{X,Y_+}[\log r]=e^{\mathcal I}$. The variance of the average is therefore at least $(e^{\mathcal I}-1)/n$ ([Song and Ermon (2020), theorem 2](https://arxiv.org/pdf/1910.06222#page=5)). InfoNCE has low variance, but its bias is at least $\mathcal I-\log K$, so it needs $K$ of order $e^{\mathcal I}$ before the bias can be small. This is also why the rate in <Ref id="gaps" /> arrives so late, since it is governed by the same variance.
+
+### Information is not usefulness
+
+<Ref id="linear" /> showed accuracy changing while the information stayed fixed. The critic matters as well. In [Tschannen et al. (2020), figure 3](https://arxiv.org/pdf/1907.13625#page=6), a critic that passes both codes through a multilayer perceptron reached a higher NWJ estimate than bilinear or separable critics and yet gave features with worse linear accuracy. The InfoNCE estimate was near its cap for all three. The authors conclude that much of the effect comes from the architecture of the encoder and critic, which the bound does not mention.
+
+A longer list can also work against the downstream task. Under the latent-class model above, the chance that $K-1$ negatives include at least one of the query's class is $1-(1-\eta)^{K-1}$. This is the calculation in [InfoNCE](#/infonce/length), now counting the alternatives we did not want: a list long enough to pose hard comparisons also collects collisions. [Arora et al. (2019), section 6.2](https://arxiv.org/pdf/1902.09229#page=6) give examples in this model where more negatives hurt, and the measurements of Ash et al. above show a decline on text.
+
+</Section>
+
+<Section id="check" title="Check yourself">
+
+<details>
+<summary>Which gap can be reduced by learning a better score at fixed data and list length?</summary>
+
+Only the posterior KL in (6). The list-level KL is fixed by the marginal and conditional data distributions and the number of candidates.
+
+</details>
+
+<details>
+<summary>If the optimal gain rises when you increase K, must a trained encoder have a better linear probe?</summary>
+
+No. The proof compares optimal position predictors under a fixed sampler. The probe asks how well its labelled target can be recovered with a linear function.
+
+</details>
+
+</Section>

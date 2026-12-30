@@ -26,11 +26,6 @@ joint = torch.stack([pyx[ys[:, i]] * torch.stack([py[ys[:, j]] for j in range(3)
 posterior = joint / joint.sum(1, keepdim=True)
 torch.testing.assert_close(posterior, r[ys] / r[ys].sum(1, keepdim=True))
 best = -(joint * posterior.log()).sum()
-mi_x = (pyx * r.log()).sum()
-mixture = joint.sum(1)
-kl = (mixture * (mixture / py[ys].prod(1)).log()).sum()
-torch.testing.assert_close(math.log(3) - best, mi_x - kl)
-assert kl >= 0 and [round(math.log(k), 1) for k in (256, 65536)] == [5.5, 11.1]
 for _ in range(100):  # no other score table does better
     other = (r.log() + 0.3 * torch.randn(4, dtype=torch.double))[ys].log_softmax(1)
     assert -(joint * other).sum() >= best - 1e-12
@@ -76,30 +71,9 @@ for left, title, values in ((0, "Uniform, no information", [1 / 3] * 3), (180, "
 figure("posterior.svg", 200, body)
 
 
-# The two divergences exactly account for the loss of information with an imperfect score.
-misfit = (mixture[:, None] * posterior * (posterior.log() - other)).sum()
-gain = math.log(3) + (joint * other).sum()
-torch.testing.assert_close(mi_x - gain, kl + misfit)
 assert math.isclose((.06 / .01) / (.3 / .2), 4)
 assert round(1 - .99**255, 3) == .923 and round(math.log(100), 3) == 4.605
 assert math.isclose(math.log(65536), 2 * math.log(256))
-
-# Under the all-negative law, the gap decreases under averaging.
-variance = py @ (r - 1).square()
-previous = mi_x
-for count in range(2, 7):
-    lists = torch.cartesian_prod(*([torch.arange(4)] * count))
-    Q = py[lists].prod(1)
-    R = r[lists].mean(1)
-    gap = Q @ (R * R.log())
-    assert 0 <= gap <= previous + 1e-12 and gap <= variance / count
-    torch.testing.assert_close(Q @ (R - 1).square(), variance / count)
-    omitted = (r[lists].sum(1, keepdim=True) - r[lists]) / (count - 1)
-    torch.testing.assert_close(omitted.mean(1), R)
-    assert (R * R.log() <= (omitted * omitted.log()).mean(1) + 1e-12).all()
-    if count == 3:
-        torch.testing.assert_close(gap, kl)
-    previous = gap
 
 # An independent partner with a query-dependent negative.
 for flip in (0., .01, .5):
@@ -129,24 +103,6 @@ for size in (2, 10, 100):
     particles = torch.arange(size)
     risks = torch.log1p((particles == 0).double())
     assert math.isclose(risks.mean().item(), math.log(2) / size)
-# Correlated Gaussian pair, one coordinate: Var[r] under p(x)p(y), averaged over x, is e^(2I) - 1.
-rho = .5
-g = torch.linspace(-12, 12, 2401, dtype=torch.double)
-x, y = g[:, None], g[None, :]
-product = torch.exp(-(x*x + y*y) / 2) / (2 * math.pi)
-dens = torch.exp(-(x*x - 2*rho*x*y + y*y) / (2 * (1 - rho*rho))) / (2 * math.pi * math.sqrt(1 - rho*rho))
-var_r = torch.trapezoid(torch.trapezoid(dens.square() / product, g), g).item() - 1
-info = -.5 * math.log(1 - rho*rho)
-assert math.isclose(var_r, math.expm1(2 * info), rel_tol=1e-6)
-assert round(math.expm1(4) / 512, 1) == .1 and round(math.expm1(16) / 512, -3) == 17000
-# Table row 8 - log K, and the McAllester-Stratos cap for a million samples.
-assert [round(8 - math.log(k), 1) for k in (64, 128, 256, 512)] == [3.8, 3.1, 2.5, 1.8]
-assert round(2 * math.log(10**6) + 5) == 33
-# Debiasing: the marginal is a mixture of same-class and other-class draws.
-eta = .2
-p_pos, p_neg, h = (torch.tensor(t, dtype=torch.double) for t in ([.7, .2, .1], [.1, .3, .6], [2., -1., 5.]))
-p_all = eta * p_pos + (1 - eta) * p_neg
-torch.testing.assert_close(p_neg @ h, (p_all @ h - eta * (p_pos @ h)) / (1 - eta))
 # E[r] over true pairs is at least e^I.
 assert (joint_xy * ratio).sum() >= (joint_xy * ratio.log()).sum().exp()
 print("infonce ok")

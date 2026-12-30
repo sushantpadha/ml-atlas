@@ -2289,7 +2289,9 @@
   "title": "1604.07379 (arxiv.org)",
   "tag": "paper",
   "fetched": "2026-12-30",
-  "topics": [],
+  "topics": [
+   "masked-image"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []
@@ -4596,7 +4598,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "infonce"
+   "infonce",
+   "infonce-bound"
   ],
   "tier": "core",
   "cited": true,
@@ -4608,11 +4611,6 @@
    },
    {
     "chapter": "infonce",
-    "section": "length",
-    "title": "How much a longer list can teach"
-   },
-   {
-    "chapter": "infonce",
     "section": "origins",
     "title": "Learning by recognising a possible future"
    },
@@ -4620,6 +4618,11 @@
     "chapter": "infonce",
     "section": "ratio",
     "title": "What the optimal score measures"
+   },
+   {
+    "chapter": "infonce-bound",
+    "section": "gaps",
+    "title": "Two gaps in the information bound"
    }
   ]
  },
@@ -4717,7 +4720,8 @@
   "fetched": "2026-12-29",
   "topics": [
    "bert",
-   "gpt"
+   "gpt",
+   "masked-image"
   ],
   "tier": "core",
   "cited": true,
@@ -4904,15 +4908,21 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "infonce"
+   "infonce",
+   "infonce-bound"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
     "chapter": "infonce",
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "infonce-bound",
     "section": "limits",
-    "title": "Limits and open questions"
+    "title": "Limits of information estimates and representation tests"
    }
   ]
  },
@@ -5244,15 +5254,21 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "infonce"
+   "infonce",
+   "infonce-bound"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
     "chapter": "infonce",
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "infonce-bound",
     "section": "limits",
-    "title": "Limits and open questions"
+    "title": "Limits of information estimates and representation tests"
    }
   ]
  },
@@ -5597,15 +5613,26 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "infonce"
+   "infonce",
+   "infonce-bound"
   ],
   "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "infonce",
-    "section": "length",
-    "title": "How much a longer list can teach"
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "infonce-bound",
+    "section": "experiment",
+    "title": "Testing the list length with known densities"
+   },
+   {
+    "chapter": "infonce-bound",
+    "section": "gaps",
+    "title": "Two gaps in the information bound"
    }
   ]
  },
@@ -5940,25 +5967,26 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "infonce"
+   "infonce",
+   "infonce-bound"
   ],
   "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "infonce",
-    "section": "evidence",
-    "title": "What a better contrastive decision buys"
-   },
-   {
-    "chapter": "infonce",
-    "section": "limits",
-    "title": "Limits and open questions"
-   },
-   {
-    "chapter": "infonce",
     "section": "sampler",
     "title": "Changing the negative distribution"
+   },
+   {
+    "chapter": "infonce-bound",
+    "section": "limits",
+    "title": "Limits of information estimates and representation tests"
+   },
+   {
+    "chapter": "infonce-bound",
+    "section": "linear",
+    "title": "Information and linear prediction"
    }
   ]
  },
@@ -6398,15 +6426,21 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "infonce"
+   "infonce",
+   "infonce-bound"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
     "chapter": "infonce",
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "infonce-bound",
     "section": "limits",
-    "title": "Limits and open questions"
+    "title": "Limits of information estimates and representation tests"
    }
   ]
  },
@@ -6629,13 +6663,8 @@
   "cites": [
    {
     "chapter": "infonce",
-    "section": "length",
-    "title": "How much a longer list can teach"
-   },
-   {
-    "chapter": "infonce",
-    "section": "variants",
-    "title": "Which comparisons to make"
+    "section": "",
+    "title": "Sources"
    },
    {
     "chapter": "moco",
@@ -6651,6 +6680,11 @@
     "chapter": "moco",
     "section": "queue",
     "title": "A queue of past keys"
+   },
+   {
+    "chapter": "moco",
+    "section": "queue-evidence",
+    "title": "Measured returns on additional negatives"
    },
    {
     "chapter": "moco",
@@ -6965,6 +6999,7 @@
   "fetched": "2026-12-29",
   "topics": [
    "infonce",
+   "masked-image",
    "representation",
    "simclr",
    "temperature"
@@ -6974,8 +7009,8 @@
   "cites": [
    {
     "chapter": "infonce",
-    "section": "variants",
-    "title": "Which comparisons to make"
+    "section": "",
+    "title": "Sources"
    },
    {
     "chapter": "representation",
@@ -7289,15 +7324,21 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "infonce"
+   "infonce",
+   "noise"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
     "chapter": "infonce",
-    "section": "variants",
-    "title": "Which comparisons to make"
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "noise",
+    "section": "supcon",
+    "title": "Supervised contrastive targets"
    }
   ]
  },
@@ -7692,6 +7733,7 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "dino",
    "infonce"
   ],
   "tier": "supporting",
@@ -7699,8 +7741,13 @@
   "cites": [
    {
     "chapter": "infonce",
-    "section": "variants",
-    "title": "Which comparisons to make"
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "dino",
+    "section": "collapse",
+    "title": "Two collapsed outputs"
    }
   ]
  },
@@ -7830,7 +7877,7 @@
   ]
  },
  {
-  "id": "1.2.199",
+  "id": "1.1.153",
   "url": "https://arxiv.org/abs/2007.00224",
   "title": "Debiased Contrastive Learning",
   "authors": "Chuang et al.",
@@ -7841,19 +7888,27 @@
    "infonce",
    "noise"
   ],
-  "tier": "supporting",
+  "tier": "core",
   "cited": true,
   "cites": [
    {
     "chapter": "infonce",
-    "section": "variants",
-    "title": "Which comparisons to make"
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "noise",
+    "section": "debiasing",
+    "title": "Appendix: Debiasing the negative sampler"
    },
    {
     "chapter": "noise",
     "section": "rate",
     "title": "How often a negative is not one"
    }
+  ],
+  "retired": [
+   "1.2.199"
   ]
  },
  {
@@ -8126,6 +8181,7 @@
    "clip",
    "deit",
    "embeddings",
+   "masked-image",
    "positions",
    "tokens",
    "vit"
@@ -8265,6 +8321,7 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "dino",
    "infonce"
   ],
   "tier": "supporting",
@@ -8272,8 +8329,13 @@
   "cites": [
    {
     "chapter": "infonce",
-    "section": "variants",
-    "title": "Which comparisons to make"
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "dino",
+    "section": "collapse",
+    "title": "Two collapsed outputs"
    }
   ]
  },
@@ -8597,11 +8659,6 @@
    },
    {
     "chapter": "clip",
-    "section": "shift",
-    "title": "Robustness under natural distribution shift"
-   },
-   {
-    "chapter": "clip",
     "section": "towers",
     "title": "Encoders, projections and the score matrix"
    },
@@ -8627,8 +8684,8 @@
    },
    {
     "chapter": "infonce",
-    "section": "variants",
-    "title": "Which comparisons to make"
+    "section": "",
+    "title": "Sources"
    },
    {
     "chapter": "softmax",
@@ -8672,6 +8729,11 @@
    },
    {
     "chapter": "zero-shot",
+    "section": "distribution-shift",
+    "title": "Appendix: Robustness under natural distribution shift"
+   },
+   {
+    "chapter": "zero-shot",
     "section": "prompts",
     "title": "Choose the words"
    },
@@ -8712,6 +8774,7 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "dino",
    "infonce"
   ],
   "tier": "supporting",
@@ -8719,8 +8782,13 @@
   "cites": [
    {
     "chapter": "infonce",
-    "section": "variants",
-    "title": "Which comparisons to make"
+    "section": "",
+    "title": "Sources"
+   },
+   {
+    "chapter": "dino",
+    "section": "collapse",
+    "title": "Two collapsed outputs"
    }
   ]
  },
@@ -9007,6 +9075,27 @@
   ]
  },
  {
+  "id": "1.2.954",
+  "url": "https://arxiv.org/abs/2105.04906",
+  "title": "VICReg: Variance-Invariance-Covariance Regularization for Self-Supervised Learning",
+  "authors": "Bardes et al.",
+  "year": 2022,
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "dino"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "dino",
+    "section": "collapse",
+    "title": "Two collapsed outputs"
+   }
+  ]
+ },
+ {
   "id": "1.2.596",
   "url": "https://arxiv.org/abs/2105.07576",
   "title": "Rethinking \"Batch\" in BatchNorm",
@@ -9211,7 +9300,9 @@
   "title": "2106.08254 (arxiv.org)",
   "tag": "paper",
   "fetched": "2026-12-30",
-  "topics": [],
+  "topics": [
+   "masked-image"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []
@@ -9295,7 +9386,8 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "infonce"
+   "infonce",
+   "infonce-bound"
   ],
   "tier": "supporting",
   "cited": true,
@@ -9303,7 +9395,12 @@
    {
     "chapter": "infonce",
     "section": "length",
-    "title": "How much a longer list can teach"
+    "title": "Gain over uniform guessing"
+   },
+   {
+    "chapter": "infonce-bound",
+    "section": "linear",
+    "title": "Information and linear prediction"
    }
   ]
  },
@@ -9691,6 +9788,7 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
+   "masked-image",
    "vit"
   ],
   "tier": "supporting",
@@ -9703,7 +9801,9 @@
   "title": "2111.07832 (arxiv.org)",
   "tag": "paper",
   "fetched": "2026-12-30",
-  "topics": [],
+  "topics": [
+   "masked-image"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []
@@ -9748,7 +9848,9 @@
   "title": "2111.09886 (arxiv.org)",
   "tag": "paper",
   "fetched": "2026-12-30",
-  "topics": [],
+  "topics": [
+   "masked-image"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []
@@ -9997,15 +10099,16 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "clip"
+   "clip",
+   "zero-shot"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
-    "chapter": "clip",
-    "section": "failures",
-    "title": "Word order, concept frequency and embedding geometry"
+    "chapter": "zero-shot",
+    "section": "transfer-studies",
+    "title": "Appendix: Transfer and scaling studies"
    }
   ]
  },
@@ -10298,7 +10401,7 @@
    {
     "chapter": "clip",
     "section": "failures",
-    "title": "Word order, concept frequency and embedding geometry"
+    "title": "Word order and attribute binding"
    }
   ]
  },
@@ -10311,15 +10414,16 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "clip"
+   "clip",
+   "zero-shot"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
-    "chapter": "clip",
-    "section": "shift",
-    "title": "Robustness under natural distribution shift"
+    "chapter": "zero-shot",
+    "section": "distribution-shift",
+    "title": "Appendix: Robustness under natural distribution shift"
    }
   ]
  },
@@ -10528,15 +10632,16 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "clip"
+   "clip",
+   "zero-shot"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
-    "chapter": "clip",
-    "section": "failures",
-    "title": "Word order, concept frequency and embedding geometry"
+    "chapter": "zero-shot",
+    "section": "transfer-studies",
+    "title": "Appendix: Transfer and scaling studies"
    }
   ]
  },
@@ -10620,7 +10725,7 @@
    {
     "chapter": "clip",
     "section": "failures",
-    "title": "Word order, concept frequency and embedding geometry"
+    "title": "Word order and attribute binding"
    },
    {
     "chapter": "clip",
@@ -10676,7 +10781,9 @@
   "title": "2210.08344 (arxiv.org)",
   "tag": "paper",
   "fetched": "2026-12-30",
-  "topics": [],
+  "topics": [
+   "masked-image"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []
@@ -10885,15 +10992,16 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "clip"
+   "clip",
+   "zero-shot"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
-    "chapter": "clip",
-    "section": "evidence",
-    "title": "Transfer accuracy and scaling with compute"
+    "chapter": "zero-shot",
+    "section": "transfer-studies",
+    "title": "Appendix: Transfer and scaling studies"
    }
   ]
  },
@@ -10995,6 +11103,25 @@
     "chapter": "gpt",
     "section": "masked-lm",
     "title": "Masked language modelling"
+   }
+  ]
+ },
+ {
+  "id": "1.2.953",
+  "url": "https://arxiv.org/abs/2301.12597",
+  "title": "2301.12597 (arxiv.org)",
+  "tag": "paper",
+  "fetched": "2026-12-30",
+  "topics": [
+   "vlm"
+  ],
+  "tier": "supporting",
+  "cited": true,
+  "cites": [
+   {
+    "chapter": "vlm",
+    "section": "queries",
+    "title": "Learned queries as a visual bottleneck"
    }
   ]
  },
@@ -11223,8 +11350,8 @@
    },
    {
     "chapter": "infonce",
-    "section": "variants",
-    "title": "Which comparisons to make"
+    "section": "",
+    "title": "Sources"
    },
    {
     "chapter": "siglip",
@@ -11275,7 +11402,9 @@
   "title": "2304.07193 (arxiv.org)",
   "tag": "paper",
   "fetched": "2026-12-30",
-  "topics": [],
+  "topics": [
+   "masked-image"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []
@@ -11369,7 +11498,9 @@
   "title": "2305.00729 (arxiv.org)",
   "tag": "paper",
   "fetched": "2026-12-30",
-  "topics": [],
+  "topics": [
+   "masked-image"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []
@@ -11753,7 +11884,7 @@
    {
     "chapter": "clip",
     "section": "failures",
-    "title": "Word order, concept frequency and embedding geometry"
+    "title": "Word order and attribute binding"
    }
   ]
  },
@@ -13072,15 +13203,16 @@
   "tag": "paper",
   "fetched": "2026-12-29",
   "topics": [
-   "clip"
+   "clip",
+   "zero-shot"
   ],
   "tier": "supporting",
   "cited": true,
   "cites": [
    {
-    "chapter": "clip",
-    "section": "failures",
-    "title": "Word order, concept frequency and embedding geometry"
+    "chapter": "zero-shot",
+    "section": "concept-frequency",
+    "title": "Appendix: Concept frequency"
    }
   ]
  },
@@ -17345,6 +17477,7 @@
   "fetched": "2026-12-30",
   "topics": [
    "factorisation",
+   "masked-image",
    "rag"
   ],
   "tier": "supporting",
@@ -19776,6 +19909,7 @@
    "kernel-approximation",
    "kernels",
    "linear",
+   "masked-image",
    "mle",
    "mlp",
    "positions",
@@ -21975,7 +22109,9 @@
   "title": "icml-2008-denoising-autoencoders.pdf (www.cs.toronto.edu)",
   "tag": "paper",
   "fetched": "2026-12-30",
-  "topics": [],
+  "topics": [
+   "masked-image"
+  ],
   "tier": "supporting",
   "cited": false,
   "cites": []
@@ -22469,6 +22605,7 @@
    "lasso",
    "linear",
    "logistic",
+   "masked-image",
    "mle",
    "mlp",
    "naive-bayes",

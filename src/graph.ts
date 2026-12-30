@@ -4,7 +4,7 @@ export const parts = [
   "Classical ML",
   "Deep networks",
   "Attention and transformers",
-  "Contrastive learning",
+  "Contrastive and multimodal learning",
   "Model compression",
   "GPUs and memory",
   "Scale and frontier models",
@@ -178,8 +178,11 @@ const rows:Row[]=[
 ["triplet", 4, "standard", 0, "representation", ["representation"], "Triplet loss", "How far away should a wrong match be?", "A margin asks the negative to sit farther from the anchor than the positive does."],
 ["infonce", 4, "full", 1, "representation", ["representation", "softmax", "cross-entropy"], "InfoNCE", "How can a batch supply a classification task?", "Ask which candidate came paired with the query and train on the index of that candidate."],
 ["temperature", 4, "full", 1, "infonce", ["infonce"], "Temperature", "Why does the same ranking give different gradients?", "Dividing scores by a smaller temperature concentrates probability on the highest scores and changes the gradient scale."],
+["infonce-bound", 4, "standard", 0, "infonce", ["infonce", "kl"], "What does the InfoNCE bound measure?", "Which part of the gap between InfoNCE and mutual information can a better score close?", "The number of candidates sets one gap and the error of the score sets another."],
 ["simclr", 4, "standard", 0, "infonce", ["infonce"], "SimCLR", "Where do positive pairs come from without labels?", "Two random crops of one image supply a pair, while views of other images compete with it."],
 ["moco", 4, "standard", 0, "infonce", ["infonce"], "MoCo", "How can a small batch supply many negatives?", "Queue keys across steps and update the key encoder slowly to limit drift."],
+["dino", 4, "standard", 0, "moco", ["moco", "vit", "cross-entropy"], "Self-distillation and DINO", "Who teaches when labels are missing?", "A moving average of the student provides targets across different views."],
+["masked-image", 4, "short", 0, "representation", ["representation", "vit", "bert"], "Masked image modelling", "What can hidden patches teach an encoder without labels?", "Encode visible patches and score the decoder on the pixels the encoder could not see."],
 ["clip", 4, "full", 1, "infonce", ["temperature", "vit", "block"], "CLIP and its two towers", "How can images and sentences share a classifier?", "Each tower embeds its input. Rows and columns of the similarity matrix give two matching tasks."],
 ["zero-shot", 4, "full", 1, "clip", ["clip"], "Zero-shot classification", "How do you add a class without training a new head?", "Encode a description of the class and compare it with the image in the shared space."],
 ["metrics", 4, "full", 1, "zero-shot", ["zero-shot", "generalisation"], "Top-1 and recall at K", "What counts as success when several captions fit?", "Check the first class prediction for classification and look for a valid match among the first K retrievals."],
@@ -202,7 +205,6 @@ const rows:Row[]=[
 ["decoupled", 5, "standard", 0, "families", ["families"], "Decoupled distillation", "Why separate the true class from the others?", "Weight confidence in the label separately from the distribution over wrong classes."],
 ["deit", 5, "standard", 0, "families", ["vit", "families"], "The DeiT distillation token", "Can a transformer learn two readouts?", "Give a separate token the job of predicting the teacher's decision."],
 ["patient", 5, "short", 0, "families", ["families", "augmentation"], "Patient and consistent teachers", "What happens if the teacher sees a different crop?", "Match both views during a long training run so that the target describes the student's input."],
-["dino", 5, "standard", 0, "families", ["families", "vit"], "Self-distillation and DINO", "Who teaches when labels are missing?", "A moving average of the student provides targets across different views."],
 ["sequence-kd", 5, "standard", 0, "families", ["families", "gpt"], "Sequence distillation", "Can a teacher supply a simpler translation target?", "Train on complete sequences selected by the teacher."],
 ["reverse-kl", 5, "standard", 0, "sequence-kd", ["kl", "sequence-kd"], "Forward and reverse KL", "Whose mistakes get the most weight?", "The first distribution in KL determines which outcomes contribute most often to the expectation."],
 ["on-policy", 5, "standard", 0, "sequence-kd", ["sequence-kd"], "On-policy distillation", "Who chooses the prefixes during training?", "Let the student generate prefixes and ask the teacher about the states the student visits."],
@@ -474,7 +476,7 @@ const specific: Record<string, Source[]> = {
   decoupled: ["dkd"],
   deit: ["deit", "vit"],
   patient: ["patient"],
-  dino: ["dino"],
+  dino: ["dino", "byol", "simsiam", "barlow", "vicreg"],
   "sequence-kd": ["seqkd"],
   "reverse-kl": ["gkd", "minillm"],
   "on-policy": ["gkd", "minillm"],
@@ -569,6 +571,8 @@ const specific: Record<string, Source[]> = {
   "pretraining-data": ["fineweb", "dedup", "datastock", "broder"],
   representation: ["simclr"],
   triplet: ["facenet"],
+  "infonce-bound": ["cpc", "poole", "tschannen", "ash", "mcallester", "song-ermon"],
+  "masked-image": ["mae", "vit"],
   infonce: ["cpc", "nce", "nca", "npair", "jozefowicz", "instdisc", "tschannen", "poole", "moco", "ash", "simclr", "clip", "siglip", "debiased", "supcon", "byol", "simsiam", "barlow", "mcallester", "song-ermon", "arora-contrastive", "wang-isola", "saunshi"],
   temperature: ["simclr", "clip", "wang-liu"],
   simclr: ["simclr"],
@@ -1529,6 +1533,8 @@ connect("rag", "clip", "Two encoders score passages against a question, so passa
 relate("rag", "long-context", "tradesOff", "Selecting a few passages avoids processing the whole collection at the risk of missing the supporting passage.");
 
 connect("factorisation", "lora", "The same two factors can replace a dense layer or train an update while retaining the base.");
+
+connect("masked-image", "bert", "Both use the visible input to predict withheld parts, with different target spaces and masking ratios.");
 
 export const relations: Relation[] = (() => {
   const out: Relation[] = [];

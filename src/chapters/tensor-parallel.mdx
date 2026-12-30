@@ -1,54 +1,46 @@
-<Section id="cut" title="One matrix, eight owners">
+Tensor parallelism splits the weight matrices of one layer across several GPUs. In a transformer MLP, splitting the first matrix by its outputs and the second by its inputs leaves only a sum to be communicated, and one all-reduce in the forward pass and one in the backward pass suffice. Attention splits the same way, by heads. The method keeps up with its communication only while the number of GPUs stays below about $FW/C$, where $F$ is the hidden width, $W$ the link bandwidth and $C$ the arithmetic rate. For current hardware and widely used widths this usually confines it to one server.
 
-Copies of a model do not help when one copy does not fit. So cut the model. The largest pieces are weight matrices, and the most direct idea is to give each GPU a slice of every matrix.
+<Section id="cut" title="Splitting a matrix">
 
-Take the MLP of a transformer block. Each token's row has width $d$. A first matrix expands it to width $F$, a nonlinearity acts on every entry, and a second matrix shrinks it back to $d$. You have two GPUs. How do you cut the first matrix so that they can work without talking?
+<Link id="data-parallel">Data parallelism</Link> keeps a full copy of the model on every GPU, so it does not help when one copy does not fit. The model must then be split, and its largest pieces are the weight matrices. The difficulty is that a layer is more than a matrix, because a nonlinearity follows, and not every way of dividing the matrix commutes with it.
 
-There are two ways. Cut along the outputs, and each GPU computes half of the $F$ hidden features for every token. Or cut along the inputs, and each GPU sees half of every token's row and computes a part of all hidden features. In the second case the parts still have to be added.
+[Mesh-TensorFlow](https://arxiv.org/pdf/1811.02084) (Shazeer and colleagues, 2018) had already given a language for distributing tensor operations over chosen dimensions. [Shoeybi and colleagues (2019), section 2.3](https://arxiv.org/pdf/1909.08053#page=3) took similar insights, including the split over attention heads, and built Megatron-LM with a few collectives inserted by hand into PyTorch transformers.
 
-Now comes the nonlinearity. It has to act on finished numbers. The GELU of a sum is not the sum of two GELUs. With the second cut you would have to stop and add across the GPUs right in the middle. With the first cut each GPU owns complete hidden features and just goes on.
+> **Tensor parallelism.** Split consecutive matrices in pairs, the first by outputs and the second by inputs. Each GPU computes complete intermediate features, and one all-reduce of the narrow result restores the layer's exact output.
+
+Why this pairing and no other? How much traffic does it cause, how many GPUs can share a layer before that traffic dominates, and what happens to the rest of the transformer?
+
+Take the MLP of a <Link id="block">transformer block</Link>. An input $X$ of shape $[n,d]$ holds one row of width $d$ for each of $n$ tokens. A matrix $W_1$ of shape $[d,F]$ expands each row to width $F$, a nonlinearity $\sigma$ acts on every entry, and $W_2$ of shape $[F,d]$ returns it to width $d$. With two GPUs, how can $W_1$ be split so that they work without talking?
+
+It can be split along its outputs, so that each GPU computes half of the $F$ features for every token. Or it can be split along its inputs, so that each GPU sees half of every row and computes a part of all $F$ features, and the parts must still be added. The nonlinearity decides between the two. In general $\sigma(a+b)\neq\sigma(a)+\sigma(b)$, so the input split needs an all-reduce of width $F$ before $\sigma$ can act. The output split gives each GPU finished features.
 
 </Section>
 
-<Section id="pair" title="Cut the second matrix the other way">
+<Section id="pair" title="Pairing column and row splits">
 
-Go on with the first cut. Each GPU holds half of the hidden features. The second matrix maps all $F$ of them back to $d$ outputs. Cut it along its inputs, to match what each GPU has. Each GPU then computes a partial sum of the final row. Add the partial sums with one all-reduce and you are done.
+Continue with the output split. Each GPU holds some of the hidden features, and the second matrix has to combine all of them. A product is a sum over its inner index, so splitting $W_2$ along its inputs, to match the features each GPU has, makes each GPU compute one part of that sum. Write $W_1=[A_1\;\cdots\;A_Y]$ with columns split and let $B_1,\ldots,B_Y$ be the corresponding blocks of rows of $W_2$. Then
+
+$$
+\sigma(XW_1)\,W_2=\sum_{y=1}^{Y}\sigma(XA_y)\,B_y .
+$$
+
+Each term uses the weights of one GPU, and the sum is an all-reduce.
 
 <figure>
 <svg viewBox="0 0 390 214" role="img" aria-label="Two GPUs. Each receives the full token row, computes half of the hidden features, applies the nonlinearity and produces a partial output. One all-reduce adds the two partial outputs.">
 <g fontSize="13"><text x="0" y="40">GPU 0</text><text x="0" y="112">GPU 1</text></g>
-<g fill="none" stroke="var(--muted)"><rect x="52" y="22" width="26" height="28" /><rect x="142" y="12" width="26" height="48" /><rect x="262" y="22" width="26" height="28" /><rect x="52" y="94" width="26" height="28" /><rect x="142" y="84" width="26" height="48" /><rect x="262" y="94" width="26" height="28" /></g>
+<g fill="none" stroke="var(--line)"><rect x="52" y="22" width="26" height="28" /><rect x="142" y="12" width="26" height="48" /><rect x="262" y="22" width="26" height="28" /><rect x="52" y="94" width="26" height="28" /><rect x="142" y="84" width="26" height="48" /><rect x="262" y="94" width="26" height="28" /></g>
 <g fill="var(--link)"><rect x="142" y="12" width="26" height="24" /><rect x="142" y="108" width="26" height="24" /></g>
 <g fill="var(--link)" fillOpacity="0.35"><rect x="262" y="22" width="26" height="28" /><rect x="262" y="94" width="26" height="28" /></g>
 <g stroke="var(--ink)" fill="none"><path d="M82 36H136M130 31L136 36L130 41M172 24L256 36M249 30L256 36L248 40M82 108H136M130 103L136 108L130 113M172 120L256 108M248 104L256 108L249 114" /><path d="M292 36H330V70M292 108H330V78" stroke="var(--link)" strokeWidth="2" /></g>
 <circle cx="330" cy="74" r="11" fill="var(--paper)" stroke="var(--link)" strokeWidth="2" /><text x="330" y="79" textAnchor="middle">+</text>
 <g fontSize="13" textAnchor="middle"><text x="65" y="154">Token row</text><text x="65" y="172">width d</text><text x="155" y="154">Half of F</text><text x="155" y="172">finished</text><text x="275" y="154">Full width d</text><text x="275" y="172">partial sums</text><text x="350" y="124">all-reduce</text></g>
-<text x="0" y="204" fontSize="12" fill="var(--muted)">First matrix cut by outputs, second by inputs</text>
+<text x="0" y="204" fontSize="12" fill="var(--ink)">First matrix cut by outputs, second by inputs</text>
 </svg>
-<figcaption>Solid blue marks hidden features that a GPU owns. Pale blue marks sums that are incomplete until the all-reduce.</figcaption>
+<figcaption>The MLP on two GPUs, with the first matrix split by outputs and the second by inputs. Solid blue marks the hidden features a GPU owns. Pale blue marks sums that are incomplete until the all-reduce.</figcaption>
 </figure>
 
-The big matrices never move and neither do the hidden features. Only one row of width $d$ per token crosses the link. Shoeybi and colleagues built Megatron-LM on this pair of cuts.
-
-Attention has a natural seam already. Give each GPU some of the heads. The matrices for queries, keys and values are cut by outputs, the output matrix by inputs, and again one all-reduce closes the block. So a transformer layer needs two all-reduces going forward and two going backward.
-
-Let $X$ be $[n,d]$ and write $W_1=[A_1\;A_2]$ with columns split and $W_2=\begin{bmatrix}B_1\\B_2\end{bmatrix}$ with rows split. Then
-
-$$
-\sigma(XW_1)W_2=\sigma(XA_1)B_1+\sigma(XA_2)B_2.
-$$
-
-Each term lives on one GPU. The sum is the all-reduce. For $Y$ GPUs, the products take $4ndF$ operations shared by all, and the all-reduce sends $2\cdot2nd$ bytes in bfloat16 from each GPU.
-
-$$
-t_{\text{compute}}=\frac{4ndF}{Y\,C},\qquad t_{\text{all-reduce}}=\frac{4nd}{W}.
-$$
-
-Set them equal and solve for the number of GPUs.
-
-$$
-Y<\frac{F\,W}{C}.
-$$
+<CodeOnly>
 
 ~~~text
 # on GPU y, x is the full [n, d] input
@@ -57,41 +49,65 @@ part = h @ B[y]             # [n, d], incomplete sums
 out = all_reduce(part)      # [n, d], same on every GPU
 ~~~
 
+</CodeOnly>
+
+The backward pass follows. Every GPU holds the same output, and therefore the same output gradient $G$. The gradients of $A_y$ and $B_y$ use only local quantities. The gradient with respect to $X$ is a sum over GPUs,
+
+$$
+\frac{\partial L}{\partial X}=\sum_{y=1}^{Y}\Big[(G B_y^{\top})\odot\sigma'(XA_y)\Big]A_y^{\top},
+$$
+
+so it needs one all-reduce of shape $[n,d]$. The large matrices and the $F$ hidden features never cross a link.
+
+Attention splits in the same way. Give each GPU some of the heads. The query, key and value matrices are split by outputs, so each head is computed wholly on one GPU, and the output matrix is split by inputs, so one all-reduce adds the contributions of the heads. A transformer layer therefore needs two all-reduces in the forward pass and two in the backward pass ([Shoeybi and colleagues, section 3](https://arxiv.org/pdf/1909.08053#page=4)).
+
 </Section>
 
-<Section id="reach" title="Why it stops at eight">
+<Section id="reach" title="The communication limit on the number of GPUs">
 
-Look at what cancelled this time. The number of tokens is gone, and so is the width $d$. A larger batch does not help, because every token has to be communicated. What helps is a wide hidden layer. It means more work per row sent.
+The forward pass of the MLP takes two matrix products of $2ndF$ operations each, shared among $Y$ GPUs. Its all-reduce of $2nd$ bytes in bfloat16 makes each GPU send $2\frac{Y-1}{Y}\cdot2nd$ bytes over a ring (<Link id="collectives">collectives</Link>). Bounding $\frac{Y-1}{Y}$ by one,
 
-With $F=28672$, the value in Llama 3 70B, and an H100 server, the limit is $28672/2200$, about $13$ GPUs. With the $370$ GB/s that the Scaling Book reports in practice it is about $11$. A server has eight. On the network between servers the bandwidth per GPU is lower and the start-up cost higher, so this kind of splitting normally stays inside one server.
+$$
+t_{\text{compute}}=\frac{4ndF}{Y\,C},\qquad t_{\text{all-reduce}}\le\frac{4nd}{W}.
+$$
 
-Compare the two rules. Data parallelism sends weights, so it wants many tokens per weight. Tensor parallelism sends tokens, so it wants many weights per token. A model that is too large for one card has plenty of the second.
+Arithmetic takes at least as long as communication when
 
-The communication also has no place to hide. An all-reduce of gradients can overlap with the rest of the backward pass. Here the next layer needs the sum before it can start, and every layer performs four such all-reduces per step.
+$$
+Y\le\frac{F\,W}{C}.
+$$
+
+Both $n$ and $d$ have cancelled. A larger batch does not help, because every token must be communicated. A wider hidden layer does, because it means more arithmetic for each row sent.
+
+The values $d=8192$ and $F=28672$ are those of Llama 3 70B ([Grattafiori et al. 2024, table 3](https://arxiv.org/pdf/2407.21783#page=7)). Take $n=4096$ tokens on $Y=8$ H100s and count the two matrices of the MLP above. Each GPU computes for about $0.49$ ms at a peak of $C=989.5\times10^{12}$ operations per second, and the ring transfer of $117$ MB takes $0.26$ ms at $W=450$ GB/s. The limit $FW/C$ is about $13$ GPUs. With the $370$ GB/s that the [Scaling Book](https://jax-ml.github.io/scaling-book/gpus/) reports in practice it is about $11$, and a server has eight. The estimate assumes peak arithmetic and leaves out the start-up cost of each collective. Between servers each GPU has less bandwidth and that cost is higher, so this splitting normally stays inside one server.
+
+Measurements agree on the direction, though they come from older hardware. Megatron-LM reached $77\%$ of linear weak scaling with $8$-way splitting inside one server ([section 5.1](https://arxiv.org/pdf/1909.08053#page=6)). Rajbhandari and colleagues ran a $40$ billion parameter model with Megatron-LM across two servers and observed less than $5\%$ of peak arithmetic rate ([2020, section 1](https://arxiv.org/pdf/1910.02054#page=2)).
+
+The two methods therefore want opposite things. Data parallelism communicates gradients, so it wants many tokens per weight. Tensor parallelism communicates activations, so it wants many features per GPU, which a wide model that is too large for one card can supply. A gradient all-reduce can also overlap with the rest of the backward pass, whereas in the forward pass here the next layer cannot start until the sum arrives. Each layer performs four such all-reduces per training step.
 
 </Section>
 
-<Section id="details" title="What else has to be cut">
+<Section id="details" title="Embeddings, normalisation and dropout">
 
-The embedding table is large too. Cut it by vocabulary. Each GPU looks up the tokens it owns, returns zeros for the rest, and an all-reduce adds them. At the output, each GPU computes scores for its part of the vocabulary. Gathering all scores would send a huge array, so the loss is computed in place. The GPUs exchange three numbers per token: a maximum, a sum and the score of the target, which only one of them holds. That is a softmax over tiles once more, with GPUs in the role of tiles.
+The embedding table is large too. Split it by vocabulary. Each GPU looks up the tokens it owns and returns zeros for the rest, and an all-reduce adds the results. At the output each GPU computes scores for its part of the vocabulary. Gathering all the scores would move an array of one entry per token and word, so the loss is computed where the scores are ([Shoeybi and colleagues, section 3](https://arxiv.org/pdf/1909.08053#page=4)). The GPUs can exchange three numbers per token. They are the maximum score, the sum of exponentials after subtracting that maximum, and the score of the target, which only one of them holds. This combines partial softmaxes as <Link id="online-softmax">online softmax</Link> combines tiles.
 
-Layer norms and the residual stream stay whole on every GPU. Their gradients are the same everywhere as long as the inputs are the same. A dropout mask on the residual stream must therefore use the same random seed on all of them, while masks inside the split part should differ.
+Layer normalisation and the residual stream are repeated whole on every GPU. Their gradients agree as long as their inputs do. Dropout needs care for the same reason. A mask on the residual stream must be identical on all GPUs, so they share a random seed there, while masks inside the split part should differ from GPU to GPU ([Shoeybi and colleagues, appendix B.2](https://arxiv.org/pdf/1909.08053#page=11)).
 
-Tensor and data parallelism combine. Eight GPUs in a server hold one model, and many servers hold copies. Only GPUs with the same slice exchange gradients.
+Tensor and data parallelism combine. The GPUs of one server hold one split model, many servers hold copies of it, and gradients are averaged only among GPUs that hold the same slice. <Link id="pipeline-parallel">Pipeline parallelism</Link>, which splits the model between layers, communicates far less and is the usual companion across servers.
 
 <details>
 <summary>You split the first matrix by inputs and the second by outputs. How many all-reduces do you need, and of what width?</summary>
-One before the nonlinearity, of width F. The second matrix then needs all F features on each GPU, which the all-reduce provides, and its outputs are pieces that must be gathered. Everything is larger or more frequent than before.
+One all-reduce, of width F, before the nonlinearity. It leaves all F features on every GPU, so the second matrix, split by outputs, produces separate pieces of width d, which need an all-gather. The forward pass now has two collectives, and the first is F/d times as large as the single one of the paired split.
 </details>
 
 <details>
 <summary>An MLP with SwiGLU has two first matrices whose outputs are multiplied entry by entry. Does the scheme still work?</summary>
-Yes. Cut both by outputs in the same way. Each GPU then owns matching halves and can multiply them alone.
+Yes. Split both first matrices by outputs in the same way and the third by inputs. Each GPU then owns matching features of both and can multiply them alone, and the single all-reduce remains. The third matrix adds arithmetic without adding traffic, which raises the limit on Y.
 </details>
 
 <details>
-<summary>You move from eight to sixteen GPUs in two servers. What two things get worse?</summary>
-Each GPU has half the work to cover the same traffic per token, and part of that traffic now uses the slower network.
+<summary>You move from eight GPUs in one server to sixteen in two. What two things get worse?</summary>
+Each GPU has half the arithmetic to set against almost the same traffic per token, and part of that traffic now uses the slower network.
 </details>
 
 </Section>

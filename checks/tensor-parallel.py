@@ -4,6 +4,10 @@ from torch.nn.functional import gelu
 C, W = 989.5e12, 450e9
 assert round(28672 / (C / W)) == 13 and int(28672 / (C / 370e9)) == 10 and round(28672 / (C / 370e9)) == 11
 
+assert round(4 * 4096 * 8192 * 28672 / 8 / C * 1e3, 2) == .49
+sent = 2 * 7 / 8 * 2 * 4096 * 8192
+assert round(sent / 1e6) == 117 and round(sent / W * 1e3, 2) == .26
+
 torch.manual_seed(0)
 n, d, F, Y = 7, 12, 32, 4
 X = torch.randn(n, d, dtype=torch.double, requires_grad=True)

@@ -1,4 +1,4 @@
-DRAFTED (awaiting review): Short tier, satellite of `structured`. About 1,700 words of body prose by a rough count.
+DRAFTED (awaiting review): Short tier, satellite of `structured`. The main explanation fits the satellite length. The input-weighted optimum is in the appendix.
 
 Numbers checked against `.sources/packs/factorisation.md` on 2026-12-30. The cited papers were not reopened.
 

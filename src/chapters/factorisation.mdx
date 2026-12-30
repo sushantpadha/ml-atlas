@@ -1,8 +1,8 @@
-A trained dense layer $W$ with $m$ outputs and $n$ inputs can be replaced by two narrower maps, $W\approx PA$, with an intermediate width $r$. The pair holds $r(m+n)$ numbers and does the same number of multiply-accumulates per input, which saves work exactly when $r<mn/(m+n)$. The price is that the outputs are now confined to $r$ directions. Whether that matters depends on the inputs the layer actually sees, and whether it saves time depends on how the two products run.
+A trained dense layer $W$ with $m$ outputs and $n$ inputs can be replaced by two narrower maps, $W\approx PA$, with an intermediate width $r$. The pair holds $r(m+n)$ numbers and does the same number of multiply-accumulates per input, which saves work exactly when $r<mn/(m+n)$. The price is that the outputs are now confined to a subspace of dimension at most $r$ before the bias. Whether that matters depends on the inputs the layer actually sees, and whether it saves time depends on how the two products run.
 
 <Section id="replacement" title="Replacing a trained layer">
 
-Suppose we are offered a file of $8192$ weights for a trained $512\times512$ projection with $262{,}144$ entries. May we discard the original? A file with two matrices of shapes $8\times512$ and $512\times8$ could mean two different things. It could be a **correction** to the trained layer, as in <Link id="lora" />, where the output is $Wx+PAx$ and $W$ must still be present at serving time, stored separately or added into the weights ([Hu et al., pp. 4-5](https://arxiv.org/pdf/2106.09685#page=4)). Or it could be a **replacement**, where the output is $PAx$ and $W$ can be deleted. The forward expression tells them apart, and the size of the file does not. This chapter is about the second case.
+A rank-$8$ adapter and a rank-$8$ replacement for a $512\times512$ weight each hold $8192$ numbers. The adapter produces $Wx+PAx$, so the original weight still contributes even if the update is merged into it. The replacement produces $PAx$, and the two factors must now approximate the entire map. [Hu et al. 2021, pp. 4-5](https://arxiv.org/pdf/2106.09685#page=4).
 
 Write $x\in\mathbb R^n$ for one input column, $b\in\mathbb R^m$ for the bias and $y=Wx+b$ for the trained layer. The replacement is
 
@@ -10,11 +10,11 @@ $$
 u=Ax,\qquad \widehat y=Pu+b,\qquad A\in\mathbb R^{r\times n},\ P\in\mathbb R^{m\times r}.
 $$
 
-The bias is applied once, and any activation that followed the layer still follows the second product. Nothing new goes between the two. A ReLU there would change the function even for scalar factors equal to one, since it sends $-1$ to $0$.
+Apply the bias and any original activation after the second product. Inserting an activation between the factors changes the function being approximated.
 
 > **A factored layer.** Replacing $W$ by $PA$ with intermediate width $r$ confines the outputs before the bias to a subspace of dimension at most $r$. Below the break-even rank it has fewer weights and fewer multiply-accumulates. Its accuracy depends on the inputs and its latency on how the two products run.
 
-The idea of learning fewer weights for a large layer is not new with language models. In 2013 [Sainath et al.](https://research.ibm.com/publications/low-rank-matrix-factorization-for-deep-neural-network-training-with-high-dimensional-output-targets) proposed factoring the large final layer while training a speech recogniser. [Denton et al. 2014](https://arxiv.org/pdf/1404.0736#page=3) took a convolutional network that was already trained and approximated its layers, using the matrix SVD for the fully connected ones, and they already measured errors with a metric that depends on the data. The same operation returned with compression of language models, where ASVD and SVD-LLM let the input activations choose the approximation ([Yuan et al.](https://arxiv.org/pdf/2312.05821#page=5); [Wang et al.](https://arxiv.org/pdf/2403.07378#page=4)).
+Sainath et al. factored a speech recogniser's final layer during training. Denton et al. compressed already trained networks using the matrix SVD for fully connected layers and a distance that depends on layer inputs. ASVD and SVD-LLM later used activation statistics to choose the factors for language models. Which directions can an approximation discard, and how much time can it save? [Sainath et al. 2013](https://research.ibm.com/publications/low-rank-matrix-factorization-for-deep-neural-network-training-with-high-dimensional-output-targets), [Denton et al. 2014, pp. 3-5](https://arxiv.org/pdf/1404.0736#page=3), [Yuan et al. 2023, pp. 4-6](https://arxiv.org/pdf/2312.05821#page=5), [Wang et al. 2025, pp. 3-5](https://arxiv.org/pdf/2403.07378#page=4).
 
 <figure>
 <svg viewBox="0 0 380 232" role="img" aria-label="Three forward paths from 512 inputs to 512 outputs. A dense layer with 262,144 weights. A factored layer that narrows to width 8 and widens again, with 8,192 weights. A dense layer beside such a narrow path, their outputs added, with 270,336 weights.">
@@ -45,7 +45,7 @@ $$
 r(m+n)<mn \quad\Longleftrightarrow\quad r<\frac{mn}{m+n}.
 $$
 
-At $m=n=512$ the threshold is $256$, half of either side. Rank $256$ saves nothing, and rank $300$ is *larger* than the dense layer although $300<512$. At rank $8$ the two factors hold $4096$ numbers each, $8192$ in all, or $1/32$ of the dense count. For a rectangle of $2048\times512$ the threshold is $409.6$, so rank $409$ saves entries and rank $410$ needs $1{,}049{,}600$ numbers against $1{,}048{,}576$. A batch of sequences multiplies both counts alike and leaves the threshold where it is. An unchanged bias adds $m$ to both sides, which changes the ratio but not the saving.
+For a $512\times512$ projection the threshold is $256$. At rank $8$ the factors hold $4096$ weights each, or $1/32$ of the dense count. A $2048\times512$ map has a threshold of $409.6$, so its largest saving rank is $409$. Batch size multiplies both operation counts by the same amount. One bias adds $m$ numbers to both storage counts.
 
 With weights of two bytes the alternatives for our $512\times512$ layer compare as follows. The last column counts multiply-accumulates for one input, before biases.
 
@@ -56,7 +56,7 @@ With weights of two bytes the alternatives for our $512\times512$ layer compare 
 | LoRA, separate paths | 540,672 | 8,192 | 270,336 |
 | LoRA, merged after training | 524,288 | 8,192, then merged | 262,144 |
 
-A replacement computed from $W$ by an SVD trains nothing. Note also the last row. Adding $PA$ into $W$ gives a matrix that usually has full rank. With $W=I_{512}$ and $PA$ the projection onto the first eight coordinates, the merged matrix has $2$ in eight diagonal places and $1$ in the other $504$, so its rank is $512$. A rank-$8$ update makes a small download and leaves the server holding a dense matrix.
+Truncation by itself requires no training. A merged rank-$8$ update can leave a weight at full rank. For instance, adding a projection onto eight coordinates to $I_{512}$ gives a diagonal matrix with eight entries equal to $2$ and the rest equal to $1$.
 
 Why does width $r$ limit the function at all? Every value of $\widehat y-b$ is a combination of the $r$ columns of $P$. So the pair can reproduce $W$ on every input only if $\operatorname{rank}W\le r$. That is also enough: writing the singular value decomposition $W=U\Sigma V^\top$, take $P=U\Sigma$ and $A=V^\top$ over the nonzero singular values ([Deisenroth et al., pp. 135-138](https://mml-book.github.io/book/mml-book.pdf#page=135)). Low rank limits the number of independent output directions. It does not force any particular entry to be zero, unlike <Link id="structured">pruning</Link> of weights or units.
 
@@ -82,7 +82,7 @@ $$
 
 This needs no Gaussian assumption. It uses the second moment about zero, $M=\operatorname{Cov}(x)+\mu\mu^\top$ for mean $\mu$, and replacing it by the covariance would ignore the error on the mean. Now let the second coordinate carry most of the energy, $M=\operatorname{diag}(0.001,1)$. Keeping the first coordinate of our example costs an expected squared error of $1$. Keeping the second costs $100(0.001)=0.1$, ten times less, though it discards the singular value $10$. If the first second moment is $a$ instead of $0.001$, the two losses are $1$ and $100a$, so the preferred coordinate switches at $a=0.01$.
 
-The choice made this way holds only for the inputs it was made on. If calibration has $a=0.001$ and deployment has $a=1$, the second solution incurs an error of $100$ where plain truncation incurs $1$. A small average error can also hide a lost decision. For inputs $(1,\pm\epsilon)$ with equal probability, take a classifier that reads the sign of the second output and counts zero as positive. It is always right with $W$. At rank one, keeping the first coordinate, it is right half the time, although the squared error is only $\epsilon^2$. Report a task metric beside the layer error.
+If calibration gives $a=0.001$ and deployment gives $a=1$, the input-weighted fit incurs error $100$ where plain truncation incurs $1$. Check the error on held-out inputs and measure task performance after replacing the layer.
 
 </Section>
 
@@ -106,15 +106,9 @@ torch.testing.assert_close(y, x @ (P @ A).T + b)
 
 </CodeOnly>
 
-**Weights only.** Truncate the SVD of $W$. It costs on the order of $mn\min(m,n)$ operations once, offline, and it works well only if the spectrum decays. If all singular values are equal, rank $r$ keeps a share $r/\min(m,n)$ of the squared norm, which for an identity matrix of width $512$ at rank $8$ loses $504/512$.
+With the weights alone, truncate the SVD of $W$. The discarded squared singular values give the error. With calibration data, ASVD scales the columns by a power of their mean absolute activations before truncation and undoes that scale in $A$. The full second moment also accounts for correlations and gives the optimum for one input law (<Ref id="weighted" />). Storing it costs $O(n^2)$ numbers, or 64 MiB in FP32 at $n=4096$. [Yuan et al., pp. 5-6](https://arxiv.org/pdf/2312.05821#page=5), [Wang et al., pp. 4-5](https://arxiv.org/pdf/2403.07378#page=4).
 
-**A scale per input channel.** When a full second moment is too large to collect, write $W=(WS)S^{-1}$ with a positive diagonal $S$, truncate $WS$ and absorb $S^{-1}$ into $A$. ASVD builds $S$ from a power of each channel's mean absolute activation ([Yuan et al., pp. 5-6](https://arxiv.org/pdf/2312.05821#page=5)). A diagonal cannot see correlations between channels.
-
-**The full second moment.** With representative inputs, truncate $WM^{1/2}$ and undo the scaling. This is exactly optimal for one layer and one input law (<Ref id="weighted" />). Wang et al. use a Cholesky factor for the square root and also handle the layers in sequence, so that each fit sees the changes made before it ([pp. 4-5](https://arxiv.org/pdf/2403.07378#page=4)). The moment costs $O(n^2)$ numbers, 64 MiB in single precision at $n=4096$.
-
-Whichever is used, fit on a calibration split and grade on fresh inputs collected where the layer serves, as in the [held-out check](#/ptq/heldout) of <Link id="ptq" />. A natural figure is $\sum_i\lVert Ex_i\rVert^2/\sum_i\lVert Wx_i\rVert^2$. Then run the *whole* modified model on a task split, because every later layer now receives changed inputs.
-
-Factoring is one of several ways to shrink a layer. <Link id="structured" /> removes hidden units and keeps the nonlinearity between two smaller layers, whereas factoring adds a new width inside one linear map and leaves all its outer shapes alone. Lower precision can meet a byte target while keeping full rank. For adapting one shared model to many tasks, <Link id="lora" /> keeps the base.
+Structured pruning removes existing hidden units. Factoring adds an internal width to a single map with the same input and output shapes. At a fixed byte budget, also compare lower precision, which can retain full rank. Use fresh samples for the layer error, then test the modified network since each later layer receives changed inputs. See [structured pruning](#/structured) and the [held-out check for quantisation](#/ptq/heldout).
 
 </Section>
 
@@ -153,7 +147,7 @@ $$
 
 times faster when nothing else changes. At $f=0.1$ and $s=5$ that is $1.087$, and even an infinitely fast layer would give only $1.111$. In Denton's own breakdown of GPU time, the three fully connected layers together took $0.86\%$, so removing them entirely could not have sped the network by more than $1.009$ ([p. 10, Table 3](https://arxiv.org/pdf/1404.0736#page=10)).
 
-Batch size matters too. In Wang et al.'s throughput measurements for LLaMA-7B on an A100 at batch $64$ and sequence length $32$, removing $80\%$ of the weights raised tokens per second from about $1000$ to about $2200$, and removing $20\%$ changed little, by our reading of [Figure 3](https://arxiv.org/pdf/2403.07378#page=8). Measure the elapsed time on the target before choosing a rank.
+Batch size also affects throughput. In Wang et al.'s throughput measurements for LLaMA-7B on an A100 at batch $64$ and sequence length $32$, removing $80\%$ of the weights raised tokens per second from about $1000$ to about $2200$, and removing $20\%$ changed little, by our reading of [Figure 3](https://arxiv.org/pdf/2403.07378#page=8). Measure the elapsed time on the target before choosing a rank.
 
 </Section>
 

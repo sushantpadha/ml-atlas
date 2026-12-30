@@ -19,3 +19,18 @@ Pages:
 - `levygoldberg14` pp. 3-5, secs. 3.1-3.3: the theorem. pp. 7-8, sec. 5: tests, where SGNS still wins on analogies.
 - `mikolov13` pp. 2-4, sec. 2: skip-gram and negative sampling.
 - `pml-book` pp. 735-742, sec. 20.5: LSA, PMI, word2vec, GloVe and RAND-WALK.
+
+## decoding
+
+The text does not have these. `decoder-sampling` covers truncation and temperature.
+
+- Typical sequences: let tokens be independent with probabilities 0.6 and 0.4. The mode costs 0.51 nats per token and a typical draw 0.67 (ours). This assumes independent tokens. A claim about language needs an ergodic theorem.
+- Temperature on a two-step tree at T = 0.5: token A has probability 0.69 when tempering token by token and 0.58 when tempering whole sequences (ours).
+- Minimum Bayes risk with sampling: samples can stand in for the mode, both as candidates and as pseudo-references.
+- `eikema-mode`, p. 4 (sec. 4) and pp. 6-9 (sec. 7): minimum Bayes risk loses to beam search on English-German news (31.5 against 34.9 METEOR, p. 7) and wins mainly with little data.
+- `finlayson-degeneration`, Theorem 1 and Corollary 1, pp. 4-5: truncation. It assumes a bound on how much the model underestimates. This does not justify p = 0.9.
+- `chen-rnnrec`, Theorems 8-11, pp. 6-8: finding the best string is hard. The proof is for ReLU recurrent networks, not transformers.
+- `freitag-mbr`, pp. 6-10.
+- `zhang-tradeoff`, sec. 3, pp. 3-4: local against global temperature.
+- `pml-book`, sec. 5.1, pp. 197-199: decision theory. `bishop`, sec. 13.2.5, pp. 649-651: Viterbi. `cs229`, pp. 206-207: sampling rules.
+- Not opened: MacKay sec. 4.4 (typicality), Lowerre 1976 (beam search), Goel and Byrne 2000, the min-p paper.

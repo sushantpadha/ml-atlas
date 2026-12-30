@@ -5,14 +5,14 @@ tier: short
 status: reviewed
 map-parent: block
 question: "How can a layer control activation scale without subtracting the mean?"
-essence: "RMSNorm divides features by their root mean square and applies a learned scale."
+essence: "RMSNorm divides each token's features by their root mean square and applies a learned gain, without subtracting the mean. Ignoring the small stabilising constant, its output does not change when a row is rescaled, but unlike layer norm it changes when a constant is added to every feature."
 graph-edges:
   needs: [layernorm, variance]
   coveredBy: [block]
   sameIdea:
-    - { to: dot, why: "Before learned gain, RMS normalization rescales a nonzero vector without changing its direction." }
+    - { to: dot, why: "Before the gain, RMSNorm only rescales a nonzero row, so its direction, which cosine similarity compares, is unchanged." }
   tradesOff:
-    - { to: layernorm, why: "RMSNorm omits mean centering and uses one learned gain per feature.", source: rmsnorm }
+    - { to: layernorm, why: "RMSNorm drops the mean subtraction of layer norm. Its paper saved 7 to 64 percent of running time at comparable quality, and the output now changes when a constant is added to all features.", source: rmsnorm }
 research:
   pack: false
   sources: [rmsnorm, llama]
@@ -20,9 +20,11 @@ research:
 
 ## Topics
 
-- half: Root mean square normalisation
+- half: Root mean square normalisation (main result)
 - why: Invariance and computational cost
 
-## Old plan, to trim
+## Left to other chapters
 
-Test scale and shift behaviour against LayerNorm. Keep residual ordering in block.
+- layernorm: layer norm, its gradient and its invariances
+- block: where the norm sits, and the translation experiment comparing the two
+- initialisation: signal scale in deep stacks

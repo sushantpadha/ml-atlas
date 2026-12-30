@@ -54,35 +54,35 @@ Without a mask or position information, reordering the tokens only reorders the 
 
 ## transformer-mlp: The transformer MLP
 
-A shared two-layer nonlinear map transforms each token's features independently.
+After attention, the same two-layer network rewrites each token's row on its own, widening it, applying a nonlinear function and mapping it back. Without that function the two layers collapse into one affine map.
 - full, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs mlp, activations, shapes; needed by block, swiglu, moe; covered by block; same idea as convolution, attention; generalised by moe.
 
 ## block: The pre-LN transformer block
 
-A pre-LN block applies layer norm before attention and before its MLP, adding each output back to its input.
+A pre-LN block adds two updates to a table of token rows, attention that mixes rows with weights computed from them and an MLP that rewrites each row alone, each reading a layer-normalised copy. With the attention weights held fixed, h heads form a linear map that is a sum of at most h products of a map on tokens and a map on features.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Residual stream, Permutation equivariance, Transformer, Pre-LN block.
 - graph-edges: needs attention, scaling, heads, masks, positions, transformer-mlp, residual, layernorm; needed by vit, bert, gpt, clip, redundancy, pipeline-parallel, a0; covers heads, transformer-mlp, rmsnorm, swiglu; same idea as boosting.
 
 ## vit: Vision Transformer
 
-ViT projects image patches into tokens, runs transformer blocks and uses a readout token or pooled features for classification.
+ViT cuts an image into patches, projects each to a token row and runs an unmasked transformer encoder, reading one added class row to classify. With pixels as tokens, relative position scores and enough heads and width, one attention layer can approximate any convolution as closely as wanted, which says nothing about what training on patches finds.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Vision Transformer, Convolution, Inductive bias, Class token.
 - graph-edges: needs block, embeddings, positions; needed by masked-image, clip, deit; covers deit; same idea as bert; replaced convolution.
 
 ## bert: BERT
 
-BERT trains a bidirectional encoder with masked-token prediction and uses its contextual token representations downstream.
+BERT hides some input tokens and trains an encoder that reads both left and right to recover them, and its token rows then serve classification and labelling tasks. Its loss supplies no probability for a whole sentence, so it gives no direct way to generate text.
 - standard, reviewed. Has text, exercises.
 - teaches: BERT, Masked language modelling.
 - graph-edges: needs block, tokens, embeddings; covered by gpt; same idea as autoencoders, vit, masked-image; trades off with gpt.
 
 ## gpt: GPT
 
-GPT trains a causal decoder to predict the next token from previous tokens.
+A transformer whose mask lets each position read only itself and earlier tokens computes every next-token distribution of a sequence in one pass. For any parameters their product is a normalised distribution over fixed-length sequences with a given first token, so maximum likelihood on raw text becomes one classification per position.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Language model, GPT, Context window, Teacher forcing, In-context learning.
 - graph-edges: needs block, tokens, embeddings, masks; needed by decoding, vlm, sequence-kd, sft, policy-gradients, chain-of-thought, agents-tools; covers masks, bert; same idea as mle, recipe, discriminative-generative, nearest-neighbours; trades off with bert.
@@ -103,14 +103,14 @@ Byte pair encoding builds a vocabulary by repeatedly merging the most frequent a
 
 ## decoding: Decoding
 
-A decoder repeatedly selects a token from the next-token distribution and feeds it back as context.
+A decoding rule turns a model's next-token probabilities into text one token at a time, and neither taking the likeliest token nor beam search need find the most probable sequence. That sequence is the best answer only when nothing but an exact match counts.
 - standard, reviewed. Has text, exercises.
 - teaches: Greedy decoding, Beam search.
-- graph-edges: needs gpt, softmax; needed by decoder-sampling; covers decoder-sampling; same idea as search; made practical by kv-cache, speculative-decoding.
+- graph-edges: needs gpt; needed by decoder-sampling; covers decoder-sampling; same idea as search; made practical by kv-cache, speculative-decoding.
 
 ## decoder-sampling: Sampling strategies
 
-Temperature and probability truncation change which tokens can be sampled and how strongly high scores dominate.
+When tokens are drawn at random, temperature sharpens or flattens the next-token probabilities without changing their order, and truncation removes unlikely tokens before the draw. Truncation matters because unlikely tokens can together hold enough probability that one is almost surely drawn somewhere in a long text.
 - standard, reviewed. Has text, exercises.
 - teaches: Nucleus sampling, Probability truncation, Top-k sampling.
 - graph-edges: needs decoding, softmax; covered by decoding; same idea as temperature.
@@ -124,14 +124,14 @@ RoPE rotates each pair of query and key coordinates by an angle proportional to 
 
 ## rmsnorm: RMSNorm
 
-RMSNorm divides features by their root mean square and applies a learned scale.
+RMSNorm divides each token's features by their root mean square and applies a learned gain, without subtracting the mean. Ignoring the small stabilising constant, its output does not change when a row is rescaled, but unlike layer norm it changes when a constant is added to every feature.
 - short, reviewed. Has text, exercises.
 - teaches: RMSNorm.
 - graph-edges: needs layernorm, variance; covered by block; same idea as dot; trades off with layernorm.
 
 ## swiglu: SwiGLU
 
-SwiGLU multiplies one linear branch by a SiLU-gated branch before projecting back to model width.
+SwiGLU replaces the MLP's hidden layer by the product of two linear projections, one passed through the smooth function SiLU, so a hidden unit can multiply two features of a token. At equal parameter count its hidden width is two thirds as large.
 - short, reviewed. Has text, exercises.
 - teaches: SwiGLU.
 - graph-edges: needs transformer-mlp, activations; covered by block; same idea as lstm.

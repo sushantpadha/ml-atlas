@@ -38,7 +38,7 @@ Y = lambda v: 164 - 140 * v
 curve = lambda p: "M" + "L".join(f"{X(n):.1f} {Y(plurality(p, n)):.1f}" for n in xs)
 fig = {"good": curve(good), "bad": curve(bad)}
 print([round(X(n), 1) for n in (1, 5, 10, 40)])
-page = open("src/chapters/self-consistency.mdx").read()
+page = open("book/chapters/self-consistency.mdx").read()
 assert all(p in page for p in fig.values())
 
 # Hoeffding and union bound: exact failure stays below K exp(-n gap^2 / 2).

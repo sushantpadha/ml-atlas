@@ -1,4 +1,4 @@
-"""Numbers and derivations in src/chapters/mlp.mdx."""
+"""Numbers and derivations in book/chapters/mlp.mdx."""
 
 import numpy as np
 

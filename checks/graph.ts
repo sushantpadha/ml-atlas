@@ -61,7 +61,7 @@ const stops = paths.llm.stops;
 assert.equal(new Set(stops).size, stops.length);
 stops.forEach((n, i) => {
   assert(n, "Unknown LLM stop " + i);
-  assert(existsSync("src/chapters/" + n.id + ".mdx"), "LLM stop " + n.id);
+  assert(existsSync("book/chapters/" + n.id + ".mdx"), "LLM stop " + n.id);
   for (const need of n.needs.map((id) => byId.get(id)!))
     assert(
       ![3, 7].includes(need.part) || stops.slice(0, i).includes(need),
@@ -72,9 +72,9 @@ for (const { id, part, tier, status, coveredBy, pack } of book.chapters) {
   assert(parts[part] && ["full", "standard", "short"].includes(tier), id);
   assert(["planned", "drafted", "reviewed", "done"].includes(status), id);
   assert.equal(
-    existsSync("src/chapters/" + id + ".mdx"),
+    existsSync("book/chapters/" + id + ".mdx"),
     status !== "planned",
-    `${id} is ${status}, which disagrees with src/chapters/`,
+    `${id} is ${status}, which disagrees with book/chapters/`,
   );
   if (status === "reviewed" || status === "done")
     assert(
@@ -86,7 +86,7 @@ for (const { id, part, tier, status, coveredBy, pack } of book.chapters) {
   for (const survey of coveredBy)
     assert(byId.has(survey) && survey !== id, `${id} coveredBy ${survey}`);
 }
-for (const file of readdirSync("src/chapters"))
+for (const file of readdirSync("book/chapters"))
   if (file.endsWith(".mdx"))
     assert(byId.has(file.slice(0, -4)), file + " has no chapter-plan");
 const position = new Map(graph.map((n, i) => [n.id, i]));

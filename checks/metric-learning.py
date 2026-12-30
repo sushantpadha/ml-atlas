@@ -66,5 +66,5 @@ f1, f2, c1, c2 = P(30, 3, 1), P(232, 1.5, 1), P(30, 1, 2), P(232, 0.5, 2)
 pt = lambda p: f"{p[0]:.0f} {p[1]:.0f}"
 fig = {"f1": pt(f1), "f2": pt(f2), "c1": pt(c1), "c2": pt(c2), "fx1": f"{f1[0]:.0f}", "fx2": f"{f2[0]:.0f}", "cx1": f"{c1[0] - 5:.0f}", "cx2": f"{c2[0] - 5:.0f}",
        "ft1": f"{f1[0]:.0f}", "ct1": f"{c1[0]:.0f}", "ft2": f"{f2[0] + 11:.0f}", "ct2": f"{c2[0]:.0f}"}
-page = open("src/chapters/metric-learning.mdx").read()
+page = open("book/chapters/metric-learning.mdx").read()
 assert all(p in page for p in fig.values())

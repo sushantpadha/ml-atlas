@@ -6,7 +6,7 @@
 
 - `src/graph.ts`: tier 3, **full**, after `block`. Title "Vision Transformer". Question "How can a transformer classify an image?" Needs `block`, `embeddings`, `positions`. `clip`, `deit` and `dino` build on it.
 - This page prepares the reader for CLIP's image tower. Name no course exercise. No full ViT block and no head reshape in code.
-- Neighbours: `block` owns the encoder (use it as given: pre-LN, attention then MLP, permutation equivariance proved there, section 2 of that pack). `positions` owns the encodings. `embeddings` owns the patch projection as an input map. `convolution` owns the operation (the chapter file `src/chapters/convolution.mdx` does not exist yet, so restate the definition here). `deit` keeps the distillation token; this page covers DeiT's training recipe only. `clip` and `dino` own other training signals.
+- Neighbours: `block` owns the encoder (use it as given: pre-LN, attention then MLP, permutation equivariance proved there, section 2 of that pack). `positions` owns the encodings. `embeddings` owns the patch projection as an input map. `convolution` owns the operation (the chapter file `book/chapters/convolution.mdx` does not exist yet, so restate the definition here). `deit` keeps the distillation token; this page covers DeiT's training recipe only. `clip` and `dino` own other training signals.
 
 ### The entry, corrected
 

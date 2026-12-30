@@ -45,5 +45,5 @@ X = lambda t: 48 + 312 * t / 10
 Y = lambda c: 164 - 140 * c / 10
 fig = {n: f"M{X(0):.1f} {Y(train(m) / 1e23):.1f}L{X(10):.1f} {Y(total(m, 10e12) / 1e23):.1f}" for n, m in (("large", big), ("small", small))}
 print(fig, X(even / 1e12), Y(total(big, even) / 1e23))
-page = open("src/chapters/scaling-after-chinchilla.mdx").read()
+page = open("book/chapters/scaling-after-chinchilla.mdx").read()
 assert all(p in page for p in fig.values())

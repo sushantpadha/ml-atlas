@@ -20,11 +20,11 @@ const args = process.argv.slice(2);
 const named = args.filter((a) => !a.startsWith("--"));
 
 const excerpts = args.includes("--hits") || args.includes("--in");
-const chapters = readdirSync("src/chapters")
+const chapters = readdirSync("book/chapters")
   .filter((file) => file.endsWith(".mdx"))
   .map((file): [string, string] => [
     file.slice(0, -4),
-    readFileSync("src/chapters/" + file, "utf8"),
+    readFileSync("book/chapters/" + file, "utf8"),
   ]);
 const textOf = new Map(chapters);
 if (!args.includes("--hits"))

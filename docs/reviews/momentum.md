@@ -8,6 +8,6 @@ Added claim: the three-cycle of the counterexample, now computed in the check.
 
 Unverified: the 1964 and 1983 dates rest on Sutskever et al.'s attributions; Polyak and Nesterov were not opened. The Kidambi proof was not checked.
 
-Where to look: `src/chapters/sgd.mdx` section `momentum` still says stochastic heavy ball "does no better than SGD for any choice of its parameters", which overstates the same proposition.
+Where to look: `book/chapters/sgd.mdx` section `momentum` still says stochastic heavy ball "does no better than SGD for any choice of its parameters", which overstates the same proposition.
 
 Strict review for issue #9 (2026-12-30): read in full. The hidden questions now have their own "Check yourself" section. No claims changed.

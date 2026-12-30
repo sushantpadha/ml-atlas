@@ -60,5 +60,5 @@ Yl = lambda v: 164 - 140 * (math.log10(v) - math.log10(1.2)) / (math.log10(5) - 
 fig = {"law": f"M{X(1e6):.1f} {Yl(loss(1e6)):.1f}L{X(1.5e9):.1f} {Yl(loss(1.5e9)):.1f}",
        "beyond": f"M{X(1.5e9):.1f} {Yl(loss(1.5e9)):.1f}L{X(1e12):.1f} {Yl(loss(1e12)):.1f}"}
 print(fig, [round(Yl(v), 1) for v in (2, 3, 4)], X(1e9), X(1.5e9), X(175e9), Yl(loss(175e9)))
-page = open("src/chapters/kaplan-scaling.mdx").read()
+page = open("book/chapters/kaplan-scaling.mdx").read()
 assert all(p in page for p in fig.values())

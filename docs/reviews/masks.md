@@ -4,6 +4,6 @@ Checked the mask algebra, weights, gradients, broadcast shapes, and CPU behavior
 
 Fixed the nonempty-row condition, the inference scope, and the finite-sentinel explanation. Empty-row behavior is scoped to the tested CPU SDPA path.
 
-See the masking derivation and Boolean conventions in src/chapters/masks.mdx and the corresponding assertions in checks/masks.py.
+See the masking derivation and Boolean conventions in book/chapters/masks.mdx and the corresponding assertions in checks/masks.py.
 
 Strict review for issue #9: Rewritten in the register of STYLE.md; claims and numbers kept.

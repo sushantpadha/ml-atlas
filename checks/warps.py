@@ -1,4 +1,4 @@
-"""Numbers and the sample in src/chapters/warps.mdx. CPU only."""
+"""Numbers and the sample in book/chapters/warps.mdx. CPU only."""
 from math import ceil
 
 L = 375

@@ -10,10 +10,10 @@ const app = await preview({
 const base = app.resolvedUrls.local[0];
 const browser = await chromium.launch({ channel: "chrome" });
 const scripts = readdirSync("dist/assets").filter((f) => f.endsWith(".js"));
-const ids = readdirSync("src/chapters").map((f) => f.slice(0, -4));
+const ids = readdirSync("book/chapters").map((f) => f.slice(0, -4));
 const outline = (id) =>
   [
-    ...readFileSync("src/chapters/" + id + ".mdx", "utf8").matchAll(
+    ...readFileSync("book/chapters/" + id + ".mdx", "utf8").matchAll(
       /<Section id="([^"]+)"/g,
     ),
   ].map((m) => m[1]);

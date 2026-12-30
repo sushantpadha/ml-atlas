@@ -12,13 +12,13 @@ const python = process.env.AIML_VENV_PATH
     : "python3";
 const examples: { script: string; samples: string[] }[] = [];
 const ids = new Set<string>();
-for (const file of readdirSync("src/chapters").filter((name) =>
+for (const file of readdirSync("book/chapters").filter((name) =>
   name.endsWith(".mdx"),
 )) {
   const id = file.slice(0, -4),
     node = byId.get(id);
   assert(node, id);
-  const text = readFileSync("src/chapters/" + file, "utf8");
+  const text = readFileSync("book/chapters/" + file, "utf8");
   const sections = [...text.matchAll(/<Section id="([^"]+)" title="([^"]+)"/g)];
   assert(
     sections.length &&
@@ -50,7 +50,7 @@ for (const file of readdirSync("src/chapters").filter((name) =>
     );
     if (anchor)
       assert(
-        readFileSync("src/chapters/" + target + ".mdx", "utf8").includes(
+        readFileSync("book/chapters/" + target + ".mdx", "utf8").includes(
           '<Section id="' + anchor + '"',
         ),
         anchor,

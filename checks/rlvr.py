@@ -29,7 +29,7 @@ X = lambda p: 48 + 312 * p
 Y = lambda v: 164 - 140 * v
 curve = lambda G: "M" + "L".join(f"{X(i / 50):.1f} {Y(teaches(i / 50, G)):.1f}" for i in range(51))
 fig = {"four": curve(4), "sixteen": curve(16)}
-page = open("src/chapters/rlvr.mdx").read()
+page = open("book/chapters/rlvr.mdx").read()
 assert all(s in page for s in fig.values())
 
 # Blind checker errors scale the gradient of the success probability and keep its sign.

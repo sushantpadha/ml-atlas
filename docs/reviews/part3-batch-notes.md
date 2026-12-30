@@ -34,7 +34,7 @@ Reviewed `atlas/duet/part3-attention` (`7d95cb1`, 28 commits: 27 chapters drafte
 Save these for a single cleanup pass after Part 3 + Part 7 drafts are verified:
 
 1. **Bundle size & eager chapter loading (`src/main.tsx`):**
-   - `import.meta.glob("./chapters/*.mdx", { import: "default", eager: true })` bundles every chapter into one `index-*.js` chunk (~1.4 MB min / 302 KB gzip with only 7 chapters).
+   - `import.meta.glob("../book/chapters/*.mdx", { import: "default", eager: true })` bundles every chapter into one `index-*.js` chunk (~1.4 MB min / 302 KB gzip with only 7 chapters).
    - With ~73 chapters after Part 3 + Part 7, switch chapter bodies to lazy imports while keeping a lightweight search index.
 2. **Default route & landing focus (`src/Map.tsx`, `src/main.tsx`):**
    - The map currently highlights the TinyCLIP tour by default (`Follow TinyCLIP tour`). Once Part 3 + Part 7 are promoted, add an optional "Attention -> Modern LLMs" reading view or start focus on `attention` / Part 3.

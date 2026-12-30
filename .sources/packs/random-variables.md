@@ -154,7 +154,7 @@ Murphy Figures 2.19 and 2.20 show transformed densities but the book is CC-BY-NC
 
 ## 10. Survival and app obligations
 
-No `src/chapters/random-variables.mdx` exists, so there are no section ids, widgets, examples or `book/exercises/random-variables.yaml` text to preserve (grep found none). Suggested ids: `history`, `definition`, `law`, `descriptions`, `functions`, `relu`, `joint`, `limits`, `check`, `appendix-measure`. Add `src/sources.json` ledger entries at drafting time for any source not already there. `docs/CHAPTER-TRACKER.md` lists the chapter as Pending; `docs/FEEDBACK.md` (2026-12-29) had deferred Part 0 basic maths, which the coordinator should reconcile. Not edited.
+No `book/chapters/random-variables.mdx` exists, so there are no section ids, widgets, examples or `book/exercises/random-variables.yaml` text to preserve (grep found none). Suggested ids: `history`, `definition`, `law`, `descriptions`, `functions`, `relu`, `joint`, `limits`, `check`, `appendix-measure`. Add `src/sources.json` ledger entries at drafting time for any source not already there. `docs/CHAPTER-TRACKER.md` lists the chapter as Pending; `docs/FEEDBACK.md` (2026-12-29) had deferred Part 0 basic maths, which the coordinator should reconcile. Not edited.
 
 Suggested revision points: X is fixed, ω is random; P_X(B) = P(X⁻¹(B)); density is not probability; the CDF always exists; ReLU gives a mixed law; equal in law is not equal.
 

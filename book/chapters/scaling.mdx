@@ -1,4 +1,4 @@
-import Spread from "../Spread"
+import Spread from "../../src/Spread"
 
 A softmax reads differences between scores, and a dot product of width $d_h$ adds $d_h$ terms. For independent coordinates with mean zero and variance one, the standard deviation of the score grows as $\sqrt{d_h}$, so a wider head gives sharper weights before it has learned anything. Dividing by $\sqrt{d_h}$ holds the variance at one, and at initialisation the weights then stay spread over a fixed fraction of the keys. The argument concerns the initial scores only. Training can align queries with keys and make the scores as large as before, and very large models have needed a further normalisation for that reason.
 

@@ -1,4 +1,4 @@
-import Tiles from "../Tiles"
+import Tiles from "../../src/Tiles"
 
 [Tiled attention](#/attention-tiling) reads a row of scores in pieces, while softmax normalises by a sum over the whole row and stays in floating-point range only relative to the largest score of the row. Online softmax ([Milakov and Gimelshein, 2018](https://arxiv.org/abs/1805.02867)) computes both quantities in one pass. It keeps the largest score so far and the sum of exponentials relative to it, and multiplies the old sum by one factor whenever the maximum rises. The same factor updates a weighted sum of values, so an attention output needs a state whose size does not depend on the length of the row. The method is exact in real arithmetic. It returns the normaliser and the output, but not the individual probabilities, whose scores have been discarded.
 

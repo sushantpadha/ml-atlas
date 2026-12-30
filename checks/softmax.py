@@ -54,7 +54,7 @@ print("doubled", (2 * s).softmax(0))
 near((2 * s).softmax(0), [0.879, 0.119, 0.002], 1e-3)
 
 fig = {f"{k}{i}": f"{110 * v:.1f}" for k, r in (("b", p.tolist()), ("a", q.tolist())) for i, v in enumerate(r)}
-page = open("src/chapters/softmax.mdx").read()
+page = open("book/chapters/softmax.mdx").read()
 assert all(p in page for p in fig.values())
 
 # Verify the log-partition gradient and covariance Hessian.

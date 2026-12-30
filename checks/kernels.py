@@ -52,7 +52,7 @@ pts = [-2 + i / 10 for i in range(41)]
 PX, PY = lambda u: 295 + 34 * u, lambda v: 166 - 31 * v
 assert PX(2) == 363 and PY(4) == 42 and PY(1) == 135 and PY(2.5) == 88.5
 fig = {"fold": "M" + "L".join(f"{PX(u):.1f} {PY(u * u):.1f}" for u in pts)}
-page = open("src/chapters/kernels.mdx").read()
+page = open("book/chapters/kernels.mdx").read()
 assert all(p in page for p in fig.values())
 
 # Feature counts for 768 inputs and for degree-5 monomials of 16 x 16 images.

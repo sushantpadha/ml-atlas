@@ -1,6 +1,6 @@
 # MDX
 
-`src/chapters/<id>.mdx` starts with its imports, if any, then the abstract, then only `<Section>` blocks.
+`book/chapters/<id>.mdx` starts with its imports, if any, then the abstract, then only `<Section>` blocks.
 
 ```mdx
 <Section id="loss" title="The symmetric contrastive loss">

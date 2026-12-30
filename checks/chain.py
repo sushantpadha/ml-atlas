@@ -1,4 +1,4 @@
-"""Numbers and derivations of src/chapters/chain.mdx."""
+"""Numbers and derivations of book/chapters/chain.mdx."""
 
 from pathlib import Path
 
@@ -79,7 +79,7 @@ assert (K - 1) * w**3 / (K * w**2) == 960
 # the figure's polylines
 px = lambda t: 40 + 165 * t
 py = lambda y: 196 - y / 26 * 184
-page = (Path(__file__).parent.parent / "src/chapters/chain.mdx").read_text()
+page = (Path(__file__).parent.parent / "book/chapters/chain.mdx").read_text()
 for fn, a, b, k in [
     (L, 0, 1, 10),
     (L, 1, 2, 10),

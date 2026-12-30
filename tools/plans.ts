@@ -106,7 +106,7 @@ for (const c of book.chapters.filter(written)) {
   const old = blocks.filter(generated).join("");
   const topics: string[] = [];
   const appendix: string[] = [];
-  const text = readFileSync(`src/chapters/${c.id}.mdx`, "utf8");
+  const text = readFileSync(`book/chapters/${c.id}.mdx`, "utf8");
   for (const [, id, title] of text.matchAll(
     /<Section\s+id="([^"]+)"\s+title="([^"]+)"/g,
   )) {

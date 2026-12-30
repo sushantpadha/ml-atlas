@@ -75,7 +75,7 @@ class NotationBoundary extends Component<
   }
 }
 type Content = ComponentType<{ components: Record<string, unknown> }>;
-const files = import.meta.glob<Content>("./chapters/*.mdx", {
+const files = import.meta.glob<Content>("../book/chapters/*.mdx", {
   import: "default",
 });
 const loaded = new Map<string, Content>();
@@ -83,7 +83,7 @@ const loaded = new Map<string, Content>();
 // and note anchors always run against the full text.
 function load(url: string) {
   const id = url.split("?")[0].split("/")[0];
-  const file = files["./chapters/" + id + ".mdx"];
+  const file = files["../book/chapters/" + id + ".mdx"];
   if (!file || loaded.has(id)) return Promise.resolve();
   return (async () => {
     try {
@@ -102,7 +102,7 @@ function load(url: string) {
 }
 // Silent background prefetch — never reloads the page if a future chunk fails.
 function prefetch(id: string) {
-  const file = files["./chapters/" + id + ".mdx"];
+  const file = files["../book/chapters/" + id + ".mdx"];
   if (!file || loaded.has(id)) return;
   file().then(
     (mod) => loaded.set(id, mod),
@@ -194,7 +194,7 @@ function App() {
       setPaletteOpen(false);
       const target = address();
       const targetId = target.split("?")[0].split("/")[0];
-      if (!files["./chapters/" + targetId + ".mdx"] || loaded.has(targetId)) {
+      if (!files["../book/chapters/" + targetId + ".mdx"] || loaded.has(targetId)) {
         navigate(target);
         return;
       }

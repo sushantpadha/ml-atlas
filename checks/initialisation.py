@@ -1,4 +1,4 @@
-"""Checks the numbers and derivations in src/chapters/initialisation.mdx."""
+"""Checks the numbers and derivations in book/chapters/initialisation.mdx."""
 
 import math
 

@@ -50,7 +50,7 @@ PX = lambda M: 52 + 103 * math.log10(M)
 PY = lambda s: 160 - 700 * (s - 0.5)
 path = lambda n: "M" + "L".join(f"{PX(M):.1f} {PY(best(n, M)):.1f}" for M in marks)
 fig = {"small": path(100), "middle": path(1000), "large": path(10000)}
-page = open("src/chapters/generalisation.mdx").read()
+page = open("book/chapters/generalisation.mdx").read()
 assert all(p in page for p in fig.values())
 
 # Deviation bounds: one model, k fixed models, adaptive submissions, VC classes.

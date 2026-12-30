@@ -1,4 +1,4 @@
-"""Numbers and derivations of src/chapters/backprop.mdx.
+"""Numbers and derivations of book/chapters/backprop.mdx.
 
 `python3 checks/backprop.py --measure` also prints the timing table of the
 evidence section. The times are not asserted, since they depend on the machine.

@@ -55,7 +55,7 @@ Where the sources or the computation disagree with `book/chapter-plans/sgd.md`:
 
 ### What must survive from an old chapter
 
-Nothing. There is no `sgd`, `momentum` or `decay` mdx file in `src/chapters`, and no match in `book/exercises/sgd.yaml`. `src/graph.ts` links: `boosting`→`sgd` ("Boosting is descent on the predictions, with a tree that carries each step to new inputs.") and `state-space-models`→`momentum` ("A leaky running sum with a fixed share kept per step."). If the chapter replaces `momentum` and `decay`, keep their ids reachable.
+Nothing. There is no `sgd`, `momentum` or `decay` mdx file in `book/chapters`, and no match in `book/exercises/sgd.yaml`. `src/graph.ts` links: `boosting`→`sgd` ("Boosting is descent on the predictions, with a tree that carries each step to new inputs.") and `state-space-models`→`momentum` ("A leaky running sum with a fixed share kept per step."). If the chapter replaces `momentum` and `decay`, keep their ids reachable.
 
 ### Notation
 

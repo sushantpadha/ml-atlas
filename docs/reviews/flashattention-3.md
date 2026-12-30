@@ -8,6 +8,6 @@ Added claims: exponential throughput 3.9 TFLOPS and the half-as-long ratio (Sect
 
 Unverified: no GPU kernel or FP8 hardware ran. The two-team timing model is ours. The e4m3 emulation is simplified (one scale per tensor, softmax in FP64).
 
-Where to look: src/chapters/flashattention-3.mdx, sections copy and fp8.
+Where to look: book/chapters/flashattention-3.mdx, sections copy and fp8.
 
 Strict review (issue #9, 2026-12-30): head width is now d_h, as in the notation page.

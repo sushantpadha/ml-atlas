@@ -35,7 +35,7 @@ x = lambda p: round(52 + (p - 1) * 300 / 19)
 y = lambda v: round(150 - (v - 50) * 4)
 fig = {"curve": "M" + " L".join(f"{x(p)} {y(v)}" for p, v in seen.items()), "closed": f"M52 {y(56.1)}H352"}
 print(fig)
-page = (Path(__file__).parents[1] / "src/chapters/long-context.mdx").read_text()
+page = (Path(__file__).parents[1] / "book/chapters/long-context.mdx").read_text()
 assert all(v in page for v in fig.values())
 
 # A decoding step reads as many cache bytes as weight bytes, at two bytes a weight.

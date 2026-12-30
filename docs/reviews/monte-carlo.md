@@ -12,6 +12,6 @@ Unverified (minor): Owen's history is secondary; TinyCLIP's per-row correlation 
 
 Note: the body is far shorter than the `full` tier in `src/graph.ts`. The source pack records that the owner asked for a short page.
 
-Where to look: the appendices of `src/chapters/monte-carlo.mdx`.
+Where to look: the appendices of `book/chapters/monte-carlo.mdx`.
 
 Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.

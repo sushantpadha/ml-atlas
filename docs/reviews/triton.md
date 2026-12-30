@@ -8,6 +8,6 @@ Added claims: history from the 2019 paper and OpenAI's 2021 release, online soft
 
 Unverified: neither kernel has been compiled or timed on a GPU (no working CUDA device here). "A program on tiles has no name for a group of warps" is our reading of the language as OpenAI describes it. The tutorial names no card for the softmax table.
 
-Where to look: src/chapters/triton.mdx, sections attend and limits. The new source key is triton-paper.
+Where to look: book/chapters/triton.mdx, sections attend and limits. The new source key is triton-paper.
 
 Strict review (issue #9, 2026-12-30): the attention section was a two-sentence stub and now explains the kernel and its traffic. The abstract claimed a limit on schedules that the body never supported, so the limits section now gives it with a source.

@@ -17,7 +17,7 @@ Page numbers are PDF pages of the linked version. Everything marked **[ours]** i
 - `noise`: false negatives, how often a batch holds one, multi-positive losses. `siglip`: sigmoid loss, bias, chunked computation. `effective-batch`: gathering embeddings across devices.
 - `softmax` section "Let the classes be sentences": rows of a classifier replaced by sentence embeddings.
 
-### What must survive from src/chapters/clip.mdx
+### What must survive from book/chapters/clip.mdx
 
 - Section ids `problem`, `towers`, `loss`, `cost`, `limits` (titles may change). No `book/exercises/clip.yaml` entry and no interactive figure for this chapter.
 - Figure `figures/clip/clip-fig1-training.webp` and ours `figures/clip/grid.svg`. `checks/clip.py` regenerates `grid.svg` and asserts it, so keep this example exactly:

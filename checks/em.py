@@ -70,6 +70,6 @@ assert math.isclose((q[1, 1] / q[1, 0]).item(), 1.5 ** 6) and round(q[1, 1].item
 assert [round(v, 2) for v in new.tolist()] == [.25, .75]
 
 fig = {f"{k}{i}": f"{90 * v:.1f}" for k, r in (("s", first.tolist()), ("e", last.tolist())) for i, v in enumerate(r)}
-page = open("src/chapters/em.mdx").read()
+page = open("book/chapters/em.mdx").read()
 assert all(p in page for p in fig.values())
 torch.set_default_dtype(torch.float)

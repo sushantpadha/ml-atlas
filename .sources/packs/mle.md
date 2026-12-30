@@ -356,7 +356,7 @@ If ℓ(θ) = U + Zᵀθ − ½θᵀKθ with K constant and positive definite, th
 
 ## Preservation requirements
 
-- There is no `src/chapters/mle.mdx`, so there are no section ids, interactive figures, examples, `book/exercises/mle.yaml` entry or browser-test text to keep (searched `src/`, `tests/`, `scripts/`, `tools/`).
+- There is no `book/chapters/mle.mdx`, so there are no section ids, interactive figures, examples, `book/exercises/mle.yaml` entry or browser-test text to keep (searched `src/`, `tests/`, `scripts/`, `tools/`).
 - Keep the id `mle`. `src/graph.ts` lists it as a need of `priors-map`, `recipe`, `logistic` and `em`.
 - Text elsewhere that the chapter must support: `gpt` to `mle` connection ("Next token training is maximum likelihood, split by the chain rule"); `policy-gradients` to `mle` ("Both follow the gradient of a log probability"); `logistic.mdx` (product of Bernoulli probabilities); `recipe.mdx` (squared and absolute error from noise models); `em.mdx` (a bell shrinking onto one point); `book/chapter-plans/mle.md` usage line ("Turn independent likelihood factors into summed log scores").
 - `cross-entropy` promises that `mle` proves convergence of the minimisers (Theorem 1 does) and tells the history of likelihood.

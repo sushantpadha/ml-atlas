@@ -48,8 +48,8 @@ Where the sources or the computation disagree with `book/chapter-plans/adam.md`:
 
 No `adam.mdx`, `adamw.mdx` or `warmup.mdx` exists, and `book/exercises/adam.yaml` has no match. Links to honour:
 
-- `src/chapters/ridge.mdx` line 88: "With Adam they differ, because Adam rescales the gradient of each weight and would rescale the penalty along with it. `<Link id="adamw" />` applies the shrinking separately."
-- `src/chapters/experiment.mdx` line 19: Adam's two moments make, with weights and gradients, four FP32 arrays, 16 bytes per trainable scalar; "Decoupled weight decay multiplies weights in place and adds no array." The chapter should confirm both facts.
+- `book/chapters/ridge.mdx` line 88: "With Adam they differ, because Adam rescales the gradient of each weight and would rescale the penalty along with it. `<Link id="adamw" />` applies the shrinking separately."
+- `book/chapters/experiment.mdx` line 19: Adam's two moments make, with weights and gradients, four FP32 arrays, 16 bytes per trainable scalar; "Decoupled weight decay multiplies weights in place and adds no array." The chapter should confirm both facts.
 - `src/graph.ts`: `ridge` → `adamw` ("Both shrink the weights by a fixed factor in every step."). Gists: `adam` "divides a bias-corrected first-moment estimate by the square root of a bias-corrected second-moment estimate"; `warmup` "raises the rate over early steps while optimizer statistics and activations settle".
 
 ### Notation

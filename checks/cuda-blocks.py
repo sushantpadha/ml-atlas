@@ -1,4 +1,4 @@
-"""Numbers and index claims in src/chapters/cuda-blocks.mdx. CPU only."""
+"""Numbers and index claims in book/chapters/cuda-blocks.mdx. CPU only."""
 import random
 
 # residency on a V100: 32 blocks and 64 warps per SM, 80 SMs

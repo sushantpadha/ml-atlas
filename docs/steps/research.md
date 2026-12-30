@@ -2,7 +2,7 @@
 
 Collect everything the writer needs, so that Draft takes no research. One chapter per session. A chapter with a `coveredBy` edge skips this step and uses that survey's pack.
 
-**Read:** `book/chapter-plans/<id>.md`, the old text `src/chapters/<id>.mdx` if there is one, `src/notation.md`, `docs/style/sources.md` and `docs/style/figures.md`. Part 8 chapters also have `.sources/packs/tinyclip.md`.
+**Read:** `book/chapter-plans/<id>.md`, the old text `book/chapters/<id>.mdx` if there is one, `src/notation.md`, `docs/style/sources.md` and `docs/style/figures.md`. Part 8 chapters also have `.sources/packs/tinyclip.md`.
 
 **Write:** `.sources/packs/<id>.md`, about 6,000 words, in the order of the plan's topics:
 

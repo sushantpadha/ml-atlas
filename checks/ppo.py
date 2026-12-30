@@ -49,5 +49,5 @@ Y = lambda v: 94 - 40 * v
 line = lambda A, off: "M" + "L".join(f"{X(r, off):.1f} {Y(clip(r, A)):.1f}" for r in ((0.4, 1.2, 1.6) if A > 0 else (0.4, 0.8, 1.6)))
 fig = {"good": line(1, 36), "bad": line(-1, 226)}
 print(fig, [round(X(r, o), 1) for o in (36, 226) for r in (0.8, 1, 1.2)], Y(1), Y(-1))
-page = open("src/chapters/ppo.mdx").read()
+page = open("book/chapters/ppo.mdx").read()
 assert all(p in page for p in fig.values())

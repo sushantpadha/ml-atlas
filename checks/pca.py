@@ -82,7 +82,7 @@ L, S = X.tolist(), shadow.tolist()
 fig = {f"p{i}": pt(L[i]) for i in range(4)}
 fig |= {"s0": pt(S[0]), "s2": pt(S[2]), "points": "[" + ",".join(f"[{P(p)[0]:.0f},{P(p)[1]:.0f}]" for p in L) + "]",
         "sx0": f"{P(S[0])[0]:.0f}", "sy0": f"{P(S[0])[1]:.0f}", "sx2": f"{P(S[2])[0]:.0f}", "sy2": f"{P(S[2])[1]:.0f}"}
-page = open("src/chapters/pca.mdx").read()
+page = open("book/chapters/pca.mdx").read()
 assert all(p in page for p in fig.values())
 torch.set_default_dtype(torch.float)
 

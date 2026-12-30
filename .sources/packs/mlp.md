@@ -6,7 +6,7 @@
 
 - Short basics page on the TinyCLIP path. Aim for about 800 words. `src/graph.ts:98` marks the node `full`; the owner's request for a short page wins here. No graph edit is made by this pack.
 - Title "MLPs as learned features". Question "Why add hidden layers to a linear model?"
-- Needs (keep): `matmul`, `shapes`, `linear`. There is no `src/chapters/mlp.mdx` yet and no `mlp` text in `book/exercises/mlp.yaml`, so no section ids to preserve.
+- Needs (keep): `matmul`, `shapes`, `linear`. There is no `book/chapters/mlp.mdx` yet and no `mlp` text in `book/exercises/mlp.yaml`, so no section ids to preserve.
 - Incoming links (keep): `kernels` ("A kernel fixes the features in advance. A network learns them."), `ntk` ("A very wide network under one scaling trains like a kernel method and learns no features."). `kernels.mdx:412` links here.
 - Later users include `backprop`, `activations`, `initialisation`, `residual`, `transformer-mlp`.
 - Boundaries: `transformer-mlp`/`block` own the per-token MLP, width 4d and gating. `initialisation` owns signal and gradient scale with depth. `backprop` owns derivatives. `activations` owns saturation and the choice of activation. `ntk` owns the wide-network limit.

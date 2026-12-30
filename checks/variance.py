@@ -1,4 +1,4 @@
-"""Numbers and derivations in src/chapters/variance.mdx."""
+"""Numbers and derivations in book/chapters/variance.mdx."""
 
 from fractions import Fraction as F
 from itertools import permutations, product

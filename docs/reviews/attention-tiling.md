@@ -8,6 +8,6 @@ Added claims: b_q = M/(8 d_h), b_k = min(b_q, d_h) (our constants, check script)
 
 Unverified (minor): L2 residency is assumed, not measured; no browser render.
 
-Where to look: src/chapters/attention-tiling.mdx, "How the traffic scales with fast memory".
+Where to look: book/chapters/attention-tiling.mdx, "How the traffic scales with fast memory".
 
 Strict review (issue #9, 2026-12-30): repaired chapter links that pointed outside the app.

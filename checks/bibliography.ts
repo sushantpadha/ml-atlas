@@ -472,7 +472,7 @@ function see(
 // does not block a commit.
 const files = git(
   "ls-files",
-  "src/chapters",
+  "book/chapters",
   ".sources/packs",
   "docs/reviews",
   "checks",
@@ -486,12 +486,12 @@ for (const file of files) {
   for (const url of links(text)) {
     const set = see(url);
     if (byId.has(id)) set.add(id);
-    if (file.startsWith("src/chapters/")) {
+    if (file.startsWith("book/chapters/")) {
       const counts = inChapters.get(url) ?? new Map<string, number>();
       inChapters.set(url, counts.set(id, (counts.get(id) ?? 0) + 1));
     }
   }
-  if (file.startsWith("src/chapters/") && byId.has(id)) {
+  if (file.startsWith("book/chapters/") && byId.has(id)) {
     for (const sec of parseChapterSections(text)) {
       for (const url of links(sec.body)) {
         let map = citesByUrl.get(url);
@@ -512,13 +512,13 @@ for (const source of Object.values(ledger as Record<string, LedgerSource>)) {
   see(canonical(source.url), source.title, source.opened, source.authors, source.year);
 }
 
-const written = new Set(files.filter((f) => f.startsWith("src/chapters/")));
+const written = new Set(files.filter((f) => f.startsWith("book/chapters/")));
 for (const node of graph) {
   for (const key of node.sources) {
     const src = (ledger as Record<string, LedgerSource>)[key];
     const url = canonical(src.url);
     const set = see(url);
-    if (written.has(`src/chapters/${node.id}.mdx`)) {
+    if (written.has(`book/chapters/${node.id}.mdx`)) {
       set.add(node.id);
       starting.add(url);
       // A starting source may appear only in the chapter's Sources list.

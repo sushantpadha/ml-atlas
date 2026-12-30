@@ -8,6 +8,6 @@ Added claims: history of capture methods, Tables 1 and 3, the fusion-and-inlinin
 
 Unverified: no GPU kernel was generated or timed. The crossover uses He's per-operation time from an unnamed machine and peak bandwidth, so it is an order of magnitude. The break-even numbers are invented and labelled so. Dynamic-shape behaviour is that of PyTorch 2.15.
 
-Where to look: src/chapters/torch-compile.mdx, sections eager and evidence.
+Where to look: book/chapters/torch-compile.mdx, sections eager and evidence.
 
 Strict review (issue #9, 2026-12-30): no change to the argument.

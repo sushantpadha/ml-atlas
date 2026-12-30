@@ -265,7 +265,7 @@ The limit is $-\tilde v/3$ with $\tilde v=(2.667,-0.333,-2.333)$.
 
 **C.** Convexity of DKD (section 5). **D.** Phuong-Lampert linear result (section 3).
 
-## What must survive from the old chapter (`src/chapters/soft-labels.mdx`)
+## What must survive from the old chapter (`book/chapters/soft-labels.mdx`)
 
 - Section ids: `winner` ("Two teachers, one answer"), `match` ("Match the whole distribution"), `mix` ("Keep the true label"). Titles should become technical, ids stay. New sections get new ids.
 - Figure `figures/soft-labels/wrong-classes.svg` (ours, tracked) with caption naming `checks/soft-labels.py`. The check asserts the SVG byte for byte, the probabilities for $T=1,4$, mass 5% and 43%, gaps 0.041 and 0.106, $H+{\rm KL}$, and the limits. Extend it for new numbers; rerun with `--figures` only if the figure changes.

@@ -1,4 +1,4 @@
-"""Index arithmetic and numbers in src/chapters/cuda-kernel.mdx. CPU only."""
+"""Index arithmetic and numbers in book/chapters/cuda-kernel.mdx. CPU only."""
 import random
 
 def launch(n, T, G):

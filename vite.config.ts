@@ -109,7 +109,7 @@ export default defineConfig({
           id,
         )?.[1];
         if (!kind) return;
-        const chaptersDir = resolve("src/chapters");
+        const chaptersDir = resolve("book/chapters");
         const files = readdirSync(chaptersDir).filter((file) =>
           file.endsWith(".mdx"),
         );

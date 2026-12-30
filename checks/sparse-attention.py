@@ -21,7 +21,7 @@ for _ in range(10):
 assert walk[13].nonzero().flatten().tolist() == [1, 5, 9, 13]
 assert ((local.float() @ local.float()) > 0)[13, 2] == False
 
-page = open("src/chapters/sparse-attention.mdx").read()
+page = open("book/chapters/sparse-attention.mdx").read()
 assert page.count('width="12" height="12"') == (local | long).sum().item()
 assert page.split('opacity="0.35">')[1].split("</g>")[0].count("<rect") == local.sum().item()
 

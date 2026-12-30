@@ -58,6 +58,6 @@ def path(points):
 left = [(p, plain[p][0]) for p in counts if p < 40] + [(39, 100)]
 right = [(41, 100)] + [(p, plain[p][0]) for p in counts if p > 40]
 fig = {"left": path(left), "right": path(right), "ridge": path([(p, ridge[p][0]) for p in counts]), "edge": f"{PX(40):.0f}"}
-page = open("src/chapters/double-descent.mdx").read()
+page = open("book/chapters/double-descent.mdx").read()
 assert all(p in page for p in fig.values())
 torch.set_default_dtype(torch.float)

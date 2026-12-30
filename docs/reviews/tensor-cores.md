@@ -8,6 +8,6 @@ Added claims: V100 as the first tensor cores, operand reuse for M, K, N, the ove
 
 Unverified: the 128 operand count is our model. The whitepaper writes GEMM sizes as m-by-n-by-k, which would make 8x4x8 mean an inner dimension of 8. The chapter keeps inner dimension 4, which matches the 8 by 4 first operand drawn in Figure 8 and the revision question. Worth a second look.
 
-Where to look: src/chapters/tensor-cores.mdx, section operands.
+Where to look: book/chapters/tensor-cores.mdx, section operands.
 
 Strict review (issue #9, 2026-12-30): no change to the argument.

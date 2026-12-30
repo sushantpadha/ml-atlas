@@ -42,7 +42,7 @@ $$
 t\approx\frac{2V}{W}\cdot\frac{N-1}{N}.
 $$
 
-Patarasuk and Yuan prove that no algorithm can do with less traffic per machine. Gradients of $7$ billion weights in bfloat16 fill $14$ GB. On eight H100s with $450$ GB/s that takes $54$ ms.
+[Patarasuk and Yuan](https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf) (2009, section 3) prove that in any all-reduce that does not compress the data, at least one machine must send this many bytes. Gradients of $7$ billion weights in bfloat16 fill $14$ GB. On eight H100s with $450$ GB/s that takes $54$ ms at the peak rate.
 
 ~~~text
 split my vector into N pieces
@@ -75,7 +75,7 @@ You just built two operations and glued them together. The first half leaves eve
 <figcaption>V is the size of the full vector. Entries leave out the factor (N - 1) / N, which is close to one for many GPUs.</figcaption>
 </figure>
 
-Learn to see the halves. Sometimes you need only one. If each GPU updates only its own piece of the weights, the reduce-scatter is all it needs before the update. ZeRO is built on this remark.
+Learn to see the halves. Sometimes you need only one. If each GPU updates only its own piece of the weights, the reduce-scatter is all it needs before the update. [ZeRO](#/zero/middle) does this with the gradients.
 
 The all-to-all is the odd one out. Each GPU has something different for every other GPU, like letters in a sorting office. It sends little, but it needs a direct path between every pair. Inside a server that is available. Across servers the letters all go through the narrow network cards.
 
@@ -85,7 +85,7 @@ They also undo each other during training. The backward pass of an all-gather is
 
 <Section id="wait" title="The slowest one sets the time">
 
-A collective is a meeting. It starts when the last GPU arrives and nobody leaves early. If one GPU gets a longer batch than the others, all of them wait. If one program skips a call that the others make, the job hangs without an error message.
+A collective is a meeting. It starts when the last GPU arrives and nobody leaves early. If one GPU gets a longer batch than the others, all of them wait. If one program skips a call that the others make, they wait for it until a timeout, if one is set, ends the job.
 
 So keep the work equal, make the same calls in the same order everywhere, and overlap the meeting with computation when you can. Some network switches can add up data themselves. In theory that nearly halves an all-reduce. The Scaling Book reports a gain of about $30\%$ in practice.
 

@@ -1,6 +1,6 @@
 // Fails when a chapter link cites no record in book/sources.json, and prints
 // the record to add or the records to choose from. It writes no file.
-import { book, canonicalUrl } from "../src/book";
+import { book, canonicalUrl } from "../src/core/book";
 import { bookFiles, citeSources } from "./citations";
 
 // A first guess at the tag, for the record that the failure prints.

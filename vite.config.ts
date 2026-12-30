@@ -14,7 +14,7 @@ import {
   plansDir,
   readBook,
   sourcesFile,
-} from "./src/book.ts";
+} from "./src/core/book.ts";
 import { defineConfig } from "vite";
 import mdx from "@mdx-js/rollup";
 import math from "remark-math";
@@ -89,11 +89,11 @@ export default defineConfig({
   plugins: [
     offline(),
     {
-      // The browser gets the data of src/book.ts instead of the code that reads it.
+      // The browser gets the data of src/core/book.ts instead of the code that reads it.
       name: "atlas-book",
       enforce: "pre",
       load(id) {
-        if (id !== resolve("src/book.ts")) return;
+        if (id !== resolve("src/core/book.ts")) return;
         const book = readBook();
         // The pages outside the bibliography show only what a plan or an edge names.
         const named = new Set([
@@ -114,7 +114,7 @@ export default defineConfig({
         )
           return;
         const module = this.environment.moduleGraph.getModuleById(
-          resolve("src/book.ts"),
+          resolve("src/core/book.ts"),
         );
         return module && [module];
       },

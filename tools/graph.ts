@@ -8,9 +8,9 @@ import {
   pathTo,
   relations,
   relationKinds,
-} from "../src/graph";
-import { book, edgeKey } from "../src/book";
-import { paths } from "../src/views";
+} from "../src/core/graph";
+import { book, edgeKey } from "../src/core/book";
+import { paths } from "../src/core/paths";
 assert.equal(graph.length, byId.size, "duplicate id");
 const completed = new Set<string>();
 function visit(id: string, stack: string[] = []) {

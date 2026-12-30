@@ -1,0 +1,99 @@
+/* Every colour and font, and the sizes that several views share. No other folder
+ * may hold a colour value: tools/colors.ts checks that.
+ */
+@import "@fontsource/source-serif-4/latin-400.css";
+@import "@fontsource/source-serif-4/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+
+:root {
+  --paper: #f6f3ec;
+  --panel: #eeebe2;
+  --ink: #2d363c;
+  --muted: #565f65;
+  --line: #ddd9ce;
+  --accent: #1d6b66;
+  --link: #41607e;
+  /* 9 distinct non-teal part colors (teal is reserved for the TinyCLIP tour). */
+  --part-0: #3f5f8a;
+  --part-1: #8a611e;
+  --part-2: #9c4430;
+  --part-3: #6b4585;
+  --part-4: #55682a;
+  --part-5: #8c3853;
+  --part-6: #7c4c2d;
+  --part-7: #494b8c;
+  --part-8: #4d5156;
+  /* Exclusive editorial chapter statuses (non-teal; WCAG AA+ in light/dark). */
+  --status-planned-fg: #4b5563;
+  --status-planned-bg: #eceae2;
+  --status-planned-bd: #b8b8ae;
+  --status-planned-dot: #6b7280;
+  --status-drafted-fg: #6f4a16;
+  --status-drafted-bg: #f6ecd7;
+  --status-drafted-bd: #d5b47c;
+  --status-drafted-dot: #a86b1e;
+  --status-reviewed-fg: #1d4e89;
+  --status-reviewed-bg: #e4eef9;
+  --status-reviewed-bd: #7ea3cc;
+  --status-reviewed-dot: #2b6cb0;
+  --status-done-fg: #1b5e38;
+  --status-done-bg: #e2f1e7;
+  --status-done-bd: #6ea884;
+  --status-done-dot: #277a4a;
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: "IBM Plex Sans", sans-serif;
+  --mono: monospace;
+  /* Shared sizes: the header bar and the reading column. */
+  --header-height: 48px;
+  --measure: 74ch;
+  /* Raster figures are drawn for a white page, in both themes. */
+  --figure-paper: #fff;
+  --danger: #b42318;
+  --shadow-dialog: rgb(0 0 0 / 0.28);
+  --shadow-palette: rgb(0 0 0 / 0.35);
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.5 var(--sans);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1c2227;
+  --panel: #252d34;
+  --ink: #ddd9cf;
+  --muted: #a6b0b6;
+  --line: #374149;
+  --accent: #73bdb3;
+  --link: #92b4db;
+  --part-0: #8cb0e0;
+  --part-1: #dbb26b;
+  --part-2: #e08c75;
+  --part-3: #c09ad9;
+  --part-4: #a9be70;
+  --part-5: #db88a3;
+  --part-6: #d39b74;
+  --part-7: #9fa3e3;
+  --part-8: #b6bbc0;
+  --status-planned-fg: #c2ccd4;
+  --status-planned-bg: #262f36;
+  --status-planned-bd: #515e69;
+  --status-planned-dot: #94a3b8;
+  --status-drafted-fg: #e2c287;
+  --status-drafted-bg: #30281c;
+  --status-drafted-bd: #7c643b;
+  --status-drafted-dot: #d6a453;
+  --status-reviewed-fg: #9ebfe4;
+  --status-reviewed-bg: #1d2b3b;
+  --status-reviewed-bd: #4b7099;
+  --status-reviewed-dot: #63a0e6;
+  --status-done-fg: #95cfa8;
+  --status-done-bg: #1b2e25;
+  --status-done-bd: #46785a;
+  --status-done-dot: #5ab87e;
+}
+/* Line figures are drawn in dark ink, so the dark theme inverts them. */
+:root[data-theme="dark"] figure img[src$=".svg"] {
+  background: transparent;
+  filter: invert(0.915) hue-rotate(180deg);
+  border-radius: 4px;
+}

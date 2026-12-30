@@ -1,8 +1,8 @@
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { spawn } from "node:child_process";
-import { book } from "../src/book";
-import { byId } from "../src/graph";
+import { book } from "../src/core/book";
+import { byId } from "../src/core/graph";
 import katex from "katex";
 const python = process.env.AIML_VENV_PATH
   ? process.env.AIML_VENV_PATH + "/bin/python"

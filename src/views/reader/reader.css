@@ -1,0 +1,408 @@
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  color: var(--muted);
+}
+.back-link:hover {
+  color: var(--ink);
+}
+.reader {
+  display: grid;
+  grid-template-columns: 160px minmax(0, var(--measure)) 235px;
+  gap: clamp(24px, 3.2vw, 48px);
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: 48px 3vw;
+  justify-content: center;
+}
+.reader-rail {
+  position: sticky;
+  top: 22px;
+  align-self: start;
+  max-height: calc(100vh - 44px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 8px;
+}
+.chapter-minimap {
+  display: block;
+  flex: 0 0 auto;
+  max-height: 44vh;
+  overflow-y: auto;
+  padding-bottom: 8px;
+  font: 13px/1.4 var(--sans);
+}
+.minimap-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font: 600 13px/1.2 var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.minimap-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.minimap-bar {
+  display: none;
+}
+.minimap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.minimap-list li {
+  margin-bottom: 2px;
+}
+.minimap-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 2px 7px 8px;
+  text-decoration: none;
+  color: var(--muted);
+  border-radius: 2px;
+  box-shadow: inset 2px 0 transparent;
+  transition:
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+.minimap-link:hover,
+.minimap-link:focus-visible {
+  color: var(--ink);
+}
+.minimap-link[aria-current="location"] {
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 2px 0 var(--ink);
+}
+.minimap-num {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  padding-top: 1px;
+}
+.minimap-link[aria-current="location"] .minimap-num {
+  color: var(--ink);
+}
+.minimap-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.minimap-marks {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  padding-top: 1px;
+}
+.minimap-mark {
+  display: inline-flex;
+  align-items: center;
+}
+.minimap-link[aria-current="location"] .minimap-marks {
+  color: var(--ink);
+}
+.reader > aside {
+  position: sticky;
+  top: 22px;
+  align-self: start;
+  max-height: 90vh;
+  overflow: auto;
+  font-size: 14px;
+}
+.reader > article {
+  font: 400 17px/1.64 var(--serif);
+  max-width: var(--measure);
+}
+.reader > article,
+article.page {
+  min-width: 0;
+  padding-bottom: 120px;
+  overflow-wrap: break-word;
+  font-variant-ligatures: common-ligatures;
+}
+.reader > article p {
+  margin-block: 0 1.05em;
+}
+.tick-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 2px;
+  font: 13px var(--sans);
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  transition: color 140ms ease;
+}
+.tick-toggle .sr {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  clip-path: none;
+  cursor: pointer;
+}
+.tick-toggle:hover,
+.tick-toggle.is-checked {
+  color: var(--ink);
+}
+.tick-toggle .sr:focus-visible + .ico {
+  outline: 2px solid color-mix(in srgb, var(--link) 80%, transparent);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+.reader h1 {
+  font-size: clamp(28px, 3.2vw, 44px);
+}
+.reader h1:has(+ .reading-time) {
+  margin-bottom: 0.3em;
+}
+.reading-time {
+  font: 14px var(--sans);
+  color: var(--muted);
+  margin: 0 0 2em;
+}
+@media (max-width: 1050px) {
+  .reader {
+    grid-template-columns: minmax(0, var(--measure)) 215px;
+  }
+  .reader > aside:first-child {
+    position: static;
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 760px) {
+  .reader {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding: 20px 18px 28px;
+  }
+  .reader > aside:first-child {
+    order: 0;
+    margin-bottom: 8px;
+  }
+  .reader-rail {
+    display: contents;
+  }
+  .chapter-minimap {
+    order: 1;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    max-height: none;
+    overflow: visible;
+    margin: 0 0 8px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background: var(--panel);
+  }
+  .minimap-head {
+    display: none;
+  }
+  .minimap-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 0;
+    text-align: left;
+    font: 600 13px/1.3 var(--sans);
+    color: var(--ink);
+  }
+  .minimap-bar:hover,
+  .minimap-bar:focus-visible {
+    background: transparent;
+    box-shadow: none;
+  }
+  .minimap-bar-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .minimap-chevron {
+    flex: 0 0 auto;
+    color: var(--muted);
+    transition: transform 160ms ease;
+  }
+  .chapter-minimap.is-open .minimap-chevron {
+    transform: rotate(180deg);
+  }
+  .minimap-list {
+    display: none;
+    max-height: 55vh;
+    overflow-y: auto;
+    padding: 0 0 8px;
+  }
+  .chapter-minimap.is-open .minimap-list {
+    display: block;
+  }
+  .minimap-link {
+    min-height: 44px;
+    align-items: center;
+    font-size: 14px;
+  }
+  .reader > article {
+    order: 2;
+    font-size: 16px;
+    padding: 20px 0;
+  }
+  .reader .atlas-inline-notes {
+    order: 3;
+  }
+  .reader > aside {
+    position: static;
+    max-height: none;
+    width: 100%;
+  }
+}
+.reader article section {
+  position: relative;
+  margin: 2.4em 0;
+}
+.section-title {
+  padding-right: 24px;
+}
+/* CSS numbers the sections, so copied text, notes and search leave them out. */
+.reader > article {
+  counter-reset: section;
+}
+.reader article section[id] {
+  counter-increment: section;
+  counter-reset: subsection;
+}
+.section-title h2::before {
+  content: counter(section) "\2002";
+  color: var(--muted);
+  font: 400 0.72em/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.reader article section h3 {
+  counter-increment: subsection;
+  font-size: 19px;
+  margin: 1.8em 0 0.4em;
+}
+.reader article section h3::before {
+  content: counter(section) "." counter(subsection) "\2002";
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.section-title h2 {
+  display: inline;
+  color: var(--ink);
+}
+.permalink {
+  position: absolute;
+  right: 0;
+  top: 5px;
+  color: var(--muted);
+  text-decoration: none;
+  opacity: 0;
+  transition:
+    opacity 140ms ease,
+    color 140ms ease;
+}
+section:hover .permalink,
+.permalink:focus-visible {
+  opacity: 1;
+  color: var(--ink);
+}
+@media (hover: none), (max-width: 760px) {
+  .permalink {
+    opacity: 1;
+  }
+}
+@media (max-width: 760px) {
+  .reader > aside:first-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .reader > aside:first-child p {
+    display: none;
+  }
+  .reader article section {
+    margin: 1.6em 0;
+    scroll-margin-top: 58px;
+  }
+}
+.prediction {
+  margin: 30px 0 18px;
+  padding: 20px 22px;
+  background: var(--panel);
+  border-left: 3px solid var(--link);
+}
+.prediction .kicker {
+  margin-bottom: 8px;
+  letter-spacing: 1.5px;
+}
+.prediction p {
+  margin: 8px 0;
+}
+.prediction summary,
+.recall a {
+  color: var(--link);
+  font: 15px var(--sans);
+}
+.recall ul {
+  padding-left: 22px;
+}
+.recall li {
+  margin: 12px 0;
+}
+@media (max-width: 760px) {
+  .reader > aside:first-child > a {
+    padding-block: 11px;
+  }
+  .tick-toggle {
+    min-height: 44px;
+  }
+  .section-title {
+    padding-block: 9px;
+  }
+  .permalink {
+    top: 0;
+    padding: 8px 0 8px 16px;
+  }
+}
+@media (min-width: 761px) {
+  .reader {
+    gap: 3vw;
+    padding-top: 32px;
+  }
+  .reader > aside {
+    font-size: 13px;
+  }
+  .reader-rail {
+    padding-left: 14px;
+  }
+  .atlas-inline-notes h2 {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .minimap-link,
+  .minimap-chevron {
+    transition: none;
+  }
+}

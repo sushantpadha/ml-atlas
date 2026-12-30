@@ -1,0 +1,90 @@
+/* Chapter editorial status badges, dots, legend, and planned callout */
+.chapter-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 18px;
+}
+.chapter-meta-row .kicker {
+  margin-bottom: 0;
+}
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--status-planned-bd);
+  background: var(--status-planned-bg);
+  color: var(--status-planned-fg);
+  font: 600 13px/1.3 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.status-badge.is-compact {
+  padding: 1px 7px;
+  gap: 5px;
+  font-size: 13px;
+}
+.status-badge.status-drafted {
+  --status-dot-color: var(--status-drafted-dot);
+  color: var(--status-drafted-fg);
+  background: var(--status-drafted-bg);
+  border-color: var(--status-drafted-bd);
+  border-style: dashed;
+}
+.status-badge.status-planned {
+  --status-dot-color: var(--status-planned-dot);
+  color: var(--status-planned-fg);
+  background: var(--status-planned-bg);
+  border-color: var(--status-planned-bd);
+  border-style: dashed;
+}
+.status-badge.status-reviewed {
+  --status-dot-color: var(--status-reviewed-dot);
+  color: var(--status-reviewed-fg);
+  background: var(--status-reviewed-bg);
+  border-color: var(--status-reviewed-bd);
+}
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--status-dot-color, var(--status-planned-dot));
+  vertical-align: middle;
+}
+.status-dot-planned {
+  background: var(--status-planned-dot);
+}
+.status-dot-drafted {
+  background: var(--status-drafted-dot);
+}
+.status-dot-reviewed {
+  background: var(--status-reviewed-dot);
+}
+.status-dot-done {
+  background: var(--status-done-dot);
+}
+.status-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 12px;
+  padding-top: 6px;
+}
+.status-legend small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.chapter-meta-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}

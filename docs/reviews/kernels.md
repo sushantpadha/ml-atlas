@@ -11,3 +11,5 @@ Only the abstract of Argyriou et al. was read. Not opened or verified: Aronszajn
 Figures (`public/figures/kernels/`):
 
 - `kernel-pca.webp`: https://www.mlpack.org/papers/kpca.pdf, licence unknown.
+
+Strict review (issue #9, 2026-12-30): meets the bar. Recomputed the three-item table, both ridge examples, the indefinite case and the closure rules by hand. The only change is one symbol: the polynomial degree was p in the text and q in the table, and is now p.

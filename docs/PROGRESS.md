@@ -57,7 +57,7 @@ Softmax regression | 22 | drafted | :/Integrate the first survey batch for TinyC
 Discriminative and generative models |  | drafted | :/Guess a late ferry by two roads and race them on little data
 Naive Bayes |  | drafted | :/Add up the evidence of single words and see it counted twice
 Gaussian discriminant analysis |  | drafted | :/Draw a bell for each class and find a straight border
-SVMs and margins |  | done | :/Derive the SVM margin from the distance between class hulls
+SVMs and margins |  | reviewed | :/Derive the SVM margin from the distance between class hulls
 Kernels | 23 | done | :/Complete the kernels survey chapter
 Kernel approximation |  | done | :/Complete the kernel approximation and tangent kernel chapters
 Neural tangent kernels |  | done | :/Complete the kernel approximation and tangent kernel chapters

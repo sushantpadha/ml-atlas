@@ -1445,7 +1445,7 @@ export const revision: Record<string, Review> = {
       ],
       [
         "price",
-        "The fixed store costs sharpness and capacity. Its weights have rank at most the feature count.",
+        "The fixed store costs sharpness and capacity. Without a mask the weights have rank at most the feature count, and a causal store separates at most that many keys.",
       ],
     ],
   },

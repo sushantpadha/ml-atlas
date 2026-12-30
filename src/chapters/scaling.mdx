@@ -4,7 +4,7 @@ A softmax reads differences between scores, and a dot product of width $d_h$ add
 
 <Section id="vote" title="Score gaps and the width of a head">
 
-In <Link id="attention" />, a query scores the keys with dot products, a softmax turns the scores into weights $a_j$, and the output is the weighted average of the values. The weights depend on the scores only through their differences, since $a_i/a_j=e^{s_i-s_j}$. A gap of 1 between two scores therefore means a ratio of 2.7, and a gap of 8 a ratio of 2,981. The size of a typical gap decides whether the output is an average or a copy of one value.
+Attention scores a query against each key with a dot product, turns the scores into weights $a_j$ with a softmax, and returns the weighted average of the values, as <Link id="attention" /> derives. The weights depend on the scores only through their differences, since $a_i/a_j=e^{s_i-s_j}$. A gap of 1 between two scores therefore means a ratio of 2.7, and a gap of 8 a ratio of 2,981. The size of a typical gap decides whether the output is an average or a copy of one value.
 
 A dot product $q^\top k=\sum_i q_ik_i$ has one term per coordinate. If we widen the head and leave the distribution of each coordinate alone, the sum has more terms and its fluctuations grow, even when the query and keys are unrelated. The slider shows three keys whose adjacent gaps equal the standard deviation $\sqrt{d_h}$ of such a noise score. Before you move it, predict whether the winning key changes.
 

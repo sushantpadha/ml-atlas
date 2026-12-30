@@ -7,3 +7,5 @@ Opus caught the reversed line styles in figure 2. I inspected the crop, correcte
 [Support-Vector Networks](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf) supplies figures 2, 5 and 7 on printed pages 275, 286 and 289. The PDF credits copyright to Kluwer Academic Publishers, 1995. No open reuse licence appears in this copy. These crops are for private review. The coordinate plot is ours.
 
 The Sonnet dossier flagged contradictory USPS separability claims. I checked p. 149 of Boser et al. and p. 288 of Cortes and Vapnik and left the discrepancy open. I found no controlled hard versus soft comparison in either. I checked the built chapter at 390 and 1440 pixels and split two wide equations.
+
+Strict review (issue #9, 2026-12-30): meets the bar for argument and history. Added a core statement and the questions the chapter answers, and replaced loose titles with technical ones. The conditional label probability is now pi, since eta is the step size in the same chapter. Status moved from done to reviewed, because the text changed.

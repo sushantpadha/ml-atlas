@@ -5,3 +5,5 @@ PASS: Tier standard. Split from `kernels`, whose section on approximation Opus h
 Bounds (2) and (4) are standard linear algebra and are not claimed as ours.
 
 Figure: `public/figures/kernels/random-fourier.webp`, https://people.eecs.berkeley.edu/~brecht/papers/07.rah.rec.nips.pdf, licence unknown.
+
+Strict review (issue #9, 2026-12-30): meets the bar, unchanged. Rederived bounds (2) and (4) and the exponent n^(-1/4) for one kernel value.

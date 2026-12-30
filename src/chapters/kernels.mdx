@@ -73,9 +73,9 @@ The factor $\sqrt2$ appears because the coefficient $2$ of the cross term has to
 
 The same expansion works for any degree $p$. For inputs in $\mathbb R^d$, the features of $(x^\top z)^p$ are the monomials of degree $p$, of which there are $\binom{d+p-1}{p}$ distinct ones, whereas the kernel costs one dot product in $\mathbb R^d$ and one power. For $16\times16$ images and $p=5$ this is a comparison between about $9.5\times10^9$ features and $256$ multiplications. If the lower degrees are wanted as well, one uses $(1+x^\top z)^p$. To see that this contains them, append a coordinate equal to $1$ to each input and apply the previous count in dimension $d+1$. Boser and coauthors cite Poggio (1975) for this polynomial identity.
 
-It remains to ask whether such a large feature space is useful, since a model with $10^{10}$ features might simply overfit. Boser, Guyon and Vapnik tested polynomial degrees $q$ from $1$ to $5$ on $16\times16$ images of digits, with $7{,}300$ training and $2{,}000$ test images.
+It remains to ask whether such a large feature space is useful, since a model with $10^{10}$ features might simply overfit. Boser, Guyon and Vapnik tested polynomial degrees $p$ from $1$ to $5$ on $16\times16$ images of digits, with $7{,}300$ training and $2{,}000$ test images.
 
-| Degree $q$ | 1 | 2 | 3 | 4 | 5 |
+| Degree $p$ | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
 | Test error | 10.5% | 5.8% | 5.2% | 4.9% | 5.2% |
 | Mean support patterns per classifier | 97 | 89 | 79 | 72 | 69 |

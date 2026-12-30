@@ -1,6 +1,6 @@
 A separating hyperplane can classify every training point correctly and still change its prediction under an arbitrarily small displacement of one point. The hard-margin support vector machine maximises the common radius of perturbations that preserve the labels. We prove that this radius is half the distance between the convex hulls of the two classes, and use the proof to identify the examples that determine the classifier. A single observation can reduce that distance to zero. The soft margin lets us decide how much separation to give up to accommodate it.
 
-<Section id="channel" title="Which separating hyperplane?">
+<Section id="channel" title="The margin as a robustness radius">
 
 Suppose two classes of training points in $\mathbb R^d$ are linearly separable. Infinitely many hyperplanes $w^\top x+b=0$ then classify them perfectly, so the training error cannot choose between them. Robustness can. If an input may be perturbed by any $\delta$ with $\lVert\delta\rVert\lt r$, a correctly classified $x_i$ keeps its label for every such $\delta$ exactly when its distance to the hyperplane is at least $r$. With labels $y_i=\pm1$, the largest perturbation radius that all the training points tolerate is therefore the smallest of these distances,
 
@@ -11,6 +11,10 @@ $$
 which is called the margin. A hard-margin support vector machine chooses the hyperplane that maximises it. Only points that attain the minimum at the optimum can determine the solution. Removing any other point leaves it unchanged. We will prove this last assertion, which is less obvious than it sounds. Once we remove a point, the hyperplane is free to rotate.
 
 Here and below both classes occur, the sample is finite and the norm is Euclidean. Write $s(x)=w^\top x+b$ for the score, with $w\ne0$. To check the distance formula, ask how much a displacement of length $r$ can reduce the signed score $y_i s(x_i)$. By Cauchy-Schwarz the reduction is at most $r\lVert w\rVert$, attained in the direction $-y_i w$. The quotient above is the length needed to reduce the score to zero. We used an open ball to avoid having to classify a tie.
+
+> **The maximum-margin principle.** Among the hyperplanes that separate two classes, choose the one whose smallest distance to a training point is largest. That distance is half the distance between the convex hulls of the classes.
+
+Which observations determine this hyperplane, how can it be found when no hyperplane separates the classes, and what does a wide margin on the training set say about new examples?
 
 ### From the 1960s to 1995
 
@@ -82,7 +86,7 @@ If every constraint were strict we could scale down further. The squared norm fa
 
 </Section>
 
-<Section id="support" title="What a support vector certifies">
+<Section id="support" title="Support vectors and a certificate of optimality">
 
 Write $p$ and $m$ as convex combinations of their respective observations. A positive point contributing to $p$ must score exactly one, since the average is one and each score is at least one. The analogous statement holds for $m$. Multiplying the averaging weights in each class by $2/D^2$ gives nonnegative coefficients $\alpha_i$ with
 
@@ -112,7 +116,7 @@ For independent, identically distributed draws from a strictly separable populat
 
 </Section>
 
-<Section id="soft" title="What one violation costs">
+<Section id="soft" title="The soft margin and the hinge loss">
 
 Add a positive observation at $(1.5,1.5)$. The old score there is $-0.5$. The new closest pair is this point and $(1,1)$, so (1) cuts the margin to $\sqrt2/4$, a quarter of its old value. Move the new observation onto $(1,1)$ and the constraints contradict one another. Both difficulties arise because an observation of uncertain reliability has the power to exclude every separator that misclassifies it.
 
@@ -204,9 +208,7 @@ For $n$ points a stored matrix of all such similarities takes $n^2$ entries. At 
 
 </Section>
 
-<Section id="today" title="What separation predicts and what it misses">
-
-### Handwritten digits
+<Section id="today" title="Evidence on handwritten digits">
 
 The expansion shows that raising the polynomial degree need not increase the number of terms in the classifier in proportion to the number of features. Whether the fit stays sparse, and whether the added features help, are empirical questions. [Cortes and Vapnik (1995), table 2](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=16) trained ten classifiers on preprocessed US Postal Service digits, one digit against the rest, and predicted the digit with the highest score. Their [appendix A.2, p. 295](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=23) specifies the square of total slack for the experiments. The results test the choice of kernel under that penalty. They do not compare penalties.
 
@@ -243,13 +245,13 @@ For comparison, in a softmax over a positive pair and several negative pairs, ea
 
 ### Units and calibration
 
-There is a statistical reason to distrust a probability reading of the score. Temporarily allow a separate score $s$ at each input and drop the norm penalty. If $\eta$ is the conditional probability of the positive label at this input, the conditional expected hinge loss is
+There is a statistical reason to distrust a probability reading of the score. Temporarily allow a separate score $s$ at each input and drop the norm penalty. If $\pi$ is the conditional probability of the positive label at this input, the conditional expected hinge loss is
 
 $$
-\eta[1-s]_+ +(1-\eta)[1+s]_+ .
+\pi[1-s]_+ +(1-\pi)[1+s]_+ .
 $$
 
-On $[-1,1]$ this is a line of slope $1-2\eta$. Outside the interval moving back towards it cannot increase the loss. Thus for $0\lt\eta\lt1$ the best score is one whenever $\eta>1/2$ and minus one whenever $\eta\lt1/2$. At equality the entire interval minimises the risk. The best value is $2\min(\eta,1-\eta)$. At the extremes $\eta=0,1$ an entire outward ray is optimal.
+On $[-1,1]$ this is a line of slope $1-2\pi$. Outside the interval moving back towards it cannot increase the loss. Thus for $0\lt\pi\lt1$ the best score is one whenever $\pi>1/2$ and minus one whenever $\pi\lt1/2$. At equality the entire interval minimises the risk. The best value is $2\min(\pi,1-\pi)$. At the extremes $\pi=0,1$ an entire outward ray is optimal.
 
 Our calculation explains what the hinge retains about the population. A probability of $0.51$ and one of $0.99$ give precisely the same preferred score. A fitted linear model couples the scores through shared coefficients and regularisation, so it can easily return a score of two, but this supplies no probability scale.
 

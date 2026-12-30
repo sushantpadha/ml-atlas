@@ -49,7 +49,7 @@ $$
 
 A change of $x$ along $\mathbf 1$ moves the mean, which is subtracted, and a change along $\hat x$ alters only the spread, which is divided out. The remaining $d-2$ directions are multiplied by $1/\sigma$. For $d=2$ no direction remains, so no gradient passes.
 
-With $\epsilon>0$, put $s=\sqrt{\sigma^2+\epsilon}$ and $\hat x=(x-\mu\mathbf 1)/s$. The same differentiation as in <Link id="batchnorm">batch normalisation</Link>, over features in place of examples, gives $J=(I-\mathbf 1\mathbf 1^\top/d-\hat x\hat x^\top/d)/s$. The direction $\mathbf 1$ is still removed exactly. The direction $\hat x$ now has eigenvalue $\epsilon/s^3$, smaller than $1/s$ by the factor $\epsilon/(\sigma^2+\epsilon)$ but not zero. For $d\ge3$ the spectral norm of $J$ is $1/s$.
+With $\epsilon>0$, put $s=\sqrt{\sigma^2+\epsilon}$ and $\hat x=(x-\mu\mathbf 1)/s$. Since $s^2=\lVert Px\rVert^2/d+\epsilon$, a change $dx$ moves $s$ by $ds=\hat x^\top dx/d$, and differentiating $\hat x=Px/s$ gives $d\hat x=(P\,dx-\hat x\,ds)/s$. Hence $J=(P-\hat x\hat x^\top/d)/s$. The direction $\mathbf 1$ is still removed exactly. The direction $\hat x$ now has eigenvalue $\epsilon/s^3$, smaller than $1/s$ by the factor $\epsilon/(\sigma^2+\epsilon)$ but not zero. For $d\ge3$ the spectral norm of $J$ is $1/s$.
 
 Now let $q=\partial\mathcal L/\partial y$ be the gradient arriving at the output $y=g\odot\hat x+\beta$, and $p=g\odot q$. The symmetry of $J$ gives
 
@@ -105,7 +105,7 @@ $$
 \langle W,\nabla_W\mathcal L\rangle=0,\qquad(\nabla_W\mathcal L)\,\mathbf 1=0,
 $$
 
-where $\langle\cdot,\cdot\rangle$ sums the entrywise products. In the example with $q=(1,0,0)$, the three columns have $w_k^\top\nabla_{w_k}\mathcal L$ of about $(0.176,-0.441,0.265)$. Only their sum vanishes. A plain gradient step is thus orthogonal to $W$ as a whole, so $\lVert W\rVert_F$ cannot decrease, and the direction of the matrix turns more slowly as its norm grows. This is the effective step size of <Link id="batchnorm">batch normalisation</Link>, applied to one matrix instead of to each neuron. Momentum, adaptive optimisers and weight decay change this law.
+where $\langle\cdot,\cdot\rangle$ sums the entrywise products. In the example with $q=(1,0,0)$, the three columns have $w_k^\top\nabla_{w_k}\mathcal L$ of about $(0.176,-0.441,0.265)$. Only their sum vanishes. A plain gradient step is thus orthogonal to $W$ as a whole, so $\lVert W\rVert_F$ cannot decrease, and the direction of the matrix turns more slowly as its norm grows. The reason is that $\nabla\mathcal L(aW)=\nabla\mathcal L(W)/a$, so the same step, divided by the norm, turns the direction of $W$ as a step of size about $\eta/\lVert W\rVert_F^2$ would turn a matrix of unit norm, where $\eta$ is the learning rate. This is the effective step size of <Link id="batchnorm">batch normalisation</Link>, applied to one matrix instead of to each neuron. Momentum, adaptive optimisers and weight decay change this law.
 
 The constant $\epsilon$ weakens the scale identity to
 
@@ -127,7 +127,7 @@ The matrices that write into the stream are invariant together. Call these the *
 
 *Proof.* The embeddings make the initial stream $a$ times as large. Suppose the stream before some sublayer is $a$ times the original. Its norm returns the original normalised copy, so the computation inside the sublayer is unchanged up to its output matrix, and the sublayer writes $a$ times its old update. The sum is again $a$ times the original. By induction this holds at the end, where the final norm removes $a$. $\square$
 
-Differentiating at $a=1$ gives $\sum_{\theta}\langle\theta,\nabla_\theta\mathcal L\rangle=0$ over the writers $\theta$, although each term alone is generally nonzero. A shift has a stronger form. Adding the same constant to all $d$ output features of any one writer adds a constant vector to the stream, which every later norm removes for every $\epsilon$. Hence $(\nabla_\theta\mathcal L)\mathbf 1=0$ for each output matrix $\theta$, with features along its columns.
+Differentiating at $a=1$ gives $\sum_{\theta}\langle\theta,\nabla_\theta\mathcal L\rangle=0$ over the writers $\theta$, although each term alone is generally nonzero. A shift has a stronger form. With the head still untied, adding the same constant to all $d$ output features of any one writer adds a constant vector to the stream, which every later norm removes for every $\epsilon$. Hence $(\nabla_\theta\mathcal L)\mathbf 1=0$ for each output matrix $\theta$, with features along its columns.
 
 The conditions matter. A tied head is scaled along with the embedding, so the logits change. A fixed sinusoidal position vector added to the stream does not scale and breaks the argument too. With $\epsilon=10^{-5}$ the symmetry is approximate while the stream's variance is large beside $\epsilon$, and fails when it is not. In a small random two-layer model of ours, $a=10$ changed the logits by less than $10^{-3}$, while $a=10^{-3}$ changed them by more than $1$.
 
@@ -137,7 +137,7 @@ The proposition also shows what the norm does not control. It normalises the cop
 
 <Section id="values" title="Effect on activation values">
 
-Within one token and one forward pass, $\hat x_k=(x_k-\mu)/s$ is a line in $x_k$ with slope $1/s$. Is layer normalisation then a linear rescaling? It is not, because $\mu$ and $s$ are functions of $x$. As a map it is nonlinear, and across tokens the slopes differ. A token with a small spread is magnified and a token with a large spread is compressed.
+Within one token and one forward pass, $\hat x_k=(x_k-\mu)/s$ is a line in $x_k$ with slope $1/s$. Is layer normalisation then a linear rescaling? It is not, because $\mu$ and $s$ are functions of $x$. As a map it is nonlinear, and across tokens the slopes differ. A token with a small spread therefore gets a steeper line than a token with a large one.
 
 <figure>
 <img src="figures/layernorm/token-lines.webp" alt="Two scatter plots of layer norm output against input in a vision transformer. Points of one colour, from one token, lie on a line, and the pooled points form an S shape." />
@@ -154,7 +154,7 @@ For each token the output also forgets $\mu$ and, up to $\epsilon$, $\sigma$. Tw
 
 Nor is the layer indispensable in transformers. [Zhu et al. (2025)](https://arxiv.org/pdf/2503.10622) replaced it by $\gamma\odot\tanh(\alpha x)+\beta$, with learned $\alpha,\gamma,\beta$, imitating the S-shaped curve above. A ViT-B reached $82.5\%$ on ImageNet against $82.3\%$ with layer norm, and training diverged when the $\tanh$ was replaced by the identity. This shows that for those models and recipes a fixed squashing function can take the norm's place. It does not show which property of layer norm mattered, or that the replacement works elsewhere.
 
-Layer normalisation also does not prevent the rows of an attention stack from collapsing together, as <Link id="block">the block</Link> discusses. Why normalisation speeds optimisation is still disputed, and most of the tests of competing explanations used batch normalisation on image classifiers.
+[Dong, Cordonnier and Loukas](https://arxiv.org/pdf/2103.03404#page=7) argue that layer normalisation also does not prevent the rows of an attention stack from collapsing together, since on a given input it acts as an affine map of the features, as <Link id="block">the block</Link> discusses. Why normalisation speeds optimisation is still disputed. For batch normalisation, [Santurkar et al. (2018)](https://arxiv.org/pdf/1805.11604) argue against its inventors' explanation, a reduced shift of each layer's input distribution, and propose that it makes the loss smoother.
 
 ### Check yourself
 

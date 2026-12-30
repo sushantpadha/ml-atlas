@@ -64,6 +64,10 @@ assert Wp.grad.sum(1).abs().max() < 1e-12
 columns = (Wp.grad * W).sum(0)
 assert columns.numpy().round(3).tolist() == [0.176, -0.441, 0.265]
 
+W3 = (3 * W).requires_grad_()
+ln(x @ W3).dot(q).backward()
+torch.testing.assert_close(W3.grad, Wp.grad / 3)
+
 # Two-layer pre-LN stack: scale or shift every writer to the residual stream.
 d, n = 6, 4
 
@@ -96,6 +100,8 @@ assert (run(p, a=10., only=True) - base).abs().max() > .1
 assert (run(p, a=10., tied=True) - run(p, tied=True)).abs().max() > 1
 for a, eps in [(10., 1e-5), (1e-3, 1e-5)]:
     print(a, eps, (run(p, a=a, eps=eps) - run(p, eps=eps)).abs().max().item())
+assert (run(p, a=10., eps=1e-5) - run(p, eps=1e-5)).abs().max() < 1e-3
+assert (run(p, a=1e-3, eps=1e-5) - run(p, eps=1e-5)).abs().max() > 1
 
 m = torch.nn.LayerNorm(8)
 assert sum(t.numel() for t in m.parameters()) == 16 and m.eps == 1e-5

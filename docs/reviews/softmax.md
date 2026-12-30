@@ -1,15 +1,17 @@
-DRAFTED: expanded survey, tier full. Independent proof review is pending.
+PASS. Every remaining claim is supported or listed below as minor and unverified.
 
-The worktree passed `npm run check`. Numerical checks on CPU cover the ferry example, the log-partition gradient and Hessian, the sharp binary curvature bound, shifted logits, and the sampled gradient under uniform and model proposals. The existing section IDs and ferry figure remain in place.
+Checked: the theorems, appendices and worked numbers were rederived, and `checks/softmax.py` passes on CPU. Cited numbers, quotations and theorem conditions were searched in the extracted sources. D2L and the Maddison, Wainwright-Jordan and Kanai papers were opened online. Sampled-softmax, neural-collapse, label-smoothing and unargmaxable figures were compared with their captions.
 
-Figure credits and source links are in the captions. Reuse permissions remain unchecked for these five crops.
+Fixed:
+- Yang et al. controlled for added computation with a mixture of contexts, which the chapter said they had not. Their hypothesis is "difficult (if possible)" to prove, not impossible.
+- Blanc and Rendle's "more samples do not help" is about convergence speed.
+- Hui and Belkin also changed the learning rate.
+- CLIP normalises both sides and applies a learned temperature.
+- D2L no longer numbers the softmax section 4.1.
+- Soudry's iteration index no longer reuses `t`, the target.
 
-- [Unargmaxable classes](https://arxiv.org/pdf/2203.06462), Grivas, Bogoychev and Lopez, Figure 1.
-- [Sampled-softmax bias](https://arxiv.org/pdf/1712.00527), Blanc and Rendle, Figure 4.
-- [Label smoothing](https://arxiv.org/pdf/1906.02629), Müller, Kornblith and Hinton, Figure 1.
-- [Neural collapse](https://arxiv.org/pdf/2008.08186), Papyan, Han and Donoho, Figure 1.
-- [ReLU regions](https://arxiv.org/pdf/1812.05720), Hein, Andriushchenko and Bitterwolf, Figure 1.
+Added claims: the mixture-of-contexts perplexities, 57.55 and 65.98 (Yang et al., table 5).
 
-The chronology and empirical numbers use the citations in the source pack. The originals behind the secondary history citations have yet to be opened. The published proofs for the separable-data limit, sampled-softmax converse, and far-field confidence are cited and still await independent review.
+Unverified, minor: Thurstone, Marschak, Luce, Cox and Theil are reported through McFadden and Cramer. The published proofs behind Soudry, Zhu, Hein, Demeter and the Blanc-Rendle converse were not checked. The ReLU-regions figure was not reopened. Figure reuse licences remain unchecked.
 
-For batch integration, keep the existing revision entry and graph links. Append survey sources to the shared ledger and chapter source list, prioritising Blanchard et al. (stable evaluation), Blanc and Rendle (sampled softmax), and Yang et al. (output rank). Browser layout is checked on the integrated batch.
+Where to look: the rank section, and the shared ledger, which lacks most of the chapter's cited works.

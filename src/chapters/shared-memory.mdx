@@ -4,7 +4,7 @@ A device kernel that reads the same word from global memory in many threads pays
 
 Take a moving sum over an array. Output $y_i$ is the sum of $x_{i-r},\dots,x_{i+r}$, with entries outside the array taken as zero, and the natural <Link id="cuda-kernel">kernel</Link> gives each output to one thread. With $r=8$ each thread reads $17$ words. Its neighbour, computing $y_{i+1}$, reads $16$ of the same words again.
 
-For $n$ outputs the threads request about $(2r+1)n$ words of global memory, although the input holds only $n$. The <Link id="memory">memory hierarchy</Link> makes this costly, since on a V100 Jia and colleagues measured about $375$ cycles for a device memory load against $19$ for shared memory ([Jia et al. 2018](https://arxiv.org/pdf/1804.06826)). Registers cannot help, because a register belongs to one thread and the reuse here is between threads.
+For $n$ outputs the threads request about $(2r+1)n$ words of global memory, although the input holds only $n$. The <Link id="memory">memory hierarchy</Link> makes this costly, since on a V100 Jia and colleagues measured about $375$ cycles for a global load that missed L2 and hit in the TLB, and $19$ cycles for a shared-memory load ([Jia et al. 2018](https://arxiv.org/pdf/1804.06826)). A thread cannot directly read another thread's registers.
 
 > **Shared memory.** An array declared `__shared__` has one copy per thread block, which every thread of that block can read and write. It saves traffic when the block reads each staged word more often than once.
 
@@ -26,11 +26,11 @@ For $r=8$ and $g=256$ a block loads $272$ words, which is $1088$ bytes, and $R=1
 
 These are requests from the block. Some of the repeated reads in the first kernel would have hit a cache, so the fall in device memory traffic, and in run time, can be much smaller than $R$. Time both before concluding anything.
 
-The copy itself is shared among the threads. Thread $t$ loads word $t$ of the staged range, and the first $2r$ threads load a second word, so neighbouring lanes read neighbouring addresses and their <Link id="coalescing">accesses coalesce</Link>.
+The copy itself is shared among the threads. Thread $t$ loads word $t$ of the staged range, and, for $2r\le g$, the first $2r$ threads load a second word, so neighbouring lanes read neighbouring addresses and their addresses can be <Link id="coalescing">coalesced into memory transactions</Link>. An unaligned starting address can require an extra transaction.
 
 ~~~text
 each block, outputs start .. start+g-1:
-    thread t: copy x[start - r + i] to s[i]   # i = t, t+g, ...
+    thread t: copy x[start - r + i] to s[i]   # i = t, t+g, ...; zero outside x
     barrier                                   # all copies are visible
     thread t: y[start + t] = s[t] + ... + s[t + 2r]
 ~~~
@@ -40,7 +40,8 @@ each block, outputs start .. start+g-1:
 The kernel in CUDA C++. Nobody has compiled or run it.
 
 ~~~cpp
-// UNTESTED GPU CODE. n is a multiple of G, and 2 * R <= G.
+// UNTESTED GPU CODE. n is a positive multiple of G.
+// Launch n / G blocks of G threads in one dimension.
 constexpr int G = 256, R = 8;
 __global__ void moving_sum(const float* x, float* y, int n) {
   __shared__ float s[G + 2 * R];
@@ -69,7 +70,7 @@ Nothing. R = g/g = 1, so each word is loaded once either way, and staging adds a
 
 <Section id="capacity" title="The copy has to fit">
 
-A variable declared as `__shared__ float s[272]` has a size fixed at compile time. For a size chosen at launch, declare `extern __shared__ float s[];` and pass the number of bytes per block as the third launch argument ([CUDA Programming Guide, writing kernels](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html)). The contents cannot be initialised in the declaration and last no longer than the kernel.
+A variable declared as `__shared__ float s[272]` has a size fixed at compile time. For a size chosen at launch, declare `extern __shared__ float s[];` and pass the number of bytes per block as the third launch argument ([CUDA Programming Guide, writing kernels](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html)). The contents cannot be initialised in the declaration and last for the lifetime of the block.
 
 Space is scarce. On compute capability 8.0, the A100's, a block may use up to $163$ KB, but anything above $48$ KB requires dynamic allocation and an explicit opt-in ([compute capabilities](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html)). Resident blocks divide the SM's supply between them, so a larger tile can leave fewer warps resident and lower the <Link id="occupancy">occupancy</Link>.
 
@@ -81,7 +82,7 @@ A <Link id="gpu-tiled-matmul">tiled matrix product</Link> makes the trade visibl
 
 On-chip does not mean that every access pattern is equally fast. Shared memory is split into $32$ banks, each serving one $32$-bit word per cycle, and requests from a warp for different words in one bank are served one after another ([CUDA Best Practices Guide](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-best-practices-guide/index.html)). Threads that read the same word receive it together.
 
-Model word $i$ as lying in bank $i \bmod 32$, and let lane $k$ of a warp read word $ks$, for a stride $s\ge1$. The number of passes is the largest number of distinct words that fall in one bank. Two lanes $k$ and $k'$ collide when $32$ divides $(k-k')s$, that is, when $32/\gcd(s,32)$ divides $k-k'$. So each occupied bank holds
+Model word $i$ as lying in bank $i \bmod 32$, and let lane $k$ of a warp read word $ks$, for an integer stride $s\ge1$. The number of passes is the largest number of distinct words that fall in one bank. Two lanes $k$ and $k'$ collide when $32$ divides $(k-k')s$, that is, when $32/\gcd(s,32)$ divides $k-k'$. So each occupied bank holds
 
 $$
 \gcd(s,32)
@@ -95,7 +96,7 @@ The repair is to change the addresses while keeping the data. Declare `a[32][33]
 
 <Section id="limits" title="Where staging stops paying">
 
-Shared memory is scoped to a block. Two blocks that need the same border both load it, and no `__shared__` array carries a value from one block to another. It also pays nothing when the block has no reuse, when the tile does not fit, or when a cache already serves the repeats at little cost. The counts above are of words requested; only a measurement on the target GPU gives the time.
+Shared memory is scoped to a block. Two blocks that need the same border both load it, and the per-block staging scheme above does not share loaded values between blocks. It also pays nothing when the block has no reuse, when the tile does not fit, or when the staging overhead exceeds the cost of serving the repeats from cache. The counts above are of words requested; only a measurement on the target GPU gives the time.
 
 Shared memory answers where the block keeps the copy. It leaves open when a thread may safely read it, or overwrite it with the next tile.
 

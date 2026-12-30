@@ -3,7 +3,7 @@ import rawEntries from "../book/glossary.json";
 import occurrences from "virtual:glossary";
 import { byId, parts } from "./graph";
 import { IconSearch } from "./icons";
-import type { GlossaryEntry } from "../glossary-hits";
+import type { GlossaryEntry } from "../tools/glossary-hits";
 
 const entries: GlossaryEntry[] = rawEntries;
 

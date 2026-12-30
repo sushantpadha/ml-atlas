@@ -48,7 +48,7 @@ Core statement candidate: *The current batch serves as the class list. A student
 
 ## 2. What must survive from the old chapters
 
-No interactive figure in any of the five. `book/exercises/affinity.yaml` and `checks/browser.mjs` have no entry for them. All five have a script in `checks/` that asserts numbers and, where it draws one, an SVG byte for byte.
+No interactive figure in any of the five. `book/exercises/affinity.yaml` and `tools/browser.mjs` have no entry for them. All five have a script in `checks/` that asserts numbers and, where it draws one, an SVG byte for byte.
 
 | Chapter | Section ids | Figures | Script |
 | --- | --- | --- | --- |

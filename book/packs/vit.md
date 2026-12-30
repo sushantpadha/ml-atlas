@@ -333,7 +333,7 @@ The ViT paper's 2-4× advantage was against BiT ResNets, an older ConvNet; ConvN
 - **Keep:** the static SVG shapes figure (224 → 196×768 → 197×768 → 12 blocks → 1000; may stay beside `vit-model.webp`), the 12d² estimate, 86M, 197 and 577 rows and the factor 8.6, B/16 vs B/32 factor 15.5, the Check yourself items (no position table; read a patch row instead; B/32 speed; no causal mask), CLIP's extra layer norm, TinyCLIP's 197 rows × 768.
 - **Old code sample** `x = blocks(x)` pseudocode: it has no block internals and no head reshape; it may stay as is.
 - **Fix in the old text:** "With 14 to 300 million images the order changes" (at 14M ViT roughly matches BiT; it leads at JFT scale); "Attention then treats every pair of patches alike" (alike up to what contents and position vectors say).
-- Browser tests: no `vit`-specific string found by grep in `checks/*.mjs` or `book/exercises/vit.yaml` beyond the above.
+- Browser tests: no `vit`-specific string found by grep in `tools/*.mjs` or `book/exercises/vit.yaml` beyond the above.
 
 ## 13. Figures (`public/figures/vit/`, all under 50 KB, checked at 390 px)
 

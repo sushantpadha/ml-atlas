@@ -12,7 +12,7 @@ import {
   sectionsOf,
   termMatcher,
   type GlossaryEntry,
-} from "../glossary-hits.ts";
+} from "./glossary-hits.ts";
 import { byId } from "../src/graph.ts";
 
 const sweptPath = "book/glossary-swept.txt";

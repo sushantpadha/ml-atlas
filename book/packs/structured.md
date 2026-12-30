@@ -56,12 +56,12 @@ Then Limits, Check yourself, Appendix.
 
 `book/chapters/structured.mdx`, about 700 words. Keep:
 - Section ids `why`, `channel`, `head`, `shared`, `choose` (titles may change). No `book/exercises/structured.yaml` entry and no browser test names this chapter. No link elsewhere targets one of its sections.
-- **Python snippet** in `head` (d=8, h=4, d_h=2, m=1): `checks/chapters.ts` requires every `~~~python` block to appear verbatim in `checks/structured.py`. Change both together.
+- **Python snippet** in `head` (d=8, h=4, d_h=2, m=1): `tools/chapters.ts` requires every `~~~python` block to appear verbatim in `checks/structured.py`. Change both together.
 - **`figures/structured/cuts.svg`**: written by `checks/structured.py` (d=512, d_h=64, one of eight heads). Our schematic.
 - **`figures/structured/heads.webp`**: Michel et al. Figure 3, stacked, with its caption.
 - `checks/structured.py` also asserts FFN and attention compaction, 131072 = 4·512·64 = one eighth of 4·512², 2·512+1 = 1025, gate derivatives against finite differences and Michel's Table 4 speed-ups. Keep the script; add to it rather than replace.
 - Examples worth keeping: the three `<details>` questions (a `full` chapter needs at least three), the importance score I_m with its equation, the timing result at batch sizes 1, 4, 16, 64.
-- Also required by `checks/chapters.ts`: the chapter contains math and a question mark, and every `<img src>` exists.
+- Also required by `tools/chapters.ts`: the chapter contains math and a question mark, and every `<img src>` exists.
 
 The old text is consistent with what was checked. Its one gap: it says the masked and compact outputs agree with dropout off, without the normalisation condition needed for the residual width.
 

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { offline } from "./offline.ts";
-import { collectOccurrences } from "./glossary-hits.ts";
+import { collectOccurrences } from "./tools/glossary-hits.ts";
 import { exercisesDir, orderFile, plansDir, readBook } from "./src/book.ts";
 import { defineConfig } from "vite";
 import mdx from "@mdx-js/rollup";

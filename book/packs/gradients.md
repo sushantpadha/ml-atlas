@@ -32,7 +32,7 @@ Pages are printed pages unless marked "PDF p.". **Ours** marks a derivation or n
 ### What must survive from the old chapter
 
 - Section ids `hill`, `map`, `bill`, `probe`, `check` (titles may change). New sections may be added.
-- Interactive `<Contours />` (`import Contours from "../Contours"`, file `src/Contours.tsx`; do not edit). It shows contours of L = x² + 2y², start (2,1), a slider subtracting a ∈ [0,3] in steps of 0.25 from **each** coordinate, predicted loss 6 − 8a, actual loss. Its caption says the line keeps the starting direction. `checks/browser.mjs` waits for "4.1875" at the initial a = 0.25 and "Actual loss 9" at a = 3, and captures `.contours`, so keep the component.
+- Interactive `<Contours />` (`import Contours from "../Contours"`, file `src/Contours.tsx`; do not edit). It shows contours of L = x² + 2y², start (2,1), a slider subtracting a ∈ [0,3] in steps of 0.25 from **each** coordinate, predicted loss 6 − 8a, actual loss. Its caption says the line keeps the starting direction. `tools/browser.mjs` waits for "4.1875" at the initial a = 0.25 and "Actual loss 9" at a = 3, and captures `.contours`, so keep the component.
 - `checks/gradients.py` asserts the worked numbers below (the finisher extends it).
 - Source ids in use: `direction` (OpenStax Calculus 3 §4.6), `calculus` (D2L calculus). No prompt or recall item in `book/exercises/gradients.yaml` depends on this chapter's text.
 

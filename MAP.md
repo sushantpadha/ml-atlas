@@ -38,7 +38,7 @@ Start at the top and stop at the first level that answers the question. A chapte
 
 `rg <word> book/chapter-plans` searches every plan. After editing one, run `npm run plans`.
 
-`book/order.yaml` sets the order of chapters. The shared lists are `book/sources.json`, `book/glossary.json` and `book/notation.md`, and only Publish edits them. `npm run glossary -- --hits <entry id>` shows where a term occurs.
+`book/order.yaml` sets the order of chapters. Shared lists sit in `book/`: `sources.json`, `glossary.json` and `notation.md`. Only Publish edits them. `npm run glossary -- --hits <entry id>` shows where a term occurs.
 
 ## Do something
 
@@ -50,4 +50,4 @@ Start at the top and stop at the first level that answers the question. A chapte
 | Change the app | `docs/app.md` |
 | Learn why something is the way it is | `docs/decisions.md` |
 
-`checks/` holds the scripts that test the repo. `tools/` holds those that build the plans, read sources and fill in the bibliography.
+`checks/` holds the script behind each chapter's numbers. `tools/` holds the scripts that generate and check the book.

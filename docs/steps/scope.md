@@ -22,4 +22,4 @@ Decide what a group of related chapters covers, so that writing them takes no mo
 
 **Return** sources that `book/sources.json` lacks, with links and what each is for, and claims or credit that Research should verify.
 
-**Done when** each topic is named, each shared fact belongs to one chapter, and `npx tsx checks/graph.ts` passes.
+**Done when** each topic is named, each shared fact belongs to one chapter, and `npx tsx tools/graph.ts` passes.

@@ -1,6 +1,6 @@
 # Glossary
 
-`book/glossary.json` holds every term. Check proposes entries in the chapter's review file, and Publish applies them. The build collects each term's occurrences with `glossary-hits.ts`, so you write only the entries.
+`book/glossary.json` holds every term. Check proposes entries in the chapter's review file, and Publish applies them. The build collects each term's occurrences with `tools/glossary-hits.ts`, so you write only the entries.
 
 ## What counts as a term
 

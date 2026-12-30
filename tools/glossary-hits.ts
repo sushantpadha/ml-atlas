@@ -1,4 +1,4 @@
-// Where glossary terms occur. The Vite build and checks/glossary.ts both use this.
+// Where glossary terms occur. The Vite build and tools/glossary.ts both use this.
 
 export type GlossaryEntry = {
   id: string;

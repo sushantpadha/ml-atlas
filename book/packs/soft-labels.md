@@ -271,7 +271,7 @@ The limit is $-\tilde v/3$ with $\tilde v=(2.667,-0.333,-2.333)$.
 - Figure `figures/soft-labels/wrong-classes.svg` (ours, tracked) with caption naming `checks/soft-labels.py`. The check asserts the SVG byte for byte, the probabilities for $T=1,4$, mass 5% and 43%, gaps 0.041 and 0.106, $H+{\rm KL}$, and the limits. Extend it for new numbers; rerun with `--figures` only if the figure changes.
 - Examples: teachers $(5,2,0)$ and $(5,0,2)$; MNIST 67, 146, 74 at $T=20$; the three `<details>` questions (items 1-3 above).
 - Links: `#/kl`, `<Link id="t-squared" />`. Incoming: `affinity`, `families`, `decoupled`, `deit`, `fitnets`, `crd`.
-- `book/exercises/soft-labels.yaml` has no entry for `soft-labels`. No browser test visits this chapter. `checks/browser.mjs` visits `#/t-squared` and asserts a 4-row table ending 0.803; do not move that table.
+- `book/exercises/soft-labels.yaml` has no entry for `soft-labels`. No browser test visits this chapter. `tools/browser.mjs` visits `#/t-squared` and asserts a 4-row table ending 0.803; do not move that table.
 - `book/sources.json`: `kd` and `dkd` exist. Add entries for Bucila 2006, Ba-Caruana 2014, Müller 2019, Phuong-Lampert 2019, Cho-Hariharan 2019, Menon 2020, Stanton 2021 as cited, and list them under `"soft-labels"`.
 - Old review `book/reviews/soft-labels.md` records the earlier pass and "0.9465 rounds to 0.946".
 

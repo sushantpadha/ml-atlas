@@ -131,42 +131,42 @@ The average of a function over n independent draws from one law estimates its ex
 
 ## entropy: Entropy
 
-Entropy is the expected negative log probability of an outcome.
+The entropy of a discrete random variable is the average of the negative logarithm of the probability of its outcome. It is zero only when one outcome is certain, is largest on finitely many outcomes for the uniform law, and for two variables is the entropy of one plus the average entropy of the other once the first is known.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Entropy, Mutual information, Perplexity.
 - graph-edges: needs random-variables, expectation; needed by cross-entropy, kl, soft-labels; covered by cross-entropy; same idea as tokenisers.
 
 ## cross-entropy: Cross-entropy
 
-Cross-entropy is the expected negative log probability assigned by q to outcomes drawn from p.
+The log loss charges a forecast the negative logarithm of the probability it gave to what happened, and its average under the true law is the entropy of that law plus the KL divergence from it to the forecast. When the entropy is finite no forecast does better than the truth, and fitting by this loss picks the model closest to the truth in KL divergence, if one exists.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Cross-entropy, Proper scoring rule, Maximum a posteriori.
 - graph-edges: needs entropy; needed by kl, mle, softmax, infonce, dino; covers entropy, kl, priors-map.
 
 ## kl: KL divergence
 
-KL divergence is cross-entropy of p against q minus entropy of p.
+The KL divergence from p to q is the extra log loss that the forecast q pays on average when outcomes follow p. It is zero only when the two laws agree and cannot grow when both pass through the same random map, but it is not symmetric and is not a distance.
 - full, reviewed. Has text, exercises.
 - teaches: KL divergence, Total variation distance.
 - graph-edges: needs cross-entropy, entropy; needed by infonce-bound, t-squared, reverse-kl; covered by cross-entropy; same idea as em.
 
 ## mle: Maximum likelihood
 
-Choose parameters that maximize the observed data's probability or density, equivalently minimize negative log likelihood.
+Maximum likelihood takes the parameter under which the observed data have the largest probability or density. In a regular model with independent draws it approaches the member of the family closest to the data in KL divergence with errors like those of a sample mean, and when the model is correct no regular estimator has a smaller large-sample variance.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Maximum likelihood, Likelihood, Fisher information, Natural gradient.
 - graph-edges: needs cross-entropy, sampling; needed by priors-map, recipe, logistic, em; same idea as gpt, policy-gradients.
 
 ## priors-map: Priors and MAP
 
-MAP maximizes likelihood times prior, adding the negative log prior to the loss.
+A prior is a probability law for a parameter, and Bayes' rule turns it and the likelihood into a posterior law. The mode of the posterior minimises the negative log likelihood plus the negative log prior density, and it is one point that does not show how widely the posterior spreads.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs bayes, mle; covered by cross-entropy; same idea as ridge.
 
 ## statistical-bias-variance: Statistical bias and variance
 
-Bias is the gap between its mean estimate and the target. Variance measures spread around that mean.
+The bias of an estimator is the gap between its expected value and the quantity it estimates, and its variance measures its spread around that expected value. When the second moment is finite, the mean squared error is the squared bias plus the variance, so a biased estimator can have a smaller error than an unbiased one.
 - standard, planned. Has nothing yet.
 - teaches: no glossary terms.
 - graph-edges: needs expectation, variance; needed by bias-variance-tradeoff.

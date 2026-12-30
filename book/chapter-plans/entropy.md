@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: random-variables
 question: "How much uncertainty does a probability distribution contain?"
-essence: "Entropy is the expected negative log probability of an outcome."
+essence: "The entropy of a discrete random variable is the average of the negative logarithm of the probability of its outcome. It is zero only when one outcome is certain, is largest on finitely many outcomes for the uniform law, and for two variables is the entropy of one plus the average entropy of the other once the first is known."
 graph-edges:
   needs: [random-variables, expectation]
   coveredBy: [cross-entropy]
@@ -21,7 +21,7 @@ research:
 - self-information: Self-information
 - entropy: Entropy of a random variable
 - extremes: Extremes and concavity
-- chain-rule: Joint and conditional entropy
+- chain-rule: Joint and conditional entropy (main result)
 - conditioning: Conditioning reduces entropy on average
 - teacher: The teacher target of a two-pair batch
 - sequences: Entropy per symbol of a sequence
@@ -34,6 +34,13 @@ research:
 - logarithm: Additivity forces the logarithm
 - uniqueness: Shannon's axioms and counting sequences
 
-## Old plan, to trim
+## Left to other chapters
 
-(packed). Derive expected self-information, its uniform maximum, and conditional entropy. Use the TinyCLIP toy batch to distinguish an average reduction in entropy from a reduction in every condition. Leave forecast scoring and model projection to `cross-entropy`.
+- variance: spread of a numerical quantity
+- cross-entropy: scoring outcomes of one law with another, and code lengths
+- kl: the divergence between two laws
+- softmax: laws of largest entropy under further constraints
+- infonce: mutual information as a training objective
+- temperature: how temperature changes the entropy of model outputs
+- affinity: the distillation loss against a teacher's law
+- gpt: predicting text one token at a time

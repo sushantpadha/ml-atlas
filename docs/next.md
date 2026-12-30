@@ -9,6 +9,7 @@
 3. **Exercises.** Most written chapters of Parts 4 and 5 have no `prediction` or `recall`. Run Connect on them.
 4. **Topics the text lacks.** Cleaning the plans found topics that were planned but barely written. Decide whether to write them:
    - `linear`: misspecification, leverage and overparameterised regression. The pack has the research.
+   - `noise`: captions that do not describe their image. The text gives them one sentence, and `clip` sends the reader to `noise` for them.
 5. **On request.** Other planned chapters.
 
 ## For the owner

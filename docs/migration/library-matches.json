@@ -1,0 +1,2847 @@
+{
+ "mikolov10": {
+  "kind": "paper",
+  "path": "library/papers/mikolov10/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "liu-wikipedia": {
+  "kind": "paper",
+  "path": "library/papers/liu-wikipedia/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "clip-tokenizer": {
+  "kind": "code",
+  "path": null,
+  "how": "none"
+ },
+ "gpt2-encoder": {
+  "kind": "code",
+  "path": null,
+  "how": "none"
+ },
+ "nguyen19": {
+  "kind": "paper",
+  "path": ".sources/nguyen19/paper.pdf",
+  "how": "id+title"
+ },
+ "palm": {
+  "kind": "paper",
+  "path": ".sources/palm/paper.pdf",
+  "how": "id+title"
+ },
+ "vit22b": {
+  "kind": "paper",
+  "path": ".sources/vit22b/paper.pdf",
+  "how": "id+title"
+ },
+ "takase22": {
+  "kind": "paper",
+  "path": ".sources/takase22/paper.pdf",
+  "how": "id+title"
+ },
+ "olsson22": {
+  "kind": "paper",
+  "path": ".sources/olsson22/paper.pdf",
+  "how": "id+title"
+ },
+ "elhage21": {
+  "kind": "notes",
+  "path": ".sources/elhage21/page.txt",
+  "how": "id+title"
+ },
+ "sentencepiece-normalization": {
+  "kind": "code",
+  "path": null,
+  "how": "none"
+ },
+ "ampere-tuning": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "caqa6": {
+  "kind": "book",
+  "path": "library/books/caqa6.pdf",
+  "how": "book link"
+ },
+ "mae": {
+  "kind": "paper",
+  "path": ".sources/mae/paper.pdf",
+  "how": "id+title"
+ },
+ "vicreg": {
+  "kind": "paper",
+  "path": "library/papers/vicreg/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "denton14": {
+  "kind": "paper",
+  "path": ".sources/denton14/paper.pdf",
+  "how": "id+title"
+ },
+ "rag": {
+  "kind": "paper",
+  "path": ".sources/lewis20/paper.pdf",
+  "how": "arxiv"
+ },
+ "dpr": {
+  "kind": "paper",
+  "path": ".sources/karpukhin20/paper.pdf",
+  "how": "arxiv"
+ },
+ "mml": {
+  "kind": "book",
+  "path": ".sources/mmlbook/paper.pdf",
+  "how": "title"
+ },
+ "d2l": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "isl": {
+  "kind": "book",
+  "path": "library/books/islp_website.pdf",
+  "how": "book link; vault copy is the 2023 Python edition (ISLP), not the cited 2021 ISL"
+ },
+ "bishop": {
+  "kind": "book",
+  "path": ".sources/text/bishop.txt",
+  "how": "id+title"
+ },
+ "linreg": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "cs229": {
+  "kind": "notes",
+  "path": ".sources/cs229/cs229.pdf",
+  "how": "id+title"
+ },
+ "ridgeesl": {
+  "kind": "notes",
+  "path": null,
+  "how": "none"
+ },
+ "weightdecay": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "lasso": {
+  "kind": "paper",
+  "path": null,
+  "how": "none"
+ },
+ "d2lsoftmax": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "ngjordan": {
+  "kind": "paper",
+  "path": ".sources/ngjordan/ngjordan.pdf",
+  "how": "id+title"
+ },
+ "svm": {
+  "kind": "paper",
+  "path": ".sources/svm/cortes95.pdf",
+  "how": "id+title"
+ },
+ "randomfeatures": {
+  "kind": "paper",
+  "path": ".sources/rahimi07/rahimi07.pdf",
+  "how": "title"
+ },
+ "coverhart": {
+  "kind": "paper",
+  "path": "library/papers/coverhart/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "knnlm": {
+  "kind": "paper",
+  "path": "library/papers/knnlm/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "lmnn": {
+  "kind": "paper",
+  "path": "library/papers/lmnn/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "facenet": {
+  "kind": "paper",
+  "path": ".sources/facenet/paper.pdf",
+  "how": "id+title"
+ },
+ "kmeanspp": {
+  "kind": "paper",
+  "path": "library/papers/kmeanspp/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "vqvae": {
+  "kind": "paper",
+  "path": "library/papers/vqvae/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "restem": {
+  "kind": "paper",
+  "path": "library/papers/restem/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "lora": {
+  "kind": "paper",
+  "path": ".sources/lora/paper.pdf",
+  "how": "id+title"
+ },
+ "tabular": {
+  "kind": "paper",
+  "path": "library/papers/tabular/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "friedman": {
+  "kind": "paper",
+  "path": null,
+  "how": "none"
+ },
+ "xgboost": {
+  "kind": "paper",
+  "path": "library/papers/xgboost/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "randomlabels": {
+  "kind": "paper",
+  "path": ".sources/zhang17/paper.pdf",
+  "how": "arxiv"
+ },
+ "recht": {
+  "kind": "paper",
+  "path": ".sources/recht19/paper.pdf",
+  "how": "arxiv"
+ },
+ "d2lgeneral": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "belkin": {
+  "kind": "paper",
+  "path": ".sources/belkin-dd/paper.pdf",
+  "how": "arxiv"
+ },
+ "nakkiran": {
+  "kind": "paper",
+  "path": ".sources/nakkiran19/paper.pdf",
+  "how": "arxiv"
+ },
+ "ridgeless": {
+  "kind": "paper",
+  "path": ".sources/hastie-ridgeless/paper.pdf",
+  "how": "arxiv"
+ },
+ "transformer": {
+  "kind": "paper",
+  "path": ".sources/transformer/paper.pdf",
+  "how": "id+title"
+ },
+ "online": {
+  "kind": "paper",
+  "path": ".sources/online/paper.pdf",
+  "how": "id+title"
+ },
+ "flash": {
+  "kind": "paper",
+  "path": ".sources/flash/paper.pdf",
+  "how": "id+title"
+ },
+ "ampere": {
+  "kind": "paper",
+  "path": ".sources/ampere/paper.pdf",
+  "how": "id+title"
+ },
+ "volta-latency": {
+  "kind": "paper",
+  "path": ".sources/volta-latency/paper.pdf",
+  "how": "id+title"
+ },
+ "cudabest": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "t4": {
+  "kind": "paper",
+  "path": "library/papers/t4/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "rtx4050": {
+  "kind": "web",
+  "path": null,
+  "how": "none"
+ },
+ "roofline-paper": {
+  "kind": "paper",
+  "path": ".sources/roofline-paper/paper.pdf",
+  "how": "id+title"
+ },
+ "scaling-roofline": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "brrr": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "mixed": {
+  "kind": "paper",
+  "path": ".sources/mixed/paper.pdf",
+  "how": "id+title"
+ },
+ "torchamp": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "sublinear": {
+  "kind": "paper",
+  "path": ".sources/chen-sublinear/paper.pdf",
+  "how": "arxiv"
+ },
+ "scaling-transformer": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "torchcheckpoint": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "gradcache": {
+  "kind": "paper",
+  "path": "library/papers/gradcache/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "torchamp-examples": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "openclip": {
+  "kind": "web",
+  "path": null,
+  "how": "none"
+ },
+ "flash2": {
+  "kind": "paper",
+  "path": ".sources/flash2/paper.pdf",
+  "how": "id+title"
+ },
+ "flash3": {
+  "kind": "paper",
+  "path": ".sources/flash3/paper.pdf",
+  "how": "id+title"
+ },
+ "flash4": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "triton-intro": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "triton-softmax": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "triton-matmul": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "pytorch2": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "nsight": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "scaling-gpus": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "ring": {
+  "kind": "paper",
+  "path": ".sources/ring/paper.pdf",
+  "how": "id+title"
+ },
+ "zero-paper": {
+  "kind": "paper",
+  "path": ".sources/zero-paper/paper.pdf",
+  "how": "id+title"
+ },
+ "torchddp": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "megatron": {
+  "kind": "paper",
+  "path": ".sources/megatron/paper.pdf",
+  "how": "id+title"
+ },
+ "gpipe": {
+  "kind": "paper",
+  "path": ".sources/gpipe/paper.pdf",
+  "how": "id+title"
+ },
+ "fsdp-paper": {
+  "kind": "paper",
+  "path": ".sources/fsdp-paper/paper.pdf",
+  "how": "id+title"
+ },
+ "simclr": {
+  "kind": "paper",
+  "path": ".sources/simclr/paper.pdf",
+  "how": "id+title"
+ },
+ "cpc": {
+  "kind": "paper",
+  "path": ".sources/cpc/paper.pdf",
+  "how": "id+title"
+ },
+ "moco": {
+  "kind": "paper",
+  "path": ".sources/moco/paper.pdf",
+  "how": "id+title"
+ },
+ "clip": {
+  "kind": "paper",
+  "path": ".sources/clip/paper.pdf",
+  "how": "id+title"
+ },
+ "tiny": {
+  "kind": "paper",
+  "path": ".sources/tiny/paper.pdf",
+  "how": "id+title"
+ },
+ "repo": {
+  "kind": "code",
+  "path": ".sources/repo/TinyCLIP/requirements.txt",
+  "how": "id only"
+ },
+ "kd": {
+  "kind": "paper",
+  "path": ".sources/hinton/paper.pdf",
+  "how": "arxiv"
+ },
+ "survey": {
+  "kind": "paper",
+  "path": ".sources/survey/paper.pdf",
+  "how": "id+title"
+ },
+ "clipkd": {
+  "kind": "paper",
+  "path": ".sources/clipkd/paper.pdf",
+  "how": "id+title"
+ },
+ "gpu": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "llm": {
+  "kind": "web",
+  "path": null,
+  "how": "none"
+ },
+ "rl": {
+  "kind": "book",
+  "path": ".sources/rlhf-book/paper.pdf",
+  "how": "title"
+ },
+ "softloss": {
+  "kind": "code",
+  "path": null,
+  "how": "none"
+ },
+ "broadcast": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "projection": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "matrix": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "torchmm": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "direction": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "calculus": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "vit": {
+  "kind": "paper",
+  "path": ".sources/vit/paper.pdf",
+  "how": "id+title"
+ },
+ "gpt2": {
+  "kind": "paper",
+  "path": ".sources/gpt2/paper.pdf",
+  "how": "id+title"
+ },
+ "tying": {
+  "kind": "paper",
+  "path": ".sources/presswolf/paper.pdf",
+  "how": "arxiv"
+ },
+ "torchembedding": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "gpt1": {
+  "kind": "paper",
+  "path": ".sources/gpt1/paper.pdf",
+  "how": "id+title"
+ },
+ "bahdanau": {
+  "kind": "paper",
+  "path": ".sources/bahdanau/paper.pdf",
+  "how": "id+title"
+ },
+ "pooling": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "prunedheads": {
+  "kind": "paper",
+  "path": ".sources/prunedheads/paper.pdf",
+  "how": "id+title"
+ },
+ "sdpa": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "torchmha": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "ffnmemory": {
+  "kind": "paper",
+  "path": ".sources/ffnmemory/paper.pdf",
+  "how": "id+title"
+ },
+ "gelu": {
+  "kind": "paper",
+  "path": ".sources/gelu/paper.pdf",
+  "how": "id+title"
+ },
+ "prenorm": {
+  "kind": "paper",
+  "path": ".sources/prenorm/paper.pdf",
+  "how": "id+title"
+ },
+ "gpt3": {
+  "kind": "paper",
+  "path": ".sources/gpt3/paper.pdf",
+  "how": "id+title"
+ },
+ "bert": {
+  "kind": "paper",
+  "path": ".sources/bert/paper.pdf",
+  "how": "id+title"
+ },
+ "gpt2code": {
+  "kind": "code",
+  "path": null,
+  "how": "none"
+ },
+ "sentencepiece": {
+  "kind": "paper",
+  "path": "library/papers/sentencepiece/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "unigram": {
+  "kind": "paper",
+  "path": ".sources/unigram/paper.pdf",
+  "how": "id+title"
+ },
+ "bpe": {
+  "kind": "paper",
+  "path": ".sources/bpe/paper.pdf",
+  "how": "id+title"
+ },
+ "gnmt": {
+  "kind": "paper",
+  "path": "library/papers/gnmt/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "nucleus": {
+  "kind": "paper",
+  "path": ".sources/nucleus/paper.pdf",
+  "how": "id+title"
+ },
+ "topk": {
+  "kind": "paper",
+  "path": "library/papers/topk/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "minp": {
+  "kind": "paper",
+  "path": "library/papers/minp/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "rope": {
+  "kind": "paper",
+  "path": ".sources/rope/paper.pdf",
+  "how": "id+title"
+ },
+ "rmsnorm": {
+  "kind": "paper",
+  "path": ".sources/rmsnorm/paper.pdf",
+  "how": "id+title"
+ },
+ "llama": {
+  "kind": "paper",
+  "path": ".sources/llama1/paper.pdf",
+  "how": "arxiv"
+ },
+ "glu": {
+  "kind": "paper",
+  "path": ".sources/glu/paper.pdf",
+  "how": "id+title"
+ },
+ "mistral": {
+  "kind": "paper",
+  "path": ".sources/mistral/paper.pdf",
+  "how": "id+title"
+ },
+ "mqa": {
+  "kind": "paper",
+  "path": ".sources/mqa/paper.pdf",
+  "how": "id+title"
+ },
+ "gqa": {
+  "kind": "paper",
+  "path": ".sources/gqa/paper.pdf",
+  "how": "id+title"
+ },
+ "deepseekv2": {
+  "kind": "paper",
+  "path": ".sources/deepseekv2/paper.pdf",
+  "how": "id+title"
+ },
+ "longformer": {
+  "kind": "paper",
+  "path": ".sources/longformer/paper.pdf",
+  "how": "id+title"
+ },
+ "sparse": {
+  "kind": "paper",
+  "path": ".sources/sparse/paper.pdf",
+  "how": "id+title"
+ },
+ "bigbird": {
+  "kind": "paper",
+  "path": ".sources/bigbird/paper.pdf",
+  "how": "id+title"
+ },
+ "nsa": {
+  "kind": "paper",
+  "path": "library/papers/nsa/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "linear": {
+  "kind": "paper",
+  "path": ".sources/linear/paper.pdf",
+  "how": "id+title"
+ },
+ "s4": {
+  "kind": "paper",
+  "path": ".sources/s4/paper.pdf",
+  "how": "id+title"
+ },
+ "mamba": {
+  "kind": "paper",
+  "path": ".sources/mamba/paper.pdf",
+  "how": "id+title"
+ },
+ "jamba": {
+  "kind": "paper",
+  "path": "library/papers/jamba/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "nemotronh": {
+  "kind": "paper",
+  "path": "library/papers/nemotronh/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "mixtral": {
+  "kind": "paper",
+  "path": ".sources/mixtral/paper.pdf",
+  "how": "id+title"
+ },
+ "switch": {
+  "kind": "paper",
+  "path": ".sources/switch/paper.pdf",
+  "how": "id+title"
+ },
+ "sparsemoe": {
+  "kind": "paper",
+  "path": ".sources/sparsemoe/paper.pdf",
+  "how": "id+title"
+ },
+ "deepseekmoe": {
+  "kind": "paper",
+  "path": ".sources/deepseekmoe/paper.pdf",
+  "how": "id+title"
+ },
+ "fineweb": {
+  "kind": "paper",
+  "path": ".sources/fineweb/paper.pdf",
+  "how": "id+title"
+ },
+ "dedup": {
+  "kind": "paper",
+  "path": ".sources/dedup/paper.pdf",
+  "how": "id+title"
+ },
+ "datastock": {
+  "kind": "paper",
+  "path": ".sources/datastock/paper.pdf",
+  "how": "id+title"
+ },
+ "kaplan": {
+  "kind": "paper",
+  "path": ".sources/kaplan/paper.pdf",
+  "how": "id+title"
+ },
+ "chinchilla": {
+  "kind": "paper",
+  "path": ".sources/chinchilla/paper.pdf",
+  "how": "id+title"
+ },
+ "chinchillafit": {
+  "kind": "paper",
+  "path": ".sources/chinchillafit/paper.pdf",
+  "how": "id+title"
+ },
+ "llama3": {
+  "kind": "paper",
+  "path": ".sources/llama3/paper.pdf",
+  "how": "id+title"
+ },
+ "beyondchinchilla": {
+  "kind": "paper",
+  "path": ".sources/beyondchinchilla/paper.pdf",
+  "how": "id+title"
+ },
+ "dataconstrained": {
+  "kind": "paper",
+  "path": ".sources/dataconstrained/paper.pdf",
+  "how": "id+title"
+ },
+ "emergent": {
+  "kind": "paper",
+  "path": ".sources/emergent/paper.pdf",
+  "how": "id+title"
+ },
+ "mirage": {
+  "kind": "paper",
+  "path": ".sources/mirage/paper.pdf",
+  "how": "id+title"
+ },
+ "computetrends": {
+  "kind": "paper",
+  "path": ".sources/computetrends/paper.pdf",
+  "how": "id+title"
+ },
+ "patterson": {
+  "kind": "paper",
+  "path": ".sources/patterson/paper.pdf",
+  "how": "id+title"
+ },
+ "epochgrowth": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "epochtrends": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "epochconfidence": {
+  "kind": "web",
+  "path": null,
+  "how": "none"
+ },
+ "alexnet": {
+  "kind": "paper",
+  "path": "library/papers/alexnet/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "llamacard": {
+  "kind": "code",
+  "path": null,
+  "how": "none"
+ },
+ "h100": {
+  "kind": "web",
+  "path": null,
+  "how": "none"
+ },
+ "deepseekv3": {
+  "kind": "paper",
+  "path": ".sources/deepseekv3/paper.pdf",
+  "how": "id+title"
+ },
+ "trainingcost": {
+  "kind": "paper",
+  "path": ".sources/trainingcost/paper.pdf",
+  "how": "id+title"
+ },
+ "epochhardware": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "epochpower": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "dgx": {
+  "kind": "paper",
+  "path": "library/papers/dgx/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "eia": {
+  "kind": "web",
+  "path": null,
+  "how": "none"
+ },
+ "efficiency": {
+  "kind": "paper",
+  "path": "library/papers/efficiency/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "algoprogress": {
+  "kind": "paper",
+  "path": ".sources/algoprogress/paper.pdf",
+  "how": "id+title"
+ },
+ "gpt4": {
+  "kind": "paper",
+  "path": "library/papers/gpt4/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "instructgpt": {
+  "kind": "paper",
+  "path": ".sources/instructgpt/paper.pdf",
+  "how": "id+title"
+ },
+ "lima": {
+  "kind": "paper",
+  "path": ".sources/lima/paper.pdf",
+  "how": "id+title"
+ },
+ "newfacts": {
+  "kind": "paper",
+  "path": "library/papers/newfacts/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "lengthbias": {
+  "kind": "paper",
+  "path": ".sources/lengthbias/paper.pdf",
+  "how": "id+title"
+ },
+ "backtobasics": {
+  "kind": "paper",
+  "path": ".sources/backtobasics/paper.pdf",
+  "how": "id+title"
+ },
+ "ppo": {
+  "kind": "paper",
+  "path": ".sources/ppo/paper.pdf",
+  "how": "id+title"
+ },
+ "overopt": {
+  "kind": "paper",
+  "path": ".sources/overopt/paper.pdf",
+  "how": "id+title"
+ },
+ "dpo": {
+  "kind": "paper",
+  "path": ".sources/dpo/paper.pdf",
+  "how": "id+title"
+ },
+ "displacement": {
+  "kind": "paper",
+  "path": ".sources/displacement/paper.pdf",
+  "how": "id+title"
+ },
+ "cai": {
+  "kind": "paper",
+  "path": ".sources/cai/paper.pdf",
+  "how": "id+title"
+ },
+ "cot": {
+  "kind": "paper",
+  "path": ".sources/cot/paper.pdf",
+  "how": "id+title"
+ },
+ "unfaithful": {
+  "kind": "paper",
+  "path": ".sources/unfaithful/paper.pdf",
+  "how": "id+title"
+ },
+ "selfconsistency": {
+  "kind": "paper",
+  "path": ".sources/selfconsistency/paper.pdf",
+  "how": "id+title"
+ },
+ "monkeys": {
+  "kind": "paper",
+  "path": ".sources/monkeys/paper.pdf",
+  "how": "id+title"
+ },
+ "gsm8k": {
+  "kind": "paper",
+  "path": ".sources/gsm8k/paper.pdf",
+  "how": "id+title"
+ },
+ "verifystep": {
+  "kind": "paper",
+  "path": ".sources/verifystep/paper.pdf",
+  "how": "id+title"
+ },
+ "shepherd": {
+  "kind": "paper",
+  "path": ".sources/shepherd/paper.pdf",
+  "how": "id+title"
+ },
+ "r1": {
+  "kind": "paper",
+  "path": ".sources/r1/paper.pdf",
+  "how": "id+title"
+ },
+ "tot": {
+  "kind": "paper",
+  "path": ".sources/tot/paper.pdf",
+  "how": "id+title"
+ },
+ "testtime": {
+  "kind": "paper",
+  "path": ".sources/testtime/paper.pdf",
+  "how": "id+title"
+ },
+ "tulu3": {
+  "kind": "paper",
+  "path": ".sources/tulu3/paper.pdf",
+  "how": "id+title"
+ },
+ "monitoring": {
+  "kind": "paper",
+  "path": ".sources/monitoring/paper.pdf",
+  "how": "id+title"
+ },
+ "deepseekmath": {
+  "kind": "paper",
+  "path": ".sources/deepseekmath/paper.pdf",
+  "how": "id+title"
+ },
+ "drgrpo": {
+  "kind": "paper",
+  "path": ".sources/drgrpo/paper.pdf",
+  "how": "id+title"
+ },
+ "o1": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "arco3": {
+  "kind": "data",
+  "path": null,
+  "how": "none"
+ },
+ "s1": {
+  "kind": "paper",
+  "path": ".sources/s1/paper.pdf",
+  "how": "id+title"
+ },
+ "qwen3": {
+  "kind": "paper",
+  "path": "library/papers/qwen3/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "glm5": {
+  "kind": "paper",
+  "path": "library/papers/glm5/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "kimik3": {
+  "kind": "paper",
+  "path": "library/papers/kimik3/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "effort": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "palminference": {
+  "kind": "paper",
+  "path": ".sources/palminference/paper.pdf",
+  "how": "id+title"
+ },
+ "vllm": {
+  "kind": "paper",
+  "path": "library/papers/vllm/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "splitwise": {
+  "kind": "paper",
+  "path": "library/papers/splitwise/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "orca": {
+  "kind": "paper",
+  "path": "library/papers/orca/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "sarathi": {
+  "kind": "paper",
+  "path": "library/papers/sarathi/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "speculative": {
+  "kind": "paper",
+  "path": "library/papers/speculative/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "ruler": {
+  "kind": "paper",
+  "path": "library/papers/ruler/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "lostmiddle": {
+  "kind": "paper",
+  "path": ".sources/liu23-lost/paper.pdf",
+  "how": "arxiv"
+ },
+ "interpolation": {
+  "kind": "paper",
+  "path": ".sources/interpolation/paper.pdf",
+  "how": "id+title"
+ },
+ "deepseekv4": {
+  "kind": "paper",
+  "path": "library/papers/deepseekv4/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "react": {
+  "kind": "paper",
+  "path": "library/papers/react/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "timehorizon": {
+  "kind": "paper",
+  "path": "library/papers/timehorizon/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "injection": {
+  "kind": "paper",
+  "path": "library/papers/injection/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "errorbars": {
+  "kind": "paper",
+  "path": "library/papers/errorbars/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "mmluscores": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "judge": {
+  "kind": "paper",
+  "path": "library/papers/judge/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "gsm1k": {
+  "kind": "paper",
+  "path": "library/papers/gsm1k/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "rephrased": {
+  "kind": "paper",
+  "path": "library/papers/rephrased/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "livecodebench": {
+  "kind": "paper",
+  "path": "library/papers/livecodebench/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "controltasks": {
+  "kind": "paper",
+  "path": "library/papers/controltasks/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "rome": {
+  "kind": "paper",
+  "path": "library/papers/rome/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "monosemantic": {
+  "kind": "notes",
+  "path": null,
+  "how": "none"
+ },
+ "astra": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "fable": {
+  "kind": "paper",
+  "path": "library/papers/fable/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "gemini4": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "epochbench": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "uesaka-pmi": {
+  "kind": "paper",
+  "path": ".sources/uesaka/paper.pdf",
+  "how": "arxiv"
+ },
+ "yun-transformers": {
+  "kind": "paper",
+  "path": ".sources/yun-universal/paper.pdf",
+  "how": "arxiv"
+ },
+ "siglip": {
+  "kind": "paper",
+  "path": ".sources/siglip/paper.pdf",
+  "how": "id+title"
+ },
+ "llava": {
+  "kind": "paper",
+  "path": ".sources/llava/paper.pdf",
+  "how": "id+title"
+ },
+ "scan": {
+  "kind": "paper",
+  "path": ".sources/scan/paper.pdf",
+  "how": "id+title"
+ },
+ "debiased": {
+  "kind": "paper",
+  "path": ".sources/debiased/paper.pdf",
+  "how": "id+title"
+ },
+ "tiny-supp": {
+  "kind": "paper",
+  "path": ".sources/tiny-supp/paper.pdf",
+  "how": "id only"
+ },
+ "vision-cifar": {
+  "kind": "data",
+  "path": null,
+  "how": "none"
+ },
+ "vision-flickr": {
+  "kind": "data",
+  "path": null,
+  "how": "none"
+ },
+ "cocoapi": {
+  "kind": "code",
+  "path": null,
+  "how": "none"
+ },
+ "fitnets": {
+  "kind": "paper",
+  "path": ".sources/fitnets/paper.pdf",
+  "how": "id+title"
+ },
+ "rkd": {
+  "kind": "paper",
+  "path": ".sources/rkd/paper.pdf",
+  "how": "id+title"
+ },
+ "transfer": {
+  "kind": "paper",
+  "path": ".sources/transfer/paper.pdf",
+  "how": "id+title"
+ },
+ "crd": {
+  "kind": "paper",
+  "path": ".sources/crd/paper.pdf",
+  "how": "id+title"
+ },
+ "dkd": {
+  "kind": "paper",
+  "path": ".sources/dkd/paper.pdf",
+  "how": "id+title"
+ },
+ "deit": {
+  "kind": "paper",
+  "path": ".sources/deit/paper.pdf",
+  "how": "id+title"
+ },
+ "patient": {
+  "kind": "paper",
+  "path": ".sources/patient/paper.pdf",
+  "how": "id+title"
+ },
+ "dino": {
+  "kind": "paper",
+  "path": ".sources/dino/paper.pdf",
+  "how": "id+title"
+ },
+ "seqkd": {
+  "kind": "paper",
+  "path": ".sources/seqkd/paper.pdf",
+  "how": "id+title"
+ },
+ "gkd": {
+  "kind": "paper",
+  "path": ".sources/gkd/paper.pdf",
+  "how": "id+title"
+ },
+ "traces": {
+  "kind": "paper",
+  "path": ".sources/traces/paper.pdf",
+  "how": "id+title"
+ },
+ "han": {
+  "kind": "paper",
+  "path": ".sources/han/paper.pdf",
+  "how": "id+title"
+ },
+ "concrete": {
+  "kind": "paper",
+  "path": ".sources/concrete/paper.pdf",
+  "how": "id+title"
+ },
+ "lottery": {
+  "kind": "paper",
+  "path": ".sources/lottery/paper.pdf",
+  "how": "id+title"
+ },
+ "mobileclip": {
+  "kind": "paper",
+  "path": ".sources/mobileclip/paper.pdf",
+  "how": "id+title"
+ },
+ "quant": {
+  "kind": "paper",
+  "path": ".sources/quant/paper.pdf",
+  "how": "id+title"
+ },
+ "ptq": {
+  "kind": "paper",
+  "path": ".sources/ptq/paper.pdf",
+  "how": "id+title"
+ },
+ "minillm": {
+  "kind": "paper",
+  "path": ".sources/minillm/paper.pdf",
+  "how": "id+title"
+ },
+ "wang-liu": {
+  "kind": "paper",
+  "path": ".sources/wang-liu/paper.pdf",
+  "how": "id+title"
+ },
+ "crd-code": {
+  "kind": "code",
+  "path": null,
+  "how": "none"
+ },
+ "rhul": {
+  "kind": "web",
+  "path": null,
+  "how": ".sources/rhul/rhul.pdf is an HTML page, not a PDF"
+ },
+ "soudry": {
+  "kind": "paper",
+  "path": ".sources/soudry18/soudry18.pdf",
+  "how": "title"
+ },
+ "boser92": {
+  "kind": "paper",
+  "path": ".sources/boser92/boser92.pdf",
+  "how": "id only"
+ },
+ "brown93": {
+  "kind": "paper",
+  "path": ".sources/brown93/paper.pdf",
+  "how": "id+title"
+ },
+ "seqvec": {
+  "kind": "paper",
+  "path": ".sources/sutskever/paper.pdf",
+  "how": "arxiv"
+ },
+ "luong": {
+  "kind": "paper",
+  "path": ".sources/luong/paper.pdf",
+  "how": "id+title"
+ },
+ "memn2n": {
+  "kind": "paper",
+  "path": ".sources/memn2n/paper.pdf",
+  "how": "id+title"
+ },
+ "kvmemnet": {
+  "kind": "paper",
+  "path": ".sources/kvmemnet/paper.pdf",
+  "how": "id+title"
+ },
+ "decomposable": {
+  "kind": "paper",
+  "path": ".sources/decomposable/paper.pdf",
+  "how": "id+title"
+ },
+ "convexbook": {
+  "kind": "book",
+  "path": "library/books/bv_cvxbook.pdf",
+  "how": "book link"
+ },
+ "hopfield-all": {
+  "kind": "paper",
+  "path": ".sources/hopfield-all/paper.pdf",
+  "how": "id+title"
+ },
+ "tsai-kernel": {
+  "kind": "paper",
+  "path": ".sources/tsai-kernel/paper.pdf",
+  "how": "id+title"
+ },
+ "sparsemax": {
+  "kind": "paper",
+  "path": ".sources/sparsemax/paper.pdf",
+  "how": "id+title"
+ },
+ "jain-wallace": {
+  "kind": "paper",
+  "path": ".sources/jain-wallace/paper.pdf",
+  "how": "id+title"
+ },
+ "wiegreffe": {
+  "kind": "paper",
+  "path": ".sources/wiegreffe/paper.pdf",
+  "how": "id+title"
+ },
+ "koehn-knowles": {
+  "kind": "paper",
+  "path": ".sources/koehn-knowles/paper.pdf",
+  "how": "id+title"
+ },
+ "lstmn": {
+  "kind": "paper",
+  "path": ".sources/lstmn/paper.pdf",
+  "how": "id+title"
+ },
+ "velickovic-softmax": {
+  "kind": "paper",
+  "path": ".sources/velickovic-softmax/paper.pdf",
+  "how": "id+title"
+ },
+ "hahn": {
+  "kind": "paper",
+  "path": ".sources/hahn/paper.pdf",
+  "how": "id+title"
+ },
+ "chiang-cholak": {
+  "kind": "paper",
+  "path": ".sources/chiang-hahnfix/paper.pdf",
+  "how": "arxiv"
+ },
+ "ntm": {
+  "kind": "paper",
+  "path": ".sources/ntm/paper.pdf",
+  "how": "id+title"
+ },
+ "ssmax": {
+  "kind": "paper",
+  "path": ".sources/ssmax/paper.pdf",
+  "how": "id+title"
+ },
+ "softmax-bottleneck": {
+  "kind": "paper",
+  "path": ".sources/softmax-bottleneck/paper.pdf",
+  "how": "id+title"
+ },
+ "bhardwaj": {
+  "kind": "paper",
+  "path": ".sources/bhardwaj/paper.pdf",
+  "how": "id+title"
+ },
+ "bhojanapalli": {
+  "kind": "paper",
+  "path": ".sources/bhojanapalli/paper.pdf",
+  "how": "id+title"
+ },
+ "brunner": {
+  "kind": "paper",
+  "path": ".sources/brunner/paper.pdf",
+  "how": "id+title"
+ },
+ "dong-rank": {
+  "kind": "paper",
+  "path": ".sources/dong-rank/paper.pdf",
+  "how": "id+title"
+ },
+ "attn-sinks": {
+  "kind": "paper",
+  "path": ".sources/attn-sinks/paper.pdf",
+  "how": "id+title"
+ },
+ "lipschitz-attn": {
+  "kind": "paper",
+  "path": ".sources/lipschitz-attn/paper.pdf",
+  "how": "id+title"
+ },
+ "britz": {
+  "kind": "paper",
+  "path": ".sources/britz/paper.pdf",
+  "how": "id+title"
+ },
+ "nce": {
+  "kind": "paper",
+  "path": ".sources/nce2010/paper.pdf",
+  "how": "title"
+ },
+ "nca": {
+  "kind": "paper",
+  "path": ".sources/nca/paper.pdf",
+  "how": "id+title"
+ },
+ "npair": {
+  "kind": "paper",
+  "path": ".sources/npair/paper.pdf",
+  "how": "id+title"
+ },
+ "jozefowicz": {
+  "kind": "paper",
+  "path": ".sources/jozefowicz/paper.pdf",
+  "how": "id+title"
+ },
+ "instdisc": {
+  "kind": "paper",
+  "path": ".sources/instdisc/paper.pdf",
+  "how": "id+title"
+ },
+ "tschannen": {
+  "kind": "paper",
+  "path": ".sources/tschannen/paper.pdf",
+  "how": "id+title"
+ },
+ "poole": {
+  "kind": "paper",
+  "path": ".sources/poole/paper.pdf",
+  "how": "id+title"
+ },
+ "ash": {
+  "kind": "paper",
+  "path": ".sources/collapse-negs/paper.pdf",
+  "how": "arxiv"
+ },
+ "supcon": {
+  "kind": "paper",
+  "path": ".sources/supcon/paper.pdf",
+  "how": "id+title"
+ },
+ "byol": {
+  "kind": "paper",
+  "path": ".sources/byol/paper.pdf",
+  "how": "id+title"
+ },
+ "simsiam": {
+  "kind": "paper",
+  "path": ".sources/simsiam/paper.pdf",
+  "how": "id+title"
+ },
+ "barlow": {
+  "kind": "paper",
+  "path": ".sources/barlow/paper.pdf",
+  "how": "id+title"
+ },
+ "mcallester": {
+  "kind": "paper",
+  "path": ".sources/mcallester/paper.pdf",
+  "how": "id+title"
+ },
+ "song-ermon": {
+  "kind": "paper",
+  "path": ".sources/song-ermon/paper.pdf",
+  "how": "id+title"
+ },
+ "arora-contrastive": {
+  "kind": "paper",
+  "path": ".sources/arora/paper.pdf",
+  "how": "arxiv"
+ },
+ "wang-isola": {
+  "kind": "paper",
+  "path": ".sources/wang-isola-paper/paper.pdf",
+  "how": "arxiv"
+ },
+ "saunshi": {
+  "kind": "paper",
+  "path": ".sources/saunshi22/paper.pdf",
+  "how": "arxiv"
+ },
+ "mercer09": {
+  "kind": "paper",
+  "path": ".sources/mercer09/mercer09.pdf",
+  "how": "id only"
+ },
+ "aronszajn50": {
+  "kind": "paper",
+  "path": null,
+  "how": "none"
+ },
+ "hofmann08": {
+  "kind": "paper",
+  "path": ".sources/hofmann08/hofmann08.pdf",
+  "how": "id+title"
+ },
+ "aizerman64": {
+  "kind": "paper",
+  "path": ".sources/aizerman64/aizerman64.pdf",
+  "how": "id only"
+ },
+ "kimeldorf71": {
+  "kind": "paper",
+  "path": ".sources/text/kimeldorf71.txt",
+  "how": "id+title"
+ },
+ "kpca": {
+  "kind": "paper",
+  "path": ".sources/kpca/kpca.pdf",
+  "how": "id+title"
+ },
+ "shs01": {
+  "kind": "paper",
+  "path": ".sources/shs01/shs01.pdf",
+  "how": "id+title"
+ },
+ "ssbd": {
+  "kind": "book",
+  "path": "library/books/ssbd.pdf",
+  "how": "book link"
+ },
+ "murphy": {
+  "kind": "book",
+  "path": "library/books/murphy.pdf",
+  "how": "book link"
+ },
+ "belkin18": {
+  "kind": "paper",
+  "path": ".sources/belkin18/belkin18.pdf",
+  "how": "id+title"
+ },
+ "williams-seeger": {
+  "kind": "paper",
+  "path": "library/papers/williams-seeger/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "rudi-rosasco": {
+  "kind": "paper",
+  "path": ".sources/rudi-rosasco/rudi-rosasco.pdf",
+  "how": "id+title"
+ },
+ "yang-nystrom": {
+  "kind": "paper",
+  "path": ".sources/yang-nystrom/yang-nystrom.pdf",
+  "how": "id+title"
+ },
+ "bengio-curse": {
+  "kind": "paper",
+  "path": ".sources/bengio-curse/bengio-curse.pdf",
+  "how": "id+title"
+ },
+ "ntk": {
+  "kind": "paper",
+  "path": ".sources/ntk/ntk.pdf",
+  "how": "id+title"
+ },
+ "chizat-lazy": {
+  "kind": "paper",
+  "path": ".sources/chizat-lazy/chizat-lazy.pdf",
+  "how": "id+title"
+ },
+ "arora-cntk": {
+  "kind": "paper",
+  "path": ".sources/arora-cntk/arora-cntk.pdf",
+  "how": "id+title"
+ },
+ "lee-finite": {
+  "kind": "paper",
+  "path": ".sources/lee-finite/lee-finite.pdf",
+  "how": "id+title"
+ },
+ "shankar-kernels": {
+  "kind": "paper",
+  "path": ".sources/shankar-kernels/shankar-kernels.pdf",
+  "how": "id+title"
+ },
+ "fort-kernel": {
+  "kind": "paper",
+  "path": ".sources/fort-kernel/fort-kernel.pdf",
+  "how": "id+title"
+ },
+ "ghorbani-outperform": {
+  "kind": "paper",
+  "path": ".sources/ghorbani-outperform/ghorbani-outperform.pdf",
+  "how": "id+title"
+ },
+ "allenzhu-li": {
+  "kind": "paper",
+  "path": ".sources/allenzhu-li/allenzhu-li.pdf",
+  "how": "id+title"
+ },
+ "yang-hu": {
+  "kind": "paper",
+  "path": ".sources/yang-hu/yang-hu.pdf",
+  "how": "id+title"
+ },
+ "sutherland15": {
+  "kind": "paper",
+  "path": ".sources/sutherland15/paper.pdf",
+  "how": "id+title"
+ },
+ "argyriou09": {
+  "kind": "paper",
+  "path": ".sources/argyriou09/paper.pdf",
+  "how": "id+title"
+ },
+ "lewkowycz20": {
+  "kind": "paper",
+  "path": ".sources/lewkowycz20/paper.pdf",
+  "how": "id+title"
+ },
+ "gneiting07": {
+  "kind": "paper",
+  "path": ".sources/gneiting07/gneiting07.pdf",
+  "how": "id+title"
+ },
+ "dawid-local": {
+  "kind": "paper",
+  "path": ".sources/dawid-local/paper.pdf",
+  "how": "id+title"
+ },
+ "parry12": {
+  "kind": "paper",
+  "path": ".sources/parry12/paper.pdf",
+  "how": "id+title"
+ },
+ "shannon48": {
+  "kind": "paper",
+  "path": ".sources/shannon48/paper.pdf",
+  "how": "id+title"
+ },
+ "stats311": {
+  "kind": "notes",
+  "path": ".sources/stats311/paper.pdf",
+  "how": "id only"
+ },
+ "deletang23": {
+  "kind": "paper",
+  "path": ".sources/deletang23/paper.pdf",
+  "how": "id+title"
+ },
+ "hui-belkin": {
+  "kind": "paper",
+  "path": ".sources/hui-belkin/paper.pdf",
+  "how": "id+title"
+ },
+ "bcn18": {
+  "kind": "paper",
+  "path": ".sources/bcn18/paper.pdf",
+  "how": "id+title"
+ },
+ "goyal17": {
+  "kind": "paper",
+  "path": ".sources/goyal17/paper.pdf",
+  "how": "id+title"
+ },
+ "shallue19": {
+  "kind": "paper",
+  "path": ".sources/shallue19/paper.pdf",
+  "how": "id+title"
+ },
+ "mccandlish18": {
+  "kind": "paper",
+  "path": ".sources/mccandlish18/paper.pdf",
+  "how": "id+title"
+ },
+ "sutskever13": {
+  "kind": "paper",
+  "path": ".sources/sutskever13/paper.pdf",
+  "how": "id+title"
+ },
+ "lessard16": {
+  "kind": "paper",
+  "path": ".sources/lessard16/paper.pdf",
+  "how": "id+title"
+ },
+ "kidambi18": {
+  "kind": "paper",
+  "path": ".sources/kidambi18/paper.pdf",
+  "how": "id+title"
+ },
+ "sgdr": {
+  "kind": "paper",
+  "path": ".sources/sgdr/paper.pdf",
+  "how": "id+title"
+ },
+ "smith18": {
+  "kind": "paper",
+  "path": ".sources/smith18/paper.pdf",
+  "how": "id+title"
+ },
+ "keskar17": {
+  "kind": "paper",
+  "path": ".sources/keskar17/paper.pdf",
+  "how": "id+title"
+ },
+ "dinh17": {
+  "kind": "paper",
+  "path": ".sources/dinh17/paper.pdf",
+  "how": "id+title"
+ },
+ "zhang-heavytail": {
+  "kind": "paper",
+  "path": ".sources/zhang-heavytail/paper.pdf",
+  "how": "id+title"
+ },
+ "rr20": {
+  "kind": "paper",
+  "path": ".sources/rr20/paper.pdf",
+  "how": "id+title"
+ },
+ "bottou-bousquet": {
+  "kind": "paper",
+  "path": ".sources/bottou-bousquet08/paper.pdf",
+  "how": "title"
+ },
+ "robbins-monro": {
+  "kind": "paper",
+  "path": ".sources/robbins-monro/paper.pdf",
+  "how": "id+title"
+ },
+ "bucila-compression": {
+  "kind": "paper",
+  "path": ".sources/bucila06/paper.pdf",
+  "how": "title"
+ },
+ "ba-caruana-logits": {
+  "kind": "paper",
+  "path": ".sources/bacaruana14/paper.pdf",
+  "how": "arxiv"
+ },
+ "muller-label-smoothing": {
+  "kind": "paper",
+  "path": ".sources/muller19/paper.pdf",
+  "how": "arxiv"
+ },
+ "phuong-lampert": {
+  "kind": "paper",
+  "path": ".sources/phuong19/paper.pdf",
+  "how": "title"
+ },
+ "cho-hariharan": {
+  "kind": "paper",
+  "path": ".sources/chohariharan19/paper.pdf",
+  "how": "arxiv"
+ },
+ "menon-probability-targets": {
+  "kind": "paper",
+  "path": ".sources/menon20/paper.pdf",
+  "how": "arxiv"
+ },
+ "stanton-fidelity": {
+  "kind": "paper",
+  "path": ".sources/stanton21/paper.pdf",
+  "how": "arxiv"
+ },
+ "nonlocal": {
+  "kind": "paper",
+  "path": ".sources/nonlocal/paper.pdf",
+  "how": "id+title"
+ },
+ "bello19": {
+  "kind": "paper",
+  "path": ".sources/bello19/paper.pdf",
+  "how": "id+title"
+ },
+ "ramachandran19": {
+  "kind": "paper",
+  "path": ".sources/ramachandran19/paper.pdf",
+  "how": "id+title"
+ },
+ "cordonnier-conv": {
+  "kind": "paper",
+  "path": ".sources/cordonnier-conv/paper.pdf",
+  "how": "id+title"
+ },
+ "convstem": {
+  "kind": "paper",
+  "path": ".sources/convstem/paper.pdf",
+  "how": "id+title"
+ },
+ "howtotrainvit": {
+  "kind": "paper",
+  "path": ".sources/howtotrainvit/paper.pdf",
+  "how": "id+title"
+ },
+ "li-patchconv": {
+  "kind": "paper",
+  "path": ".sources/li-patchconv/paper.pdf",
+  "how": "id+title"
+ },
+ "convit": {
+  "kind": "paper",
+  "path": ".sources/convit/paper.pdf",
+  "how": "id+title"
+ },
+ "swin": {
+  "kind": "paper",
+  "path": ".sources/swin/paper.pdf",
+  "how": "id+title"
+ },
+ "convnext": {
+  "kind": "paper",
+  "path": ".sources/convnext/paper.pdf",
+  "how": "id+title"
+ },
+ "convnets-scale": {
+  "kind": "paper",
+  "path": ".sources/convnets-scale/paper.pdf",
+  "how": "id+title"
+ },
+ "pkt": {
+  "kind": "paper",
+  "path": ".sources/pkt/paper.pdf",
+  "how": "id+title"
+ },
+ "albef": {
+  "kind": "paper",
+  "path": ".sources/albef/paper.pdf",
+  "how": "id+title"
+ },
+ "dime-fm": {
+  "kind": "paper",
+  "path": ".sources/dime-fm/paper.pdf",
+  "how": "id+title"
+ },
+ "clipkd-code": {
+  "kind": "code",
+  "path": null,
+  "how": "none"
+ },
+ "obd": {
+  "kind": "paper",
+  "path": ".sources/obd/paper.pdf",
+  "how": "id+title"
+ },
+ "li-filters": {
+  "kind": "paper",
+  "path": ".sources/li-filters/paper.pdf",
+  "how": "id+title"
+ },
+ "liu-rethink": {
+  "kind": "paper",
+  "path": ".sources/liu-rethink/paper.pdf",
+  "how": "id+title"
+ },
+ "blalock20": {
+  "kind": "paper",
+  "path": ".sources/blalock20/paper.pdf",
+  "how": "id+title"
+ },
+ "voita19": {
+  "kind": "paper",
+  "path": ".sources/voita19/paper.pdf",
+  "how": "id+title"
+ },
+ "cofi": {
+  "kind": "paper",
+  "path": ".sources/cofi/paper.pdf",
+  "how": "id+title"
+ },
+ "broder": {
+  "kind": "paper",
+  "path": ".sources/broder97/paper.pdf",
+  "how": "title"
+ },
+ "hestness": {
+  "kind": "paper",
+  "path": ".sources/hestness17/paper.pdf",
+  "how": "arxiv"
+ },
+ "henighan": {
+  "kind": "paper",
+  "path": ".sources/henighan/paper.pdf",
+  "how": "id+title"
+ },
+ "porian": {
+  "kind": "paper",
+  "path": ".sources/porian-resolve/paper.pdf",
+  "how": "arxiv"
+ },
+ "pearce": {
+  "kind": "paper",
+  "path": ".sources/pearce-reconcile/paper.pdf",
+  "how": "arxiv"
+ },
+ "uesato22": {
+  "kind": "paper",
+  "path": ".sources/uesato22/paper.pdf",
+  "how": "id+title"
+ },
+ "huang-selfcorrect": {
+  "kind": "paper",
+  "path": ".sources/huang-selfcorrect/paper.pdf",
+  "how": "id+title"
+ },
+ "dapo": {
+  "kind": "paper",
+  "path": ".sources/dapo/paper.pdf",
+  "how": "id+title"
+ },
+ "yue-rlvr": {
+  "kind": "paper",
+  "path": ".sources/yue-rlvr/paper.pdf",
+  "how": "id+title"
+ },
+ "schaeffer-monkeys": {
+  "kind": "paper",
+  "path": ".sources/schaeffer-monkeys/paper.pdf",
+  "how": "id+title"
+ },
+ "christiano17": {
+  "kind": "paper",
+  "path": ".sources/christiano17/paper.pdf",
+  "how": "id+title"
+ },
+ "ziegler19": {
+  "kind": "paper",
+  "path": ".sources/ziegler19/paper.pdf",
+  "how": "id+title"
+ },
+ "stiennon20": {
+  "kind": "paper",
+  "path": ".sources/stiennon20/paper.pdf",
+  "how": "id+title"
+ },
+ "saunders-critique": {
+  "kind": "paper",
+  "path": "library/papers/saunders-critique/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "ling17": {
+  "kind": "paper",
+  "path": "library/papers/ling17/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "scratchpad": {
+  "kind": "paper",
+  "path": "library/papers/scratchpad/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "kojima22": {
+  "kind": "paper",
+  "path": "library/papers/kojima22/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "pfau24": {
+  "kind": "paper",
+  "path": "library/papers/pfau24/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "graham69": {
+  "kind": "paper",
+  "path": "library/papers/graham69/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "specsampling": {
+  "kind": "paper",
+  "path": "library/papers/specsampling/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "blockwise": {
+  "kind": "paper",
+  "path": "library/papers/blockwise/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "medusa": {
+  "kind": "paper",
+  "path": "library/papers/medusa/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "cudapg": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "lindholm08": {
+  "kind": "paper",
+  "path": ".sources/lindholm08/paper.pdf",
+  "how": "id+title"
+ },
+ "lee10": {
+  "kind": "paper",
+  "path": ".sources/lee10/paper.pdf",
+  "how": "id+title"
+ },
+ "fung07": {
+  "kind": "paper",
+  "path": ".sources/fung07/paper.pdf",
+  "how": "id+title"
+ },
+ "voltawp": {
+  "kind": "paper",
+  "path": ".sources/volta-wp/paper.pdf",
+  "how": "title"
+ },
+ "cuda-writing": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "cuda-capabilities": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "cuda-extensions": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "cuda-advanced": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "hierarchy": {
+  "kind": "paper",
+  "path": "library/papers/hierarchy/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "adaptiveattack": {
+  "kind": "paper",
+  "path": "library/papers/adaptiveattack/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "toolformer": {
+  "kind": "paper",
+  "path": "library/papers/toolformer/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "searchr1": {
+  "kind": "paper",
+  "path": "library/papers/searchr1/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "helm": {
+  "kind": "paper",
+  "path": "library/papers/helm/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "linearprobes": {
+  "kind": "paper",
+  "path": "library/papers/linearprobes/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "causalmediation": {
+  "kind": "paper",
+  "path": "library/papers/causalmediation/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "amnesic": {
+  "kind": "paper",
+  "path": "library/papers/amnesic/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "patchillusion": {
+  "kind": "paper",
+  "path": "library/papers/patchillusion/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "toymodels": {
+  "kind": "notes",
+  "path": null,
+  "how": "none"
+ },
+ "saefeatures": {
+  "kind": "paper",
+  "path": "library/papers/saefeatures/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "astracard": {
+  "kind": "web",
+  "path": null,
+  "how": "none"
+ },
+ "argoncard": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "dlbook": {
+  "kind": "book",
+  "path": null,
+  "how": "none"
+ },
+ "cudaguide": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "smith-lb": {
+  "kind": "paper",
+  "path": ".sources/smith-lb/paper.pdf",
+  "how": "id+title"
+ },
+ "goto": {
+  "kind": "paper",
+  "path": "library/papers/goto/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "torchcuda": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "adam": {
+  "kind": "paper",
+  "path": ".sources/adam/paper.pdf",
+  "how": "id+title"
+ },
+ "adagrad": {
+  "kind": "paper",
+  "path": ".sources/adagrad/paper.pdf",
+  "how": "id+title"
+ },
+ "mcmahan10": {
+  "kind": "paper",
+  "path": ".sources/mcmahan10/paper.pdf",
+  "how": "id+title"
+ },
+ "rmsprop": {
+  "kind": "notes",
+  "path": ".sources/rmsprop/paper.pdf",
+  "how": "id+title"
+ },
+ "amsgrad": {
+  "kind": "paper",
+  "path": ".sources/amsgrad/paper.pdf",
+  "how": "id+title"
+ },
+ "tranphong19": {
+  "kind": "paper",
+  "path": ".sources/tranphong19/paper.pdf",
+  "how": "id+title"
+ },
+ "adam-converge": {
+  "kind": "paper",
+  "path": ".sources/adam-converge/paper.pdf",
+  "how": "id+title"
+ },
+ "adamw": {
+  "kind": "paper",
+  "path": ".sources/adamw/paper.pdf",
+  "how": "id+title"
+ },
+ "torch-adamw": {
+  "kind": "code",
+  "path": null,
+  "how": "none"
+ },
+ "torch-adamw-docs": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "radam": {
+  "kind": "paper",
+  "path": ".sources/radam/paper.pdf",
+  "how": "id+title"
+ },
+ "mayarats19": {
+  "kind": "paper",
+  "path": ".sources/mayarats19/paper.pdf",
+  "how": "id+title"
+ },
+ "gilmer21": {
+  "kind": "paper",
+  "path": ".sources/gilmer21/paper.pdf",
+  "how": "id+title"
+ },
+ "kosson24": {
+  "kind": "paper",
+  "path": ".sources/kosson24/paper.pdf",
+  "how": "id+title"
+ },
+ "kunstner24": {
+  "kind": "paper",
+  "path": ".sources/kunstner24/paper.pdf",
+  "how": "id+title"
+ },
+ "kunstner-fisher": {
+  "kind": "paper",
+  "path": ".sources/kunstner-fisher/paper.pdf",
+  "how": "id+title"
+ },
+ "wilson17": {
+  "kind": "paper",
+  "path": ".sources/wilson17/paper.pdf",
+  "how": "id+title"
+ },
+ "choi19": {
+  "kind": "paper",
+  "path": ".sources/choi19/paper.pdf",
+  "how": "id+title"
+ },
+ "adafactor": {
+  "kind": "paper",
+  "path": ".sources/adafactor/paper.pdf",
+  "how": "id+title"
+ },
+ "shampoo": {
+  "kind": "paper",
+  "path": ".sources/shampoo/paper.pdf",
+  "how": "id+title"
+ },
+ "algoperf25": {
+  "kind": "paper",
+  "path": ".sources/algoperf25/paper.pdf",
+  "how": "id+title"
+ },
+ "glorot10": {
+  "kind": "paper",
+  "path": ".sources/glorot10/paper.pdf",
+  "how": "id+title"
+ },
+ "he15": {
+  "kind": "paper",
+  "path": ".sources/he15/paper.pdf",
+  "how": "id+title"
+ },
+ "schoenholz17": {
+  "kind": "paper",
+  "path": ".sources/schoenholz17/paper.pdf",
+  "how": "id+title"
+ },
+ "poole16": {
+  "kind": "paper",
+  "path": ".sources/poole16/paper.pdf",
+  "how": "id+title"
+ },
+ "pennington17": {
+  "kind": "paper",
+  "path": ".sources/pennington17/paper.pdf",
+  "how": "id+title"
+ },
+ "haninnica": {
+  "kind": "paper",
+  "path": ".sources/hanin-nica/paper.pdf",
+  "how": "arxiv"
+ },
+ "resnet": {
+  "kind": "paper",
+  "path": ".sources/resnet/paper.pdf",
+  "how": "id+title"
+ },
+ "deesmith": {
+  "kind": "paper",
+  "path": ".sources/skipinit/paper.pdf",
+  "how": "arxiv"
+ },
+ "kolmogorov1933": {
+  "kind": "paper",
+  "path": ".sources/kolmogorov33/paper.pdf",
+  "how": "title"
+ },
+ "grinstead-snell": {
+  "kind": "book",
+  "path": "library/books/grinstead-snell.pdf",
+  "how": "book link"
+ },
+ "durrett-probability": {
+  "kind": "paper",
+  "path": ".sources/durrett-pte5/paper.pdf",
+  "how": "title"
+ },
+ "boyd-convex": {
+  "kind": "book",
+  "path": "library/books/bv_cvxbook.pdf",
+  "how": "book link"
+ },
+ "fisher-mle": {
+  "kind": "paper",
+  "path": ".sources/fisher22/paper.pdf",
+  "how": "title"
+ },
+ "stigler-mle": {
+  "kind": "paper",
+  "path": ".sources/stigler-mle/paper.pdf",
+  "how": "id+title"
+ },
+ "freedman-mle-sandwich": {
+  "kind": "paper",
+  "path": ".sources/freedman06/paper.pdf",
+  "how": "title"
+ },
+ "baydin-ad": {
+  "kind": "paper",
+  "path": ".sources/baydin-ad/paper.pdf",
+  "how": "id+title"
+ },
+ "linnainmaa-ad": {
+  "kind": "paper",
+  "path": ".sources/linnainmaa76-scan/paper.pdf",
+  "how": "title"
+ },
+ "pytorch-autograd-docs": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "gruslys-bptt": {
+  "kind": "paper",
+  "path": ".sources/gruslys16/paper.pdf",
+  "how": "arxiv"
+ },
+ "nvidia-smi": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "torch-tuning": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "torch-distributed": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "meshtf": {
+  "kind": "paper",
+  "path": "library/papers/meshtf/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "pipedream": {
+  "kind": "paper",
+  "path": "library/papers/pipedream/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "megatron2": {
+  "kind": "paper",
+  "path": ".sources/megatron2/paper.pdf",
+  "how": "id+title"
+ },
+ "gshard": {
+  "kind": "paper",
+  "path": ".sources/gshard/paper.pdf",
+  "how": "id+title"
+ },
+ "parameter-server": {
+  "kind": "paper",
+  "path": "library/papers/parameter-server/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "cross-replica-sharding": {
+  "kind": "paper",
+  "path": "library/papers/cross-replica-sharding/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "shannon51": {
+  "kind": "notes",
+  "path": ".sources/shannon51/paper.pdf",
+  "how": "id+title"
+ },
+ "hartley28": {
+  "kind": "paper",
+  "path": ".sources/text/hartley28.txt",
+  "how": "id+title"
+ },
+ "polyanskiy-wu": {
+  "kind": "book",
+  "path": ".sources/text/polyanskiy-wu.txt",
+  "how": "id+title"
+ },
+ "mackay03": {
+  "kind": "book",
+  "path": ".sources/mackay03/paper.pdf",
+  "how": "id+title"
+ },
+ "csiszar08": {
+  "kind": "paper",
+  "path": ".sources/csiszar08/paper.pdf",
+  "how": "id+title"
+ },
+ "paninski03": {
+  "kind": "paper",
+  "path": ".sources/paninski03/paper.pdf",
+  "how": "id+title"
+ },
+ "ross-probability": {
+  "kind": "book",
+  "path": "library/books/ross-probability.pdf",
+  "how": "book link"
+ },
+ "blitzstein-hwang": {
+  "kind": "book",
+  "path": "library/books/blitzstein-hwang.pdf",
+  "how": "book link"
+ },
+ "laion400m": {
+  "kind": "paper",
+  "path": ".sources/laion400m/paper.pdf",
+  "how": "id+title"
+ },
+ "tinyclip-loader": {
+  "kind": "code",
+  "path": null,
+  "how": "none"
+ },
+ "owen-mc": {
+  "kind": "book",
+  "path": ".sources/mcbook/Ch-intro.pdf",
+  "how": "partial: only the intro and variance-reduction chapters"
+ },
+ "kingma-welling": {
+  "kind": "paper",
+  "path": "library/papers/kingma-welling/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "layernorm": {
+  "kind": "paper",
+  "path": ".sources/layernorm/paper.pdf",
+  "how": "id+title"
+ },
+ "triton-paper": {
+  "kind": "paper",
+  "path": "library/papers/triton-paper/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "torch-matmul-precision": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "bm25": {
+  "kind": "paper",
+  "path": ".sources/robertson09/paper.pdf",
+  "how": "title"
+ },
+ "dpr-replication": {
+  "kind": "paper",
+  "path": ".sources/dpr-replication/paper.pdf",
+  "how": "id+title"
+ },
+ "beir": {
+  "kind": "paper",
+  "path": ".sources/beir/paper.pdf",
+  "how": "id+title"
+ },
+ "fid": {
+  "kind": "paper",
+  "path": ".sources/fid/paper.pdf",
+  "how": "id+title"
+ },
+ "alce": {
+  "kind": "paper",
+  "path": ".sources/gao23-alce/paper.pdf",
+  "how": "arxiv"
+ },
+ "popqa": {
+  "kind": "paper",
+  "path": ".sources/mallen23/paper.pdf",
+  "how": "arxiv"
+ },
+ "noise-rag": {
+  "kind": "paper",
+  "path": ".sources/power-of-noise/paper.pdf",
+  "how": "arxiv"
+ },
+ "conflicts": {
+  "kind": "paper",
+  "path": ".sources/longpre21/paper.pdf",
+  "how": "arxiv"
+ },
+ "ais": {
+  "kind": "paper",
+  "path": ".sources/ais/paper.pdf",
+  "how": "id+title"
+ },
+ "realm": {
+  "kind": "paper",
+  "path": ".sources/guu20/paper.pdf",
+  "how": "arxiv"
+ },
+ "asvd": {
+  "kind": "paper",
+  "path": ".sources/asvd/paper.pdf",
+  "how": "id+title"
+ },
+ "svd-llm": {
+  "kind": "paper",
+  "path": ".sources/svd-llm/paper.pdf",
+  "how": "id+title"
+ },
+ "simmim": {
+  "kind": "paper",
+  "path": ".sources/simmim/paper.pdf",
+  "how": "id+title"
+ },
+ "beit": {
+  "kind": "paper",
+  "path": ".sources/beit/paper.pdf",
+  "how": "id+title"
+ },
+ "contextenc": {
+  "kind": "paper",
+  "path": ".sources/contextenc/paper.pdf",
+  "how": "id+title"
+ },
+ "dae": {
+  "kind": "paper",
+  "path": ".sources/vincent08/paper.pdf",
+  "how": "title"
+ },
+ "park23-ssl": {
+  "kind": "paper",
+  "path": ".sources/park23-ssl/paper.pdf",
+  "how": "id+title"
+ },
+ "zhang22-mask": {
+  "kind": "paper",
+  "path": ".sources/zhang22-mask/paper.pdf",
+  "how": "id+title"
+ },
+ "dinov2": {
+  "kind": "paper",
+  "path": ".sources/dinov2/paper.pdf",
+  "how": "id+title"
+ },
+ "ibot": {
+  "kind": "paper",
+  "path": ".sources/ibot/paper.pdf",
+  "how": "id+title"
+ },
+ "glorot11": {
+  "kind": "paper",
+  "path": ".sources/glorot11/paper.pdf",
+  "how": "id+title"
+ },
+ "lecun98b": {
+  "kind": "paper",
+  "path": ".sources/lecun98b/paper.pdf",
+  "how": "id only"
+ },
+ "preact": {
+  "kind": "paper",
+  "path": ".sources/he16id/paper.pdf",
+  "how": "arxiv"
+ },
+ "highway": {
+  "kind": "paper",
+  "path": ".sources/highway/paper.pdf",
+  "how": "id+title"
+ },
+ "veit16": {
+  "kind": "paper",
+  "path": ".sources/veit16/paper.pdf",
+  "how": "id+title"
+ },
+ "xiao18": {
+  "kind": "paper",
+  "path": ".sources/xiao18/paper.pdf",
+  "how": "id+title"
+ },
+ "groupnorm": {
+  "kind": "paper",
+  "path": ".sources/groupnorm/paper.pdf",
+  "how": "id+title"
+ },
+ "zhu-nonorm": {
+  "kind": "paper",
+  "path": ".sources/zhu-nonorm/paper.pdf",
+  "how": "id+title"
+ },
+ "santurkar18": {
+  "kind": "paper",
+  "path": ".sources/santurkar18/paper.pdf",
+  "how": "id+title"
+ },
+ "karpathy-recipe": {
+  "kind": "blog",
+  "path": null,
+  "how": "none"
+ },
+ "stigler81": {
+  "kind": "paper",
+  "path": ".sources/stigler81/paper.pdf",
+  "how": "id+title"
+ },
+ "legendre05": {
+  "kind": "paper",
+  "path": ".sources/legendre05/paper.pdf",
+  "how": "id only"
+ },
+ "gauss09": {
+  "kind": "book",
+  "path": ".sources/gauss09/davis.txt",
+  "how": "id only"
+ },
+ "esl": {
+  "kind": "book",
+  "path": ".sources/esl-book/paper.pdf",
+  "how": "title (.sources/esl/esl.pdf is an HTML page)"
+ },
+ "zouhastie": {
+  "kind": "paper",
+  "path": "library/papers/zouhastie/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "zhaoyu": {
+  "kind": "paper",
+  "path": "library/papers/zhaoyu/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "beckteboulle": {
+  "kind": "paper",
+  "path": "library/papers/beckteboulle/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "gaosae": {
+  "kind": "paper",
+  "path": "library/papers/gaosae/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "cramer02": {
+  "kind": "paper",
+  "path": ".sources/cramer02/decoded.txt",
+  "how": "id+title"
+ },
+ "candes-sur": {
+  "kind": "paper",
+  "path": ".sources/candes-sur-phase/candes-sur-phase.pdf",
+  "how": "arxiv"
+ },
+ "sur-candes": {
+  "kind": "paper",
+  "path": ".sources/sur-candes/sur-candes.pdf",
+  "how": "id+title"
+ },
+ "guo17": {
+  "kind": "paper",
+  "path": ".sources/guo17/guo17.pdf",
+  "how": "id+title"
+ },
+ "niculescu05": {
+  "kind": "paper",
+  "path": ".sources/niculescu05/niculescu05.pdf",
+  "how": "id+title"
+ },
+ "minderer21": {
+  "kind": "paper",
+  "path": "library/papers/minderer21/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "bai21": {
+  "kind": "paper",
+  "path": ".sources/bai21/bai21.pdf",
+  "how": "id+title"
+ },
+ "buja05": {
+  "kind": "paper",
+  "path": ".sources/buja05/buja05-uw.pdf",
+  "how": "id+title"
+ },
+ "efron75": {
+  "kind": "paper",
+  "path": ".sources/efron75/efron75.pdf",
+  "how": "id+title"
+ },
+ "kingzeng01": {
+  "kind": "paper",
+  "path": ".sources/kingzeng01/kingzeng01.pdf",
+  "how": "id+title"
+ },
+ "owen07": {
+  "kind": "paper",
+  "path": ".sources/owen07/owen07.pdf",
+  "how": "id+title"
+ },
+ "minka03": {
+  "kind": "paper",
+  "path": ".sources/minka03/minka03.pdf",
+  "how": "id+title"
+ },
+ "blanchard-lse": {
+  "kind": "paper",
+  "path": ".sources/blanchard-lse/paper.pdf",
+  "how": "id+title"
+ },
+ "blanc-rendle": {
+  "kind": "paper",
+  "path": ".sources/blanc18/paper.pdf",
+  "how": "arxiv"
+ },
+ "beyer99": {
+  "kind": "paper",
+  "path": null,
+  "how": "none"
+ },
+ "xing02": {
+  "kind": "paper",
+  "path": "library/papers/xing02/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "chopra05": {
+  "kind": "paper",
+  "path": ".sources/chopra/paper.pdf",
+  "how": "title"
+ },
+ "hermans17": {
+  "kind": "paper",
+  "path": "library/papers/hermans17/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "musgrave20": {
+  "kind": "paper",
+  "path": "library/papers/musgrave20/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "pq": {
+  "kind": "paper",
+  "path": "library/papers/pq/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "jukebox": {
+  "kind": "paper",
+  "path": "library/papers/jukebox/paper.pdf",
+  "how": "downloaded, title checked"
+ },
+ "blumhardt": {
+  "kind": "paper",
+  "path": ".sources/blum-hardt15/paper.pdf",
+  "how": "arxiv"
+ },
+ "dworkholdout": {
+  "kind": "paper",
+  "path": ".sources/dwork-holdout/paper.pdf",
+  "how": "arxiv"
+ },
+ "loog": {
+  "kind": "paper",
+  "path": ".sources/loog-prehistory/paper.pdf",
+  "how": "arxiv"
+ },
+ "shafer-vovk06": {
+  "kind": "paper",
+  "path": ".sources/shafer-vovk06/paper.pdf",
+  "how": "id+title"
+ },
+ "miller-mathword": {
+  "kind": "web",
+  "path": null,
+  "how": "none"
+ },
+ "vapnik91": {
+  "kind": "paper",
+  "path": ".sources/vapnik92/paper.pdf",
+  "how": "title"
+ },
+ "bouthillier21": {
+  "kind": "paper",
+  "path": ".sources/bouthillier21/paper.pdf",
+  "how": "id+title"
+ },
+ "charlesworth18": {
+  "kind": "paper",
+  "path": ".sources/charlesworth18/paper.pdf",
+  "how": "id+title"
+ },
+ "geyer-mle": {
+  "kind": "paper",
+  "path": ".sources/geyer-mle/paper.pdf",
+  "how": "id+title"
+ },
+ "buja-models": {
+  "kind": "paper",
+  "path": ".sources/buja-models/paper.pdf",
+  "how": "id+title"
+ },
+ "hajek70": {
+  "kind": "paper",
+  "path": null,
+  "how": "none"
+ },
+ "laarhoven17": {
+  "kind": "paper",
+  "path": ".sources/laarhoven17/paper.pdf",
+  "how": "id+title"
+ },
+ "torch-sgd-docs": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ },
+ "pytorch-func-jvp": {
+  "kind": "docs",
+  "path": null,
+  "how": "none"
+ }
+}

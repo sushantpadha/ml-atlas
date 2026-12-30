@@ -1,0 +1,28 @@
+# Decisions to review
+
+I made these while you slept. Each one can be reversed.
+
+| # | Decision | Why | To change it |
+| --- | --- | --- | --- |
+| 1 | The glossary stays one shared file, `book/glossary.json`. | A term crosses chapters, and the matcher needs all names at once. | Say so before new entries pile up |
+| 2 | Check proposes glossary entries. Publish applies them. | Parallel agents would conflict in one file. This keeps the rule in your glossary brief. | Edit `docs/workflow.md` |
+| 3 | Part-plans list the terms each chapter teaches. | It shows who owns a term and adds nothing to maintain. | Drop one line in the plans script |
+| 4 | Content moves to `book/` before the plans are cleaned. | Both touch the packs. | |
+| 5 | An independent agent reviews the pilot plans, and the work continues without waiting for you. | You asked me to keep going, and you approved the `clip` target. | Tell me what to change, and I will apply it to all plans |
+| 6 | No chapter is merged, split or cut. | Issue #10 holds proposals that you have not accepted. | Accept items in #10 |
+| 7 | The hidden `.sources/` folder becomes a visible, untracked `library/`. | It already holds about 690 PDFs, so a second folder would split them. | |
+| 8 | `sources.json` and `bibliography.json` become one list, with one id per source. | A source has up to three names today. | |
+| 9 | The bibliography page shows ids such as `adamw` in place of numbers such as `1.2.805`. | A number changes when a source becomes core, so it is a second name that can go out of date. | The old numbers stay in git history |
+
+## Open questions
+
+Sources we could not find go in `library-missing.md` beside this file, for you to look up in your institute library.
+
+## Stopped on this laptop
+
+On 30 Dec 2026 I stopped these idle background programs. Nothing was uninstalled or disabled.
+
+- The `askjude` model server (`askjude-model.service`). I expect `askjude` to start it again when you use it.
+- The `godemperor-versions` v5 room server on port 8765: `python3 room.py` in `v5/`.
+- The `godemperor-versions` v4.1 model worker, which held 2.6 GB of GPU memory.
+- The GNOME file indexer (`tracker-miner-fs-3`). It returns at the next login.

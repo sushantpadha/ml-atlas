@@ -6,7 +6,7 @@ status: reviewed
 tour: true
 map-parent: memory
 question: "How do we judge whether a GPU can feed its arithmetic units?"
-essence: "Compare bytes per second at each memory level using measured bandwidth for the actual device."
+essence: "A kernel that moves W bytes across a link that carries at most B bytes per second runs for at least W/B seconds, however fast its arithmetic. The peak B of a memory interface follows from its width and the rate of each wire, and measured rates fall below it."
 graph-edges:
   needs: [memory]
   coveredBy: [profiling]
@@ -17,11 +17,15 @@ research:
 
 ## Topics
 
-- sweep: The bandwidth bound
+- sweep: The bandwidth bound (main result)
 - pins: Peak bandwidth from width and clock
 - measured: Measured bandwidth
 - feed: Bandwidth relative to arithmetic
 
-## Old plan, to trim
+## Left to other chapters
 
-Count reads and writes across a named boundary. Intensity adds useful work.
+- memory: the capacity and latency of each level
+- coalescing: bytes a warp requests and does not use
+- arithmetic-intensity: operations per byte
+- roofline: the joint bound from arithmetic and bytes
+- interconnects: the links between GPUs

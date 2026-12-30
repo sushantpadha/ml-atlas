@@ -5,73 +5,73 @@ The reason for each edge is in the chapter-plan that states it, `book/chapter-pl
 
 ## throughput: Throughput and latency
 
-Training rewards many completed operations per second, so parallel throughput matters more than one operation's latency.
+Little's law says that in a system in equilibrium, the mean number of tasks in flight is their throughput times the mean time each spends inside. So a machine can finish more examples per second while each takes longer, if the work supplies enough independent tasks to keep in flight.
 - full, reviewed. Has text, exercises.
 - teaches: Latency, Throughput, Little's law.
-- graph-edges: needed by cpu-gpu; covered by profiling.
+- graph-edges: needed by cpu-gpu; covered by profiling; same idea as roofline.
 
 ## cpu-gpu: CPU and GPU
 
-CPUs spend more hardware on low latency control while GPUs devote more to parallel arithmetic.
+A CPU spends much of its chip on finishing one thread soon, a GPU on arithmetic units and the registers of waiting threads, which pays only with enough independent work. At any one ratio of operations to bytes moved, the ratio of their peak-rate bounds lies between the ratios of their arithmetic peaks and of their memory bandwidths.
 - full, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs throughput; needed by simt; covered by profiling.
+- graph-edges: needs throughput; needed by simt; covered by profiling; same idea as roofline, profiling.
 
 ## simt: SIMT execution
 
-SIMT issues one instruction to a group of threads, with divergence serialising different paths.
+In SIMT execution you write the program of one thread and the hardware issues each instruction to a warp of 32 threads at once. Threads of a warp that take different branches are served one path at a time, which leaves lanes idle and costs time when issuing instructions is the limit.
 - full, reviewed. Has text, exercises.
 - teaches: SIMT, Warp, Lane, Warp divergence.
-- graph-edges: needs cpu-gpu; needed by warps; covered by profiling.
+- graph-edges: needs cpu-gpu; needed by warps; covered by profiling; same idea as roofline.
 
 ## warps: Warps and SMs
 
-A streaming multiprocessor schedules instructions for groups of CUDA threads called warps.
+A streaming multiprocessor keeps many warps of 32 threads on chip and issues from whichever is ready, so one warp's wait is filled by another's work. If each warp issues m one-cycle instructions and then waits L cycles, one scheduler with n warps is busy at most the fraction min(1, nm/(m+L)) of the time.
 - full, reviewed. Has text, exercises.
 - teaches: Streaming multiprocessor.
 - graph-edges: needs simt; needed by memory, cuda-kernel, occupancy; covered by profiling; same idea as continuous-batching.
 
 ## memory: The GPU memory hierarchy
 
-Registers and shared memory are small and fast. Device memory is larger but costly to access.
+A GPU's memories grow larger and slower with distance from the arithmetic units. When data do not fit close by and each word is used p times, reordering the work so that all p uses happen while the word stays close cuts the words fetched by a factor of p.
 - full, reviewed. Has text, exercises.
 - teaches: High-bandwidth memory.
 - graph-edges: needs warps; needed by bandwidth, shared-memory, coalescing, cache-tiled-matmul, precision, checkpointing, attention-io, interconnects, long-context; covered by profiling; same idea as attention-tiling, paged-attention.
 
 ## bandwidth: Bandwidth in numbers
 
-Compare bytes per second at each memory level using measured bandwidth for the actual device.
+A kernel that moves W bytes across a link that carries at most B bytes per second runs for at least W/B seconds, however fast its arithmetic. The peak B of a memory interface follows from its width and the rate of each wire, and measured rates fall below it.
 - full, reviewed. Has text, exercises.
 - teaches: no glossary terms.
 - graph-edges: needs memory; needed by arithmetic-intensity; covered by profiling; same idea as interconnects, power.
 
 ## arithmetic-intensity: Arithmetic intensity
 
-Arithmetic intensity is useful FLOPs divided by bytes transferred from the memory level being studied.
+Arithmetic intensity is a kernel's floating-point operations divided by the bytes it moves across a chosen link; below the machine's ratio of peak operations to peak bytes, that link keeps it from the arithmetic peak. For a matrix product in b by b float32 tiles it is about b/4 when the matrices are much larger than a tile.
 - full, reviewed. Has text, exercises.
 - teaches: Arithmetic intensity.
 - graph-edges: needs bandwidth; needed by roofline; covered by profiling; same idea as gpu-tiled-matmul, attention-io, torch-compile, data-parallel.
 
 ## roofline: The roofline model
 
-Attainable FLOPs per second cannot exceed the lower of peak compute and bandwidth times arithmetic intensity.
+A kernel that does W operations and moves D bytes, on a machine with peak rate P and bandwidth B, runs at most at min(P, BW/D) operations per second. Which of the two terms is smaller says whether to cut traffic or arithmetic, and a kernel may run far below both.
 - full, reviewed. Has pack, text, exercises.
 - teaches: Roofline model.
-- graph-edges: needs arithmetic-intensity; needed by profiling, training-compute, experiment; covered by profiling; same idea as occupancy, flops-dollar, prefill-decode.
+- graph-edges: needs arithmetic-intensity; needed by profiling, training-compute, experiment; covered by profiling; same idea as throughput, cpu-gpu, simt, occupancy, flops-dollar, prefill-decode.
 
 ## cuda-kernel: CUDA kernels
 
-A kernel launch creates a grid of thread blocks that execute the same device function.
+A kernel launch creates a grid of thread blocks whose threads all run one function and compute from their coordinates which data to handle. With ceil(n/T) blocks of T threads and a guard i < n, every index below n is handled exactly once, in no guaranteed order.
 - standard, reviewed. Has text, exercises.
 - teaches: CUDA kernel.
 - graph-edges: needs warps; needed by profiling, cuda-blocks, naive-matmul, triton; covered by profiling.
 
 ## profiling: Profiling GPU work
 
-Measure time, memory traffic, occupancy and kernel launches before matching them to a performance model.
+To find what limits a GPU program, first find where the GPU waits for work, then rank the kernels by total time, then compare the largest with its roofline bound. Each answer decides whether the next question matters.
 - standard, reviewed. Has text, exercises.
 - teaches: no glossary terms.
-- graph-edges: needs roofline, cuda-kernel; needed by gpu-tiled-matmul; covers throughput, cpu-gpu, simt, warps, memory, bandwidth, arithmetic-intensity, roofline, cuda-kernel; same idea as occupancy, torch-compile.
+- graph-edges: needs roofline, cuda-kernel; needed by gpu-tiled-matmul; covers throughput, cpu-gpu, simt, warps, memory, bandwidth, arithmetic-intensity, roofline, cuda-kernel; same idea as cpu-gpu, occupancy, torch-compile.
 
 ## cuda-blocks: CUDA blocks and grids
 

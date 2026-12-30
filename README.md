@@ -6,4 +6,4 @@ Run `npm run dev` to read locally. The map opens on attention scaling. Search fo
 
 Run `npm run check` for the graph, examples and production build. Run `npm run browser` with Chrome installed to test the build at phone and desktop widths. Production builds cache the book after the first visit over localhost or HTTPS. Keep the same browser and origin for saved notes. Export a JSON backup before clearing site data.
 
-See [progress](docs/PROGRESS.md) for the chapters written so far.
+See [the book-plan](book/book-plan.md) for the chapters written so far.

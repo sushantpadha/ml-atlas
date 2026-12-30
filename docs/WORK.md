@@ -1,7 +1,7 @@
 # Working in the repo
 
 - **One source per rule.** Your brief in `docs/briefs/` sets the task, and `docs/STYLE.md` sets the writing, figures and sources. `SPEC.md` covers the app and the TinyCLIP facts.
-- **Status.** The `status` key in `book/chapter-plans/<id>.md` holds the chapter's status. The app and the table in `docs/PROGRESS.md` read it, so run `npm run progress` after a change.
+- **Status.** The `status` key in `book/chapter-plans/<id>.md` holds the chapter's status. The app and `book/book-plan.md` read it, so run `npm run plans` after a change.
   - `planned`: no `.mdx` file.
   - `drafted`: written, awaiting `docs/briefs/review.md`.
   - `reviewed`: `docs/reviews/<id>.md` starts with `PASS`.
@@ -19,7 +19,7 @@
 
 Each stage has a brief or a file that owns its rules.
 
-1. **Topic.** Pick a chapter in `book/chapter-plans/`, following `docs/PROGRESS.md` unless the owner says otherwise.
+1. **Topic.** Pick a chapter in `book/chapter-plans/`, following `docs/next.md` unless the owner says otherwise.
 2. **Plan.** Frame the chapter's cluster into `book/chapter-plans/<id>.md`: `docs/briefs/gather.md`, step 1.
 3. **Pack.** Build the chapter's details in `.sources/packs/<id>.md`: `docs/briefs/gather.md`, step 2.
 4. **Write.** `docs/briefs/write.md`.
@@ -35,7 +35,7 @@ Only the coordinator edits the shared files.
 
 1. Merge the branches.
 2. Apply the proposed entries to `src/sources.json`, `book/chapter-plans/<id>.md` and `book/exercises/<id>.yaml` with targeted edits. Add a new chapter to `book/order.yaml`. In the plans, set the `status` of new pages to `drafted` and of each `PASS` to `reviewed`.
-3. Run `npm run progress`, `npm run bib` and the checks above.
+3. Run `npm run plans`, `npm run bib` and the checks above.
 4. Commit, run `rtk git push atlas main`, and remove the merged worktrees and branches. Leave other people's untracked files alone.
 
 ## Bibliography

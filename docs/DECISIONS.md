@@ -4,7 +4,7 @@ Replaced decisions live in git history. When a choice changes, edit its line her
 
 ## Workflow
 
-- `docs/PROGRESS.md` holds the order and `docs/WORK.md` the model roles. Astra is kept for heavy research and deep review because its limits run out. (2026-12-30)
+- `docs/next.md` holds the order and `docs/WORK.md` the model roles. Astra is kept for heavy research and deep review because its limits run out. (2026-12-30)
 - A full survey gets its own writing session, and up to three short pages share one, to keep the context lean. (2026-12-30)
 - A chapter unit leaves unrelated app code, CSS and finished chapters alone.
 

@@ -12,9 +12,9 @@ which weights each distinct value by the fraction of the list equal to it (Blitz
 
 > **Expectation.** $\mathbb{E}f(Z)=\int f(z)\,P_Z(dz)$ weights each value of $f$ by how much probability sits where $f$ takes it. Sums pass through this integral whether or not the terms are independent; nonlinear functions, in general, do not.
 
-The idea grew from gambling. In 1654 Pascal and Fermat corresponded about how to divide the stakes of an unfinished game. Pascal valued a position by averaging the values of the two positions that could follow it: with a stake of 64, a player one game up in a certain race was owed $(64+32)/2=48$ ([Grinstead and Snell](https://math.dartmouth.edu/~prob/prob/prob.pdf), PDF pp. 250-251). We read this as an early form of conditioning on the next step. Huygens then wrote what Grinstead and Snell call the first systematic study of expected value, *Calculating in Games of Chance*. Its first proposition states that equal chances of receiving $a$ or $b$ are worth $(a+b)/2$, and argues this from a fair game (PDF pp. 251-252).
+The idea grew from gambling. In 1654 Pascal and Fermat corresponded about how to divide the stakes of an unfinished game. Pascal valued a position by averaging the values of the two positions that could follow it: with a stake of 64 and three games needed to win, a player leading two games to one was owed $(64+32)/2=48$ ([Grinstead and Snell](https://math.dartmouth.edu/~prob/prob/prob.pdf), PDF pp. 250-251). We read this as an early form of conditioning on the next step. Huygens then wrote what Grinstead and Snell call the first systematic study of expected value, *Calculating in Games of Chance*. Its first proposition states that equal chances of receiving $a$ or $b$ are worth $(a+b)/2$, and argues this from a fair game (PDF pp. 251-252).
 
-In machine learning the central instance is the **risk** of a model, its expected loss on the distribution that generates the data. [Vapnik's 1991 paper](https://proceedings.neurips.cc/paper/1991/file/ff4d5fbbafdf976cfdc032e3bde78de5-Paper.pdf) states learning as the minimisation of $R(w)=\int L(y,f(x,w))\,dP(x,y)$ with $P$ unknown, and replaces it by the average over the training set. Statistical decision theory had used expected loss before.
+In machine learning the central instance is the **risk** of a model, its expected loss on the distribution that generates the data. [Vapnik's 1991 paper](https://proceedings.neurips.cc/paper/1991/file/ff4d5fbbafdf976cfdc032e3bde78de5-Paper.pdf) states learning as the minimisation of $R(w)=\int L(y,f(x,w))\,dP(x,y)$ with $P$ unknown, and replaces it by the average over the training set.
 
 The questions are these. What is the integral, and when does it exist? Which operations may pass through it? How does one average in stages? And what exactly is a batch loss an average of?
 
@@ -50,7 +50,7 @@ $$
 \mathbb{E}\,2^N=\sum_{n\ge1}2^{-n}\,2^n=\infty.
 $$
 
-This is the St. Petersburg game. Capping the payment at $2^{40}$, about $1.1\times10^{12}$, reduces the expectation to 41, since each of the first 40 terms contributes one and all later outcomes together contribute one more (Blitzstein and Hwang, PDF p. 180). Now attach a fair random sign, independent of $N$, to the payment. The law is symmetric about zero, but both $\mathbb{E}X^+$ and $\mathbb{E}X^-$ are infinite, so $\mathbb{E}X$ is undefined. Symmetry does not give a mean of zero. The Cauchy distribution is the standard example with a density.
+This is the St. Petersburg game. Capping the payment at $2^{40}$, about $1.1\times10^{12}$, reduces the expectation to 41, since each of the first 40 terms contributes one and all later outcomes together contribute one more (Blitzstein and Hwang, PDF p. 180). Now attach a fair random sign, independent of $N$, to the payment. The law is symmetric about zero, but both $\mathbb{E}X^+$ and $\mathbb{E}X^-$ are infinite, so $\mathbb{E}X$ is undefined. Symmetry does not give a mean of zero. The Cauchy distribution is the standard example with a density: $P(\lvert X\rvert\gt x)$ decays like $2/(\pi x)$, so $\mathbb{E}\lvert X\rvert=\infty$ (Durrett, PDF p. 73).
 
 Every statement below therefore carries a condition: the variables are **integrable**, or they are **nonnegative** and infinite values are allowed. A bounded loss is automatically integrable. The log loss is unbounded and can have infinite mean, which happens in <Link id="cross-entropy">cross-entropy</Link> when a model assigns probability zero to something that occurs.
 
@@ -100,7 +100,7 @@ The same argument answers a question about training batches. Suppose each of $B$
 
 First, $\infty-\infty$ is not a number. If $X=2^N$ and $Y=-2^N$ from the St. Petersburg game, then $X+Y=0$ but $\mathbb{E}X+\mathbb{E}Y$ is undefined.
 
-Second, infinitely many terms need a condition. Let $U$ be uniform on $(0,1)$ and $X_n=n\,1[U\le1/n]$. Then $X_n\to0$ for every value of $U$, yet $\mathbb{E}X_n=1$ for all $n$ (Durrett, PDF p. 35). The limit may be taken inside the expectation if $0\le X_n$ increases to $X$ (monotone convergence), or if $\lvert X_n\rvert\le Y$ with $\mathbb{E}Y\lt\infty$ (dominated convergence) (PDF p. 38). In particular $\mathbb{E}\sum_n X_n=\sum_n\mathbb{E}X_n$ whenever all $X_n\ge0$.
+Second, infinitely many terms need a condition. Let $U$ be uniform on $(0,1)$ and $X_n=n\,1[U\le1/n]$. Then $X_n\to0$ for every value of $U$, yet $\mathbb{E}X_n=1$ for all $n$ (Durrett, PDF p. 35). The limit may be taken inside the expectation if $0\le X_n$ increases to $X$ (monotone convergence), or if $X_n\to X$ with probability one and $\lvert X_n\rvert\le Y$ for all $n$, where $\mathbb{E}Y\lt\infty$ (dominated convergence) (PDF p. 38). In particular $\mathbb{E}\sum_n X_n=\sum_n\mathbb{E}X_n$ whenever all $X_n\ge0$.
 
 Third, a random number of terms needs care. If $N$ is independent of the identically distributed integrable $X_i$ and $\mathbb{E}N\lt\infty$, then $\mathbb{E}\sum_{i\le N}X_i=\mathbb{E}N\,\mathbb{E}X_1$. If $N$ depends on the terms, this can fail. Let $X_1=\pm1$ with equal probability, and let $N=1$ if $X_1=1$ and $N=0$ otherwise. The sum has expectation $1/2$, while $\mathbb{E}N\,\mathbb{E}X_1=0$.
 
@@ -152,7 +152,7 @@ Averaging within each value of $X$ and then averaging over $X$ gives the overall
 
 - Conditional expectation is linear in $Y$. It is not linear in the conditioning variable.
 - What is known can be taken out: $\mathbb{E}[h(X)\,Y\mid X]=h(X)\,\mathbb{E}[Y\mid X]$ for integrable products.
-- Independent information does nothing: if $Y$ is independent of $X$, then $\mathbb{E}[Y\mid X]=\mathbb{E}Y$.
+- Independent information does nothing: if $Y$ is independent of $X$, then $\mathbb{E}[Y\mid X]=\mathbb{E}Y$ for integrable $Y$.
 - Substitution: if $X$ and $Y$ are independent and $\varphi(X,Y)$ is integrable, then $\mathbb{E}[\varphi(X,Y)\mid X]=g(X)$ where $g(x)=\mathbb{E}\varphi(x,Y)$. We may freeze one variable and average over the other.
 
 A symmetry argument shows the rules at work. If $X_1,\dots,X_n$ are independent with a common integrable law and $S=\sum_iX_i$, then by symmetry every $\mathbb{E}[X_i\mid S]$ is the same, and by linearity they sum to $\mathbb{E}[S\mid S]=S$. Hence $\mathbb{E}[X_1\mid S]=S/n$ (Blitzstein and Hwang, PDF p. 444).
@@ -189,7 +189,7 @@ The argument fails when $\theta$ is chosen using $S$. Linearity still holds, but
 
 The risk also depends on $D$. A filtered dataset or a class-balanced sampler defines a different law and therefore a different number. An expectation written without its law is a common source of confusion.
 
-The tower property tells us what the best predictor is. Since $R(h)=\mathbb{E}\big[\mathbb{E}[\ell(h(X),Y)\mid X]\big]$, a predictor free to take any value at each input can be chosen separately for each $x$. For squared loss this gives $h(x)=\mathbb{E}[Y\mid X=x]$ by Theorem 4. For 0-1 loss it gives the most probable label, the Bayes predictor (Shalev-Shwartz and Ben-David, PDF p. 46).
+The tower property tells us what the best predictor is. Since $R(h)=\mathbb{E}\big[\mathbb{E}[\ell(h(X),Y)\mid X]\big]$, a predictor free to take any value at each input can be chosen separately for each $x$. For squared loss this gives $h(x)=\mathbb{E}[Y\mid X=x]$ by Theorem 4. For 0-1 loss it gives the most probable label, the Bayes predictor (Shalev-Shwartz and Ben-David, PDF p. 46, treat binary labels).
 
 Training needs $\nabla R$, and writing it as $\mathbb{E}\nabla_\theta\ell$ is an exchange of limit and integral that requires a condition, stated in the appendix. If the law itself depends on $\theta$, as when a policy generates its own data, differentiation produces a further term, treated in <Link id="policy-gradients">policy gradients</Link>.
 
@@ -247,7 +247,7 @@ This is Jensen's inequality for the convex function $-\ln$. Averaging probabilit
 | 3 | 0.9533 | 0.8942 | 1.0986 |
 | 4 | 1.2246 | 1.1554 | 1.3863 |
 
-A mean over batches of size $B$ is an unbiased estimate of $R_B$. It does not estimate $R_{B'}$ for another size, nor a loss with a softmax over the whole dataset. If the batch is drawn without replacement from a finite dataset, each pair keeps the same marginal law by symmetry, but the joint law is no longer a product $D^B$, so the number changes again.
+At a $\theta$ fixed before the draw, the mean loss of a batch of $B$ independent pairs is an unbiased estimate of $R_B$. It does not estimate $R_{B'}$ for another size, nor a loss with a softmax over the whole dataset. If the batch is drawn without replacement from a finite dataset, each pair keeps the same marginal law by symmetry, but the joint law is no longer a product $D^B$, so the number changes again.
 
 </Section>
 
@@ -259,7 +259,7 @@ The mean is one of several summaries of a law, each the solution of a different 
 | --- | --- | --- | --- |
 | mean | $\mathbb{E}(Y-c)^2$, if $\mathbb{E}Y^2\lt\infty$ | $\mathbb{E}\lvert Y\rvert\lt\infty$ | totals, squared loss, gradients |
 | median | $\mathbb{E}\lvert Y-c\rvert$, if $\mathbb{E}\lvert Y\rvert\lt\infty$ | always | heavy tails and outliers |
-| mode | $P(Y\ne c)$, for discrete $Y$ | a largest mass exists | 0-1 loss |
+| mode | $P(Y\ne c)$, for discrete $Y$ | always, for discrete $Y$ | 0-1 loss |
 
 Only the mean is linear: the median of a sum need not be the sum of the medians. One might instead summarise a random loss by its most likely value. In the toy batch that value is $\ln2$, and it stays $\ln2$ under any student scores that give equal logits on batches with a shared concept, however the student treats different concepts. It therefore gives no signal about the thing being learned.
 
@@ -310,7 +310,7 @@ Cross-entropy with a fixed target is convex in the logits, not affine, so only $
 
 The integral formula over values is proved in four steps, which recur throughout measure theory (Durrett, PDF pp. 40-41). For an indicator $f=1_A$ both sides equal $P(Z\in A)$. Linearity then gives the formula for finite sums of multiples of indicators. A nonnegative $f$ is an increasing limit of such sums, and monotone convergence passes the formula to the limit on both sides. Finally a general integrable $f$ is split as $f^+-f^-$.
 
-The general conditional expectation is defined by the property the tower rule expresses. For integrable $Y$ and a collection $\mathcal{F}$ of events, $\mathbb{E}[Y\mid\mathcal{F}]$ is the variable $W$, measurable with respect to $\mathcal{F}$, with $\int_AW\,dP=\int_AY\,dP$ for every $A\in\mathcal{F}$. It exists by the Radon-Nikodym theorem and is unique up to events of probability zero (Durrett, PDF pp. 213-215). Conditioning on $X$ means taking $\mathcal{F}$ to be the events determined by $X$.
+The general conditional expectation is defined by the property the tower rule expresses. For integrable $Y$ and a $\sigma$-field $\mathcal{F}$, a collection of events closed under complement and countable union, $\mathbb{E}[Y\mid\mathcal{F}]$ is the variable $W$, measurable with respect to $\mathcal{F}$, with $\int_AW\,dP=\int_AY\,dP$ for every $A\in\mathcal{F}$. It exists by the Radon-Nikodym theorem and is unique up to events of probability zero (Durrett, PDF pp. 213-215). Conditioning on $X$ means taking $\mathcal{F}$ to be the events determined by $X$.
 
 </Section>
 
@@ -324,6 +324,6 @@ $$
 
 *Proof.* By the mean value theorem each difference quotient $(\ell(\theta_0+t,z)-\ell(\theta_0,z))/t$ equals a derivative at an intermediate point, so it is bounded by $M(z)$. It converges to $\partial_\theta\ell(\theta_0,z)$ as $t\to0$, and dominated convergence moves the limit inside the expectation. $\square$
 
-Durrett states a theorem of this kind (PDF p. 480). The hypothesis of differentiability for each $z$ excludes a loss with a kink at $\theta_0$, such as one built from a ReLU, so the statement above does not cover that case.
+Durrett states a theorem of this kind, with a continuous derivative among its hypotheses (PDF p. 480). The hypothesis of differentiability for each $z$ excludes a loss with a kink at $\theta_0$, such as one built from a ReLU, so the statement above does not cover that case.
 
 </Section>

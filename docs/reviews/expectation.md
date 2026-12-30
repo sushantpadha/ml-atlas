@@ -1,18 +1,13 @@
-DRAFTED (needs verification): graph tier `full`.
+PASS: every remaining claim is supported or listed below as minor and unverified.
 
-Steps 1 and 3 of `docs/briefs/write.md`. The light style review (step 2) was not run.
+Checked (2026-12-30): Grinstead and Snell (PDF pp. 240, 250-252), Blitzstein and Hwang (PDF pp. 169-170, 180, 188, 433, 442, 444), Durrett (PDF pp. 35-41, 73, 213, 216-220, 480), Vapnik (PDF pp. 2-3), Shalev-Shwartz and Ben-David (PDF pp. 46, 48), Boyd and Vandenberghe (PDF p. 92), TinyCLIP (PDF p. 3, eqs. 1-3); theorems, counterexamples, tables and answers rederived; `checks/expectation.py` passes.
 
-Written from `.sources/packs/expectation.md`. No source was reopened on 2026-12-30; page numbers are the pack's PDF pages.
+Fixed: dominated convergence lacked X_n -> X; the mode always exists for a discrete law; conditions on the independence rule, batch unbiasedness and the general conditional expectation; Pascal's example stated concretely; Cauchy claim now cited.
 
-Checks run: `checks/expectation.py` passed (toy batch tables, conditional means, Jensen gap, counting and St. Petersburg numbers).
+Removed: "Statistical decision theory had used expected loss before" (untraced).
 
-Checks not run: `npm run check`, `npm run browser` (`tinyclip-batch.webp` has small labels). Reuse terms of the Durrett, Blitzstein and Hwang and TinyCLIP figures were not checked.
+Unverified (minor): Jensen's 1906 paper (through Boyd and Vandenberghe); median and mode table rows are standard and uncited; CLIP Figure 3 and Durrett Figure 1.6 not reopened as images; reuse terms of the textbook and TinyCLIP figures.
 
-Proved in the chapter: linearity on a finite space, Jensen, tower property (discrete), best predictor, dominated exchange of derivative and expectation.
+Not run: `npm run check`, browser.
 
-Not verified:
-
-- Huygens's date (left out) and Jensen's 1906 paper (cited through Boyd and Vandenberghe).
-- "Statistical decision theory had used expected loss before" is not traced to a source.
-- The Cauchy example rests on a heading in Durrett.
-- The median and mode rows of the summary table are standard and uncited.
+Where to look: "Where linearity stops", the summary table.

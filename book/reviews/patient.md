@@ -9,3 +9,5 @@ Checks: `checks/patient.py` verifies the linearity identity and the mean-target 
 Second opinion (Astra, 2026-12-29), checked and corrected: longer training can also help on fixed targets.
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added a question on hidden context. Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure permissions update (issue #5, Part 5): replaced `fig2-designs.webp` -> `fig2-designs.svg` (Original schematic adapted from Beyer et al. (2021), Figure 2.) No third-party artwork remains for these figures.

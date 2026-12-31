@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#1a1a1a">
+  <rect width="460" height="220" fill="#fff"/>
+  <!-- Panel (a) -->
+  <text x="24" y="24" font-weight="600">(a) Hint and guided layers</text>
+  <rect x="24" y="34" width="130" height="24" rx="4" fill="#e2e8f0" stroke="#475569"/>
+  <text x="89" y="50" text-anchor="middle">Teacher (up to h)</text>
+  <rect x="164" y="34" width="90" height="24" rx="4" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="209" y="50" text-anchor="middle" fill="#64748b">rest</text>
+  <rect x="24" y="64" width="130" height="20" rx="4" fill="#dbeafe" stroke="#2563b0"/>
+  <text x="89" y="78" text-anchor="middle">Student (up to g)</text>
+  <rect x="164" y="64" width="90" height="20" rx="4" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="209" y="78" text-anchor="middle" fill="#64748b">rest</text>
+  <!-- Panel (b) -->
+  <text x="24" y="108" font-weight="600">(b) Pass 1: hint training</text>
+  <rect x="24" y="118" width="110" height="24" rx="4" fill="#dbeafe" stroke="#2563b0"/>
+  <text x="79" y="134" text-anchor="middle">Student g(x)</text>
+  <line x1="134" y1="130" x2="158" y2="130" stroke="#1a1a1a" stroke-width="1.2"/>
+  <rect x="158" y="118" width="84" height="24" rx="4" fill="#fef3c7" stroke="#b45309"/>
+  <text x="200" y="134" text-anchor="middle">Adapter A</text>
+  <line x1="242" y1="130" x2="278" y2="130" stroke="#1a1a1a" stroke-width="1.2"/>
+  <rect x="278" y="118" width="150" height="24" rx="4" fill="#fee2e2" stroke="#b91c1c"/>
+  <text x="353" y="134" text-anchor="middle">Hint loss L vs teacher h(x)</text>
+  <!-- Panel (c) -->
+  <text x="24" y="168" font-weight="600">(c) Pass 2: distillation</text>
+  <rect x="24" y="178" width="180" height="24" rx="4" fill="#dbeafe" stroke="#2563b0"/>
+  <text x="114" y="194" text-anchor="middle">Full student (init from pass 1)</text>
+  <line x1="204" y1="190" x2="246" y2="190" stroke="#1a1a1a" stroke-width="1.2"/>
+  <rect x="246" y="178" width="182" height="24" rx="4" fill="#dcfce7" stroke="#15803d"/>
+  <text x="337" y="194" text-anchor="middle">KD loss on teacher + true labels</text>
+</svg>

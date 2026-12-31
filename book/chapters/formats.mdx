@@ -48,7 +48,7 @@ Now apply $2^{-12}$ four times. In FP16 each sum rounds back before the next ste
 Their training step keeps the passes through a layer in FP16 and applies the update to the master copy, so a step too small for the FP16 grid can still accumulate.
 
 <figure>
-<img src="figures/formats/mixed.webp" alt="Mixed precision iteration. Master weights in FP32 are converted to FP16 for the forward and backward passes, and the update returns to FP32" />
+<img src="figures/formats/mixed.svg" alt="Mixed precision iteration. Master weights in FP32 are converted to FP16 for the forward and backward passes, and the update returns to FP32" />
 <figcaption>Follow the F32 arrows along the bottom. Only the master weights and their update stay in FP32; the F16 arrows carry what the layer reads and writes. From Micikevicius et al., <a href="https://arxiv.org/pdf/1710.03740">Mixed Precision Training, Figure 1</a>.</figcaption>
 </figure>
 

@@ -7,7 +7,7 @@ We want a student to organise examples as its teacher does, so that inputs the t
 No map is needed if every comparison stays inside one network. Both networks process the same examples $x_1,\dots,x_B$, so we have outputs $t_i$ and $s_i$ for each. The distance between $t_1$ and $t_2$ is one number, and so is the distance between $s_1$ and $s_2$, whatever the widths. We can ask the student to reproduce how the examples sit relative to each other, and leave open where each one sits. This is relational knowledge distillation, one of the <Link id="families">families</Link> of signals a student can copy ([Park et al., section 3.2](https://arxiv.org/pdf/1904.05068)).
 
 <figure>
-<img src="figures/relational/fig1-relational.webp" alt="Teacher and student outputs for three bird images, matched point to point in conventional distillation and triangle to triangle in relational distillation" />
+<img src="figures/relational/fig1-relational.svg" alt="Teacher and student outputs for three bird images, matched point to point in conventional distillation and triangle to triangle in relational distillation" />
 <figcaption>Compare the two lower boxes. The left one pulls each $s_i$ to its own $t_i$, and the right one matches the shape of the triangle $s_1s_2s_3$ to that of $t_1t_2t_3$. Both triangles are drawn in one plane for comparison, although the loss never measures from a teacher point to a student point. The paper's $f_T(x_i)$ and $f_S(x_i)$ are our $t_i$ and $s_i$. From Park et al., <a href="https://arxiv.org/pdf/1904.05068">Relational Knowledge Distillation, Figure 1</a>.</figcaption>
 </figure>
 

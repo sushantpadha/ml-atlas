@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 165" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#1a1a1a">
+  <rect width="460" height="165" fill="#fff"/>
+  <rect x="18" y="30" width="90" height="36" rx="4" fill="#f1f5f9" stroke="#475569"/>
+  <text x="63" y="52" text-anchor="middle">Image + text</text>
+  <line x1="108" y1="48" x2="138" y2="48" stroke="#1a1a1a" stroke-width="1.2"/>
+  <rect x="138" y="24" width="110" height="48" rx="4" fill="#fee2e2" stroke="#b91c1c"/>
+  <text x="193" y="44" text-anchor="middle" fill="#991b1b">Augmentation &amp;</text>
+  <text x="193" y="58" text-anchor="middle" fill="#991b1b">caption gen.</text>
+  <line x1="248" y1="48" x2="278" y2="48" stroke="#1a1a1a" stroke-width="1.2"/>
+  <rect x="278" y="24" width="102" height="48" rx="4" fill="#dbeafe" stroke="#2563b0"/>
+  <text x="329" y="44" text-anchor="middle">Teacher</text>
+  <text x="329" y="58" text-anchor="middle">ensembles</text>
+  <line x1="329" y1="72" x2="329" y2="96" stroke="#1a1a1a" stroke-width="1.2"/>
+  <rect x="138" y="96" width="242" height="38" rx="4" fill="#dcfce7" stroke="#15803d"/>
+  <text x="259" y="119" text-anchor="middle" font-weight="600" fill="#166534">Stored tuple: aug params + teacher embeddings</text>
+  <text x="230" y="154" text-anchor="middle" font-size="9.5" fill="#475569">Schematic adapted from Vasu et al. (2023), MobileCLIP Figure 3.</text>
+</svg>

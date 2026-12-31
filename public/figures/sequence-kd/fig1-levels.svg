@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 165" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#1a1a1a">
+  <rect width="460" height="165" fill="#fff"/>
+  <text x="24" y="24" font-weight="600">Word-level KD (along reference y* = E C D)</text>
+  <g fill="#dbeafe" stroke="#2563b0" stroke-width="1.2">
+    <rect x="24" y="34" width="66" height="28" rx="4"/><rect x="114" y="34" width="66" height="28" rx="4"/><rect x="204" y="34" width="66" height="28" rx="4"/>
+  </g>
+  <text x="57" y="52" text-anchor="middle">p(· | E)</text><text x="147" y="52" text-anchor="middle">p(· | E C)</text><text x="237" y="52" text-anchor="middle">p(· | E C D)</text>
+  <text x="302" y="52" font-size="9.5" fill="#475569">teacher distributions at each step</text>
+
+  <text x="24" y="98" font-weight="600">Sequence-level KD (teacher beam search ŷ = A C F)</text>
+  <g fill="#dcfce7" stroke="#15803d" stroke-width="1.2">
+    <rect x="24" y="108" width="66" height="28" rx="4"/><rect x="114" y="108" width="66" height="28" rx="4"/><rect x="204" y="108" width="66" height="28" rx="4"/>
+  </g>
+  <text x="57" y="126" text-anchor="middle" font-weight="600">A</text><text x="147" y="126" text-anchor="middle" font-weight="600">C</text><text x="237" y="126" text-anchor="middle" font-weight="600">F</text>
+  <text x="302" y="126" font-size="9.5" fill="#475569">single hard token target per step</text>
+  <text x="230" y="156" text-anchor="middle" font-size="9.5" fill="#475569">Schematic adapted from Kim and Rush (2016), Figure 1.</text>
+</svg>

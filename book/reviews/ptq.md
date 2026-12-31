@@ -13,3 +13,5 @@ Source figures:
 - `grids.webp`: Nagel et al., Figure 3, https://arxiv.org/abs/2106.08295. CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/), panels rearranged.
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure permissions update (issue #5, Part 5): replaced `grids.webp` -> `grids.svg` (Original schematic of symmetric signed, symmetric unsigned, and asymmetric 8-bit grids.) No third-party artwork remains for these figures.

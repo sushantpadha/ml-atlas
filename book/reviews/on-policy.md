@@ -11,3 +11,5 @@ Source figure: `minillm-fig3.webp`, Gu et al., MiniLLM, Figure 3, panels stacked
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the imitation-learning origin (Ross et al., 2011) and scheduled sampling (Bengio et al., 2015). The abstracts of both were read, and the comparison with Ross et al. is on page 4 of the GKD paper. Status moved from done to reviewed, because the sign-off covered the old text.
 
 First reading pass (2026-12-31). Checked the expert labels on states visited by the learner against the DAgger algorithm in Ross et al. (2011), p. 4, and the choice of previous token against the training procedure in Bengio et al. (2015).
+
+Figure permissions update (issue #5, Part 5): replaced `minillm-fig3.webp` -> `minillm-fig3.svg` (Original schematic adapted from Gu et al. (2023), MiniLLM Figure 3.) No third-party artwork remains for these figures.

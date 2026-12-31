@@ -13,3 +13,5 @@ Source figures:
 - `mixed.webp`: Micikevicius et al., Figure 1, https://arxiv.org/abs/1710.03740. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added a BFloat16 question, tested in the check script. Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure permissions update (issue #5, Part 5): replaced `mixed.webp` -> `mixed.svg` (Original schematic adapted from Micikevicius et al. (2017), Figure 1.) No third-party artwork remains for these figures.

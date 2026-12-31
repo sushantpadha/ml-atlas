@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 185" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#1a1a1a">
+  <rect width="460" height="185" fill="#fff"/>
+  <text x="115" y="22" text-anchor="middle" font-weight="600">Point-to-point distillation</text>
+  <rect x="25" y="34" width="180" height="122" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <!-- teacher t1, t2, t3 -->
+  <circle cx="65" cy="68" r="5" fill="#475569"/><text x="53" y="62" font-size="9.5">t1</text>
+  <circle cx="155" cy="62" r="5" fill="#475569"/><text x="162" y="62" font-size="9.5">t2</text>
+  <circle cx="112" cy="128" r="5" fill="#475569"/><text x="120" y="132" font-size="9.5">t3</text>
+  <!-- student s1, s2, s3 pulled directly to t_i -->
+  <circle cx="88" cy="84" r="5" fill="#2563b0"/><text x="95" y="88" font-size="9.5" fill="#2563b0">s1</text>
+  <circle cx="136" cy="88" r="5" fill="#2563b0"/><text x="142" y="95" font-size="9.5" fill="#2563b0">s2</text>
+  <circle cx="96" cy="112" r="5" fill="#2563b0"/><text x="80" y="114" font-size="9.5" fill="#2563b0">s3</text>
+  <g stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3 2">
+    <line x1="65" y1="68" x2="88" y2="84"/><line x1="155" y1="62" x2="136" y2="88"/><line x1="112" y1="128" x2="96" y2="112"/>
+  </g>
+
+  <text x="345" y="22" text-anchor="middle" font-weight="600">Relational distillation</text>
+  <rect x="255" y="34" width="180" height="122" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <polygon points="285,62 365,58 320,118" fill="none" stroke="#475569" stroke-width="1.6"/>
+  <circle cx="285" cy="62" r="4.5" fill="#475569"/><text x="271" y="60" font-size="9.5">t1</text>
+  <circle cx="365" cy="58" r="4.5" fill="#475569"/><text x="372" y="58" font-size="9.5">t2</text>
+  <circle cx="320" cy="118" r="4.5" fill="#475569"/><text x="326" y="124" font-size="9.5">t3</text>
+
+  <polygon points="325,84 405,80 360,140" fill="none" stroke="#2563b0" stroke-width="1.6"/>
+  <circle cx="325" cy="84" r="4.5" fill="#2563b0"/><text x="311" y="84" font-size="9.5" fill="#2563b0">s1</text>
+  <circle cx="405" cy="80" r="4.5" fill="#2563b0"/><text x="412" y="82" font-size="9.5" fill="#2563b0">s2</text>
+  <circle cx="360" cy="140" r="4.5" fill="#2563b0"/><text x="366" y="144" font-size="9.5" fill="#2563b0">s3</text>
+  <text x="230" y="174" text-anchor="middle" font-size="9.5" fill="#475569">Schematic: matches triangle geometry (distance ratios and angles), not point positions.</text>
+</svg>

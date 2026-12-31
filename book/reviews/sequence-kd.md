@@ -9,3 +9,5 @@ Checks: `checks/sequence-kd.py` verifies the tree, beam widths 1 and 2, the entr
 Source figure: `fig1-levels.webp`, Figure 1, first two panels, stacked, from https://arxiv.org/abs/1606.07947. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure permissions update (issue #5, Part 5): replaced `fig1-levels.webp` -> `fig1-levels.svg` (Original schematic adapted from Kim and Rush (2016), Figure 1.) No third-party artwork remains for these figures.

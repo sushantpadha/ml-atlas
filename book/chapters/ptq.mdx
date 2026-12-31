@@ -25,7 +25,7 @@ The reconstructions run from $-sz$ to $s(2^b-1-z)$. Inside this range the clamp 
 At 8 bits the choices of zero point and signedness place the same evenly spaced levels differently on the real line.
 
 <figure>
-<img src="figures/ptq/grids.webp" alt="Three 8-bit grids, symmetric signed from minus 128 to 127, symmetric unsigned from 0 to 255, and asymmetric with its real zero inside the range" />
+<img src="figures/ptq/grids.svg" alt="Three 8-bit grids, symmetric signed from minus 128 to 127, symmetric unsigned from 0 to 255, and asymmetric with its real zero inside the range" />
 <figcaption>Find where the real value 0 falls on each grid. Their $x_{\rm int}$ is our $q$, so the asymmetric grid starts at $-sz$. The symmetric signed grid shown uses $-128$, which we drop to keep $[-Q,Q]$. From Nagel et al., <a href="https://arxiv.org/pdf/2106.08295">A White Paper on Neural Network Quantization, Figure 3</a>, rearranged vertically.</figcaption>
 </figure>
 

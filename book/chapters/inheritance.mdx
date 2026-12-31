@@ -7,7 +7,7 @@ We want a student with half the teacher's parameters. Trained from random weight
 The scheme below copies weights from a large model into a smaller one through binary masks, over layers or channels chosen by rule or learned.
 
 <figure>
-<img src="figures/inheritance/tinyclip-fig3.webp" alt="A large two-tower model with mask strips over embeddings, attention heads and FFN channels, and the smaller model that inherits the kept weights" />
+<img src="figures/inheritance/tinyclip-fig3.svg" alt="A large two-tower model with mask strips over embeddings, attention heads and FFN channels, and the smaller model that inherits the kept weights" />
 <figcaption>In each strip, dark entries are kept (mask 1) and light entries removed (mask 0). Compare a tower on the left with its copy on the right. From Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP: CLIP Distillation via Affinity Mimicking and Weight Inheritance, Figure 3</a>.</figcaption>
 </figure>
 

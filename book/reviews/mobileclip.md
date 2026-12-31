@@ -15,3 +15,5 @@ Source figures:
 Second opinion (Astra, 2026-12-29), checked and corrected: five views cost 0.9 points on Flickr30k.
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added a question on a third teacher. Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure permissions update (issue #5, Part 5): replaced `reinforced.webp` -> `reinforced.svg` (Original schematic adapted from Vasu et al. (2023), MobileCLIP Figure 3.) No third-party artwork remains for these figures.

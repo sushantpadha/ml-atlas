@@ -11,3 +11,5 @@ Checks: `checks/relational.py` verifies similarity invariance, the worked triang
 Source figure: `fig1-relational.webp`, Figure 1, from https://arxiv.org/abs/1904.05068. Licence: arXiv non-exclusive distribution licence 1.0 (no reuse licence granted to third parties; embedded with attribution).
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure permissions update (issue #5, Part 5): replaced `fig1-relational.webp` -> `fig1-relational.svg` (Original schematic adapted from Park et al. (2019), Figure 1.) No third-party artwork remains for these figures.

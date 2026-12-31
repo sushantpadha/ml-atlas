@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 155" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#1a1a1a">
+  <rect width="460" height="155" fill="#fff"/>
+  <text x="230" y="20" text-anchor="middle" font-weight="600">Straight-through estimator (STE) in QAT</text>
+  <rect x="24" y="54" width="66" height="32" rx="4" fill="#f1f5f9" stroke="#475569"/><text x="57" y="74" text-anchor="middle">w</text>
+  <line x1="90" y1="70" x2="116" y2="70" stroke="#1a1a1a" stroke-width="1.4"/>
+  <rect x="116" y="54" width="68" height="32" rx="4" fill="#fef3c7" stroke="#b45309"/><text x="150" y="74" text-anchor="middle">Q(w)</text>
+  <line x1="184" y1="70" x2="210" y2="70" stroke="#1a1a1a" stroke-width="1.4"/>
+  <rect x="210" y="54" width="76" height="32" rx="4" fill="#dbeafe" stroke="#2563b0"/><text x="248" y="74" text-anchor="middle">Layer</text>
+  <line x1="286" y1="70" x2="312" y2="70" stroke="#1a1a1a" stroke-width="1.4"/>
+  <rect x="312" y="54" width="68" height="32" rx="4" fill="#fef3c7" stroke="#b45309"/><text x="346" y="74" text-anchor="middle">Q(y)</text>
+  <line x1="380" y1="70" x2="424" y2="70" stroke="#1a1a1a" stroke-width="1.4"/>
+  <!-- Backward STE bypass (red dashed) -->
+  <path d="M412 96 L100 96" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <polygon points="100,96 108,92 108,100" fill="#dc2626"/>
+  <text x="256" y="114" text-anchor="middle" font-size="9.5" fill="#dc2626">backward pass treats Q as identity (STE)</text>
+  <text x="230" y="142" text-anchor="middle" font-size="9.5" fill="#475569">Schematic adapted from Nagel et al. (2021), Figure 10.</text>
+</svg>

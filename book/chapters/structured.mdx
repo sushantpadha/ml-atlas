@@ -19,7 +19,7 @@ The oldest pruning question is which weights a trained network can do without. [
 Magnitude remained effective at scale when retraining followed it. [Han et al. (2015)](https://arxiv.org/pdf/1506.02626) trained a network, thresholded its weights by magnitude and retrained the survivors from their trained values. They reduced AlexNet from 61 million to 6.7 million weights with top-1 error changing from $42.78\%$ to $42.77\%$. The $9$-fold reduction in weights bought only a $3$-fold reduction in operations, even counting zero weights as skipped, since weights used at more spatial positions account for more arithmetic.
 
 <figure>
-<img src="figures/structured/units-removed.webp" alt="A network before and after arrows have been removed, with one hidden unit left disconnected" />
+<img src="figures/structured/units-removed.svg" alt="A network before and after arrows have been removed, with one hidden unit left disconnected" />
 <figcaption>Each arrow is a weight and each circle a unit. The disconnected unit can be dropped because the remaining outputs have no dependence on it. Han et al. (2015), <a href="https://arxiv.org/pdf/1506.02626#page=3">Figure 3</a>.</figcaption>
 </figure>
 

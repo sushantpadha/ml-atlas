@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 165" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#1a1a1a">
+  <rect width="460" height="165" fill="#fff"/>
+  <text x="24" y="24" font-weight="600">(a) Integer inference graph</text>
+  <rect x="24" y="34" width="84" height="30" rx="4" fill="#e2e8f0" stroke="#475569"/><text x="66" y="53" text-anchor="middle">x (uint8)</text>
+  <line x1="108" y1="49" x2="146" y2="49" stroke="#1a1a1a" stroke-width="1.2"/>
+  <rect x="146" y="34" width="110" height="30" rx="4" fill="#dbeafe" stroke="#2563b0"/><text x="201" y="53" text-anchor="middle">MatMul (int32)</text>
+  <line x1="256" y1="49" x2="294" y2="49" stroke="#1a1a1a" stroke-width="1.2"/>
+  <rect x="294" y="34" width="114" height="30" rx="4" fill="#e2e8f0" stroke="#475569"/><text x="351" y="53" text-anchor="middle">Requant (uint8)</text>
+
+  <text x="24" y="96" font-weight="600">(b) Training graph with fake quantisation</text>
+  <rect x="24" y="106" width="66" height="30" rx="4" fill="#f1f5f9" stroke="#475569"/><text x="57" y="125" text-anchor="middle">w (fp32)</text>
+  <line x1="90" y1="121" x2="112" y2="121" stroke="#1a1a1a" stroke-width="1.2"/>
+  <rect x="112" y="106" width="64" height="30" rx="4" fill="#fce7f3" stroke="#be185d"/><text x="144" y="125" text-anchor="middle" fill="#9d174d">FakeQ</text>
+  <line x1="176" y1="121" x2="198" y2="121" stroke="#1a1a1a" stroke-width="1.2"/>
+  <rect x="198" y="106" width="90" height="30" rx="4" fill="#dbeafe" stroke="#2563b0"/><text x="243" y="125" text-anchor="middle">MatMul (fp32)</text>
+  <line x1="288" y1="121" x2="310" y2="121" stroke="#1a1a1a" stroke-width="1.2"/>
+  <rect x="310" y="106" width="64" height="30" rx="4" fill="#fce7f3" stroke="#be185d"/><text x="342" y="125" text-anchor="middle" fill="#9d174d">FakeQ</text>
+  <line x1="374" y1="121" x2="424" y2="121" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="230" y="156" text-anchor="middle" font-size="9.5" fill="#475569">Schematic adapted from Jacob et al. (2017), Figure 1.1.</text>
+</svg>

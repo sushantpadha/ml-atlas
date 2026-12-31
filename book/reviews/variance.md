@@ -15,3 +15,5 @@ Not run: `npm run check`, browser.
 Where to look: "Correlated and finite-population averages".
 
 Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.
+
+Figure audit (#5, 2026-12-31): 4 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission). See `docs/figure-audit.md`.

@@ -13,3 +13,5 @@ Not run: `npm run check`, browser.
 Where to look: history and appendix.
 
 Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.
+
+Figure audit (#5, 2026-12-31): 2 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 1 missing `<a href=...>` link in `<figcaption>`. See `docs/figure-audit.md`.

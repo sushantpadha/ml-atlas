@@ -5,3 +5,5 @@ Checked: quadratic example, table of norms, Newton step, units example, differen
 Read only through the pack: Lemarechal on Cauchy, Martens section 6, Baydin et al. 2022 results, Bolte and Pauwels, Bertoin et al. erratum, Kakade and Lee section 1.
 
 Figures: `finite-difference.webp` is figure 3 of a JMLR article (CC BY 4.0, see the paper's first page). The Boyd and Vandenberghe figure in `public/figures/gradients` is not used; its licence is unconfirmed, so the norm figure is our own.
+
+Figure audit (#5, 2026-12-31): 1 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 1 missing `<a href=...>` link in `<figcaption>`; 5 unreferenced `.webp` file(s) in `public/figures/gradients/` (`checkpoint-memory.webp`, `cliff.webp`, `forward-gradient.webp`, `gradient-cost.webp`, `steepest-norms.webp`). See `docs/figure-audit.md`.

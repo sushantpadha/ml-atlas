@@ -13,3 +13,5 @@ Unverified (minor): the history rests on a textbook account; how TinyCLIP's comb
 Where to look: the TinyCLIP section of `book/chapters/sampling.mdx`.
 
 Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.
+
+Figure audit (#5, 2026-12-31): 2 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 2 missing `<a href=...>` link in `<figcaption>`. See `docs/figure-audit.md`.

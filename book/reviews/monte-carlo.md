@@ -15,3 +15,5 @@ Note: the body is far shorter than the `full` tier in `src/graph.ts`. The source
 Where to look: the appendices of `book/chapters/monte-carlo.mdx`.
 
 Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.
+
+Figure audit (#5, 2026-12-31): 2 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 2 missing `<a href=...>` link in `<figcaption>`. See `docs/figure-audit.md`.

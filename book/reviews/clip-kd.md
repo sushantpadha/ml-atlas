@@ -13,3 +13,5 @@ Source figures:
 - `crd-fd.webp`: Yang et al., Figure 1(a,b), https://arxiv.org/abs/2307.12732. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. States that CLIP-KD students start from random weights beside its table. Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure permissions update (issue #5, Batch C): replaced `crd-fd.webp` with original schematic SVG `crd-fd.svg` after Yang et al. (2023), Figure 1(a) and (b). No third-party artwork remains.

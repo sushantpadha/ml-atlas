@@ -13,3 +13,5 @@ Checked the directional average against TinyCLIP commit ad981bf, src/open_clip/c
 Source figures added:
 - `tinyclip-fig1.webp`: Figure 1, Wu et al., https://arxiv.org/pdf/2309.12314. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.
 - `tinyclip-supp-fig7.webp`: supplement Figure 7, Wu et al., https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf. Licence: none stated on the CVF open access file. Cropped, reproduced with credit.
+
+Figure permissions update (issue #5, Batch C): replaced `tinyclip-fig1.webp` and `tinyclip-supp-fig7.webp` with original SVGs (`tinyclip-fig1.svg` and `tinyclip-supp-fig7.svg`) plotting only exact reported Table 1 and Appendix A Figure 7 values (with 80–140 shown as the reported 54.0–54.2% band). No third-party artwork remains.

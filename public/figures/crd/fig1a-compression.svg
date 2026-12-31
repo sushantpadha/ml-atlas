@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="460" height="220" fill="#fff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1L7 4L0 7z" fill="#1a1a1a"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1L7 4L0 7z" fill="#15803d"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1L7 4L0 7z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <text x="230" y="20" text-anchor="middle" font-size="12.5" font-weight="600">Contrastive representation distillation in a shared space</text>
+
+  <!-- Teacher block -->
+  <rect x="24" y="48" width="110" height="44" rx="4" fill="#eff6ff" stroke="#2563b0" stroke-width="1.3"/>
+  <text x="79" y="67" text-anchor="middle" font-weight="600" fill="#2563b0">Teacher f^T</text>
+  <text x="79" y="81" text-anchor="middle" font-size="9.5" fill="#475569">frozen, wide</text>
+
+  <!-- Student block -->
+  <rect x="24" y="128" width="110" height="44" rx="4" fill="#f1f5f9" stroke="#1a1a1a" stroke-width="1.3"/>
+  <text x="79" y="147" text-anchor="middle" font-weight="600">Student f^S</text>
+  <text x="79" y="161" text-anchor="middle" font-size="9.5" fill="#475569">trained, narrow</text>
+
+  <!-- Arrows into shared circle -->
+  <line x1="134" y1="70" x2="212" y2="92" stroke="#2563b0" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="134" y1="150" x2="212" y2="128" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <!-- Shared representation circle -->
+  <circle cx="300" cy="110" r="68" fill="#f8fafc" stroke="#475569" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="300" y="57" text-anchor="middle" font-size="9.5" fill="#475569">shared space (critic h)</text>
+
+  <!-- Matched pair (P) -->
+  <circle cx="272" cy="96" r="5" fill="#2563b0"/>
+  <text x="272" y="86" text-anchor="middle" font-size="9" fill="#2563b0">f^T(x_i)</text>
+  <circle cx="288" cy="116" r="5" fill="#1a1a1a"/>
+  <text x="280" y="132" text-anchor="middle" font-size="9">f^S(x_i)</text>
+  <line x1="276" y1="100" x2="284" y2="111" stroke="#15803d" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <text x="256" y="114" text-anchor="end" font-size="8.5" fill="#15803d" font-weight="600">match (P)</text>
+
+  <!-- Mismatched point (Q) -->
+  <circle cx="342" cy="134" r="5" fill="#dc2626"/>
+  <text x="342" y="150" text-anchor="middle" font-size="9" fill="#dc2626">f^S(x_j)</text>
+  <line x1="278" y1="99" x2="335" y2="130" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2" marker-end="url(#arrow-red)"/>
+  <text x="328" y="106" text-anchor="middle" font-size="8.5" fill="#dc2626" font-weight="600">push apart (Q)</text>
+
+  <text x="230" y="206" text-anchor="middle" font-size="9.5" fill="#475569">Original schematic after Tian et al. (2020), CRD Figure 1a. K negatives drawn per anchor.</text>
+</svg>

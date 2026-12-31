@@ -7,3 +7,5 @@ Clarified that the least-risk argument applies to raw or normalised targets and 
 Minor points. The 1987 work is credited through Vincent et al. The colour and spectrogram examples are predictions from the objectives. No training was run.
 
 See the chapter's target section, the conditional-mean appendix and the transfer appendix.
+
+Figure provenance (issue #5, Part 4 batch 1, 2026-12-31): Replaced `mae-architecture.webp` with original SVG schematic diagram (`mae-architecture.svg`); old `.webp` file and unreferenced `mae-vs-supervised.webp`, `simmim-masking-variants.webp` moved to Trash. Remainder in `masked-image`: `mae-mask-ratio.webp`, `mae-reconstruction.webp`.

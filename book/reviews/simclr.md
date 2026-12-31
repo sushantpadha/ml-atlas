@@ -16,3 +16,5 @@ Source figures added:
 - `simclr-fig6-histograms.webp`: Figure 6, Chen et al., https://arxiv.org/pdf/2002.05709. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit.
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the authors' own statement on prior components (section 7), the main ImageNet result (section 6) and a question on harmful augmentations. Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure provenance (issue #5, Part 4 batch 1, 2026-12-31): Replaced `simclr-fig2-framework.webp` with original SVG schematic diagram (`simclr-fig2-framework.svg`); old `.webp` file moved to Trash. Remainder in `simclr`: `simclr-fig4-augmentations.webp`, `simclr-fig6-histograms.webp`.

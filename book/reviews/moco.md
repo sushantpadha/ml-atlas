@@ -15,3 +15,5 @@ Source figures added:
 - `moco-fig2-mechanisms.webp`: Figure 2 panels (a) and (c), He et al., https://arxiv.org/pdf/1911.05722. Licence: arXiv non-exclusive distribution licence 1.0, not an open licence. Cropped, reproduced with credit. Stacked for phone width.
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Removed results stated twice and added a question on two queues. Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure provenance (issue #5, Part 4 batch 1, 2026-12-31): Replaced `moco-fig1-dictionary.webp` and `moco-fig2-mechanisms.webp` with original SVG schematic diagrams (`moco-fig1-dictionary.svg`, `moco-fig2-mechanisms.svg`); old `.webp` files and unreferenced `infonce/adversarial.webp` moved to Trash. Remainder in `moco`: `infonce/moco-negatives.webp`.

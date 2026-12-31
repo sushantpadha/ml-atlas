@@ -37,8 +37,8 @@ Draw $B$ distinct images and two augmented views of each, so $2B$ views in all. 
 The path of one image through this pipeline is drawn below, with two augmentations $t$ and $t'$ sampled from one family $\mathcal T$.
 
 <figure>
-<img src="figures/simclr/simclr-fig2-framework.webp" alt="One image x gives two augmented views, each mapped by f to h and by g to z, with agreement maximised between the two z" />
-<figcaption>Follow one branch upwards. The paper's two views are our siblings $i$ and $j$, and the loss compares $z$ while $h$ is kept for later tasks. From Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 2</a>.</figcaption>
+<img src="figures/simclr/simclr-fig2-framework.svg" alt="Original schematic of SimCLR: one image x produces two augmented views x_i and x_j, each mapped by shared encoder f to h and projection head g to z, with contrastive loss on z_i and z_j" />
+<figcaption>Follow one branch rightward. The two views are siblings $i$ and $j$; the loss compares $z_i$ and $z_j$ while $h$ is kept for later tasks. Original schematic after Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 2</a>.</figcaption>
 </figure>
 
 This is <Link id="infonce" /> with $2B-1$ candidates, a temperature $\tau$ and the sibling as the target. For anchor $i$ with sibling $j$,

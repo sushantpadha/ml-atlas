@@ -23,8 +23,8 @@ The constraint is met once the anchor's similarity to the positive exceeds its s
 The picture shows the intended change in distances. The positive is drawn closer to the anchor and the negative farther from it.
 
 <figure>
-<img src="figures/triplet/facenet-fig3.webp" alt="An anchor, a nearer negative and a farther positive before learning, then the positive near and the negative far after it" />
-<figcaption>Compare the two arrows from the anchor before and after learning. The paper writes the margin as alpha where we write $m$. From Schroff et al., <a href="https://arxiv.org/pdf/1503.03832">FaceNet: A Unified Embedding for Face Recognition and Clustering, Figure 3</a>.</figcaption>
+<img src="figures/triplet/facenet-fig3.svg" alt="Original schematic showing an anchor, a nearer negative and a farther positive before learning, then the positive pulled close and the negative pushed beyond margin m after learning" />
+<figcaption>Compare the anchor–positive and anchor–negative distances before and after learning. The paper writes the margin as alpha where we write $m$. Original schematic after Schroff et al., <a href="https://arxiv.org/pdf/1503.03832">FaceNet: A Unified Embedding for Face Recognition and Clustering, Figure 3</a>.</figcaption>
 </figure>
 
 [Schroff, Kalenichenko and Philbin (2015)](https://arxiv.org/pdf/1503.03832) used this loss for face recognition in FaceNet. They based it on the large-margin nearest-neighbour method of Weinberger, Blitzer and Saul, which learned a linear map with the same kind of constraint, and applied it to the output of a deep network.

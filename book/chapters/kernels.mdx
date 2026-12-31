@@ -363,8 +363,8 @@ The first component is also a case of (6), as Schölkopf, Herbrich and Smola not
 The figure shows what nonlinear components can express. The data are three clusters in the plane, where linear principal component analysis has only two components. Shade and contour lines give the value of one component across the plane, with kernel $\exp(-\lVert x-x'\rVert^2/0.1)$.
 
 <figure>
-<img src="figures/kernels/kernel-pca.webp" alt="Eight contour panels over three point clusters. The first two panels separate the clusters and the later ones divide individual clusters." />
-<figcaption>The first eight kernel principal components of three point clouds, in reading order. The first two tell the clusters apart and later ones split each cluster. A plane has only two linear components. Schölkopf, Smola and Müller, [Nonlinear component analysis as a kernel eigenvalue problem](https://www.mlpack.org/papers/kpca.pdf), fig. 4, p. 1311, panels rearranged.</figcaption>
+<img src="figures/kernels/kernel-pca.svg" alt="Eight contour panels showing the first eight RBF kernel principal components of three point clusters in the plane. The first two panels separate the clusters and later ones divide individual clusters." />
+<figcaption>Computed first eight kernel principal components ($\exp(-\lVert x-x'\rVert^2/0.1)$) of three synthetic clusters in the plane, in reading order with eigenvalues shown. The first two tell the clusters apart and later ones split each cluster. A plane has only two linear components. After Schölkopf, Smola and Müller, [Nonlinear component analysis as a kernel eigenvalue problem](https://www.mlpack.org/papers/kpca.pdf), fig. 4, p. 1311.</figcaption>
 </figure>
 
 As a test of the features, the same authors trained a linear classifier on polynomial kernel principal components of US Postal Service digits and obtained $4.0\%$ test error, matching a support vector machine. A linear support vector machine on the raw pixels had $8.9\%$.

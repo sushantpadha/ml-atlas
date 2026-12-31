@@ -41,8 +41,8 @@ Take as the negative class $(1,1),(0,1),(1,0)$ and as the positive class $(3,3),
 There is a difficulty with generalising this proof. Look at the two marked crosses in the original illustration below. The perpendicular from the marked circle to the line through those crosses can meet the line between them. The end of the shortest perpendicular need never have occurred in the training set.
 
 <figure>
-<img src="figures/svm/margin.webp" alt="Two crosses on one solid line and a circle on the other support a dashed separating line." />
-<figcaption>The squares mark the three contacts. The authors label the full gap between the solid lines as the margin. Our $\gamma$ measures half that gap. Cortes and Vapnik, [Support-Vector Networks](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=3), fig. 2, p. 275.</figcaption>
+<img src="figures/svm/margin.svg" alt="Two crosses on the upper margin line and a circle on the lower margin line, all marked with squares, supporting a dashed separating hyperplane. A double arrow shows the full gap 2γ between the margin lines." />
+<figcaption>Our schematic of the optimal separating hyperplane. The squares mark the three support vectors. The full gap between the solid margin lines is $2\gamma$; our $\gamma$ measures half that gap. After Cortes and Vapnik, [Support-Vector Networks](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=3), fig. 2, p. 275.</figcaption>
 </figure>
 
 </Section>
@@ -200,8 +200,8 @@ The certificate in (3) attains the primal value, so nothing was lost. For (4), c
 Replace each dot product by $k(x,x')=\phi(x)^\top\phi(x')$ for some feature map $\phi$. For example, $(1+x^\top x')^2$ contains products between pairs of coordinates after expansion. A plane in those features can enclose an island of one class or divide the other class into disconnected regions. The two panels below use precisely this kernel. The distance theorem, when the classes separate, now describes distances between transformed points. A ball of that radius in pixel space would require a separate bound on how far $\phi$ moves.
 
 <figure>
-<img src="figures/svm/quadratic.webp" alt="A quadratic classifier encloses a central region on the left and separates two side regions on the right." />
-<figcaption>Compare the double circles marking support patterns with the crosses marking errors. A correctly classified point can still contribute to the fit. Cortes and Vapnik, [Support-Vector Networks](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=14), fig. 5, p. 286.</figcaption>
+<img src="figures/svm/quadratic.svg" alt="Two panels showing quadratic decision boundaries. On the left, an ellipse encloses a central island of filled dots inside open circles. On the right, two curved boundaries separate side regions of filled dots from a central band of open circles. Double circles mark support patterns and crosses mark errors." />
+<figcaption>Our schematic of quadratic kernel boundaries. Compare the double circles marking support patterns with the crosses marking errors. A correctly classified point can still contribute to the fit. After Cortes and Vapnik, [Support-Vector Networks](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=14), fig. 5, p. 286.</figcaption>
 </figure>
 
 For $n$ points a stored matrix of all such similarities takes $n^2$ entries. At prediction time a nonlinear expansion with $m$ nonzero coefficients takes $m$ kernel evaluations. For a linear model we can sum once into $w$ and pay for one dot product per prediction. This is a reason to try a linear classifier on an existing representation before fitting a new <Link id="kernels">kernel</Link>.
@@ -225,8 +225,8 @@ The expansion shows that raising the polynomial degree need not increase the num
 The largest fall in error came with a *smaller* expansion. Adding pairwise interactions made it possible to separate more of the sample with fewer support patterns. Beyond degree two, increasing the degree bought at most another half percentage point on this test. The authors read the nearly flat errors as evidence against overfitting here. Nothing in (1) implies that pattern will persist on another sample. To compare with the leave-one-out argument the authors switch to individual binary classifiers. They report support fractions of at most 3% and test errors of at most 1.5% per classifier. This is a useful empirical comparison. Substituting a measured fraction for an expectation and allowing violations both go beyond the proof in <Ref id="support" />.
 
 <figure>
-<img src="figures/svm/errors.webp" alt="Four ambiguous training images labelled 4, 4, 8 and 5. Most of the last image is a horizontal stroke." />
-<figcaption>Compare the visible strokes with the labels underneath. These are the four training errors of the quadratic classifier. Cortes and Vapnik, [Support-Vector Networks](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=17), fig. 7, p. 289.</figcaption>
+<img src="figures/svm/errors.svg" alt="Schematic of four ambiguous training strokes labelled 4, 4, 8 and 5. The first three are narrow or thick vertical bars, and the last is a horizontal stroke." />
+<figcaption>Our schematic of the four ambiguous training errors of the quadratic classifier, labelled 4, 4, 8 and 5. Compare the visible strokes with the labels underneath. After Cortes and Vapnik, [Support-Vector Networks](https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf#page=17), fig. 7, p. 289.</figcaption>
 </figure>
 
 The last pattern explains why insisting on zero training error is a substantive choice. To distinguish this horizontal stroke as a five the classifier may have to exploit variations that tell us little about other fives. We cannot infer from the image alone whether the label, the scan or the classifier is responsible. There is a related difficulty in comparing papers. Boser et al. (1992, p. 149) describe their postal training set as linearly separable. Cortes and Vapnik (1995, p. 288) report the opposite. The preprocessing descriptions differ, and the reports do not establish that the two groups fitted identical vectors. Separability is a property of those vectors and their labels.

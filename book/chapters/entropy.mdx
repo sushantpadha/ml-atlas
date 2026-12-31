@@ -232,7 +232,7 @@ The plug-in estimate is biased **downward**, strictly so unless $p$ is a point m
 The **Miller-Madow correction** adds $(\hat m-1)/(2n)$ nats, where $\hat m$ is the number of distinct outcomes observed. It is the leading term of the bias in the limit of large $n$ for a fixed law with finite support. When $n$ is comparable with the support size the correction can be too small ([Paninski](https://www.stat.columbia.edu/~liam/research/pubs/info_est-nc.pdf)).
 
 <figure>
-<img src="figures/entropy/paninski-plugin-bias.webp" alt="Four histograms of the plug-in entropy estimate for sample sizes 10, 100, 500 and 1000 from a uniform law on 500 outcomes. Each is narrow and lies well below the true value near 9 bits, moving closer as the sample grows." />
+<img src="figures/entropy/paninski-plugin-bias.svg" alt="Four histograms of the plug-in entropy estimate for sample sizes 10, 100, 500 and 1000 from a uniform law on 500 outcomes. Each is narrow and lies well below the true value near 9 bits, moving closer as the sample grows." />
 <figcaption>Sampling distributions of the plug-in entropy, in bits, for a uniform law on 500 outcomes. The dot marks the true value, 8.97 bits. Their N is our n and their m the number of outcomes. Paninski (2003), <a href="https://www.stat.columbia.edu/~liam/research/pubs/info_est-nc.pdf">figure 1</a>.</figcaption>
 </figure>
 

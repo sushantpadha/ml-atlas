@@ -40,4 +40,6 @@ Figure audit (#5, 2026-12-31): 5 referenced `.webp` figure(s) unresolved (licenc
 
 Figure audit update (#5, Batch 1): replaced `cross-entropy/shannon-binary-entropy.webp` with original computed `shannon-binary-entropy.svg` (`checks/figures_part0.py`).
 
+Figure audit update (#5, Batch 3): replaced `cross-entropy/gneiting-brier-log.webp` and `cross-entropy/deletang-arithmetic-coding.webp` with original computed/schematic `gneiting-brier-log.svg` and `deletang-arithmetic-coding.svg` (`checks/figures_part0_batch3.py`).
+
 Figure audit update (#5, Batch 4): verified exact primary arXiv license for `cross-entropy/deletang-model-size.webp` (`https://arxiv.org/abs/2309.10668`, CC BY 4.0) and added license to caption; replaced `cross-entropy/hui-belkin-librispeech.webp` with labeled qualitative schematic `hui-belkin-librispeech.svg` (no extracted empirical points). Superseded `.webp` file removed.

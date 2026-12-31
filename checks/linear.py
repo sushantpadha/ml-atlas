@@ -1,9 +1,4 @@
-import sys
-from pathlib import Path
-
 import torch
-
-ROOT = Path(__file__).resolve().parents[1]
 
 wagons = torch.tensor([0., 1., 2.])
 wait = torch.tensor([1., 2., 6.])
@@ -67,6 +62,10 @@ close(D @ X.double(), [[0, 0], [0, 0]]); close(A @ A.T, torch.linalg.inv(X.doubl
 
 Y = lambda m: f"{190 - 20 * m:.0f}"
 fig = {"y0": Y(0.5), "y1": Y(3), "y2": Y(5.5), "y3": Y(8), "t0": Y(1), "t1": Y(2), "t2": Y(6)}
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 page = (ROOT / "book/chapters/linear.mdx").read_text()
 assert all(p in page for p in fig.values())
 

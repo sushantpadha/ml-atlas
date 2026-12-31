@@ -209,8 +209,8 @@ where $\mu$ and $\sigma$ are the mean and standard deviation of the entries of t
 - **Pre-LN:** $X'=X+\operatorname{MHA}(\operatorname{LN}(X))$ and $Y=X'+\operatorname{MLP}(\operatorname{LN}(X'))$, with one final $\operatorname{LN}$ after the last block.
 
 <figure>
-<img src="figures/block/prenorm-layers.webp" alt="Two diagrams of a transformer layer. In the left one, post-LN, two layer norm boxes lie on the main upward path. In the right one, pre-LN, they lie on the side branches." />
-<figcaption>(a) Post-LN normalises the main path after each addition. (b) Pre-LN normalises only the copy that enters each part, and the main path has additions alone. Xiong et al., [On Layer Normalization in the Transformer Architecture](https://arxiv.org/pdf/2002.04745#page=2), fig. 1.</figcaption>
+<img src="figures/block/prenorm-layers.svg" alt="Two diagrams of a transformer layer. In post-LN, layer norm sits on the main path. In pre-LN, layer norm sits on the side branches." />
+<figcaption>Our schematic of (a) post-LN, normalising the main path after each addition, and (b) pre-LN, normalising only the branch input so the main path has additions alone. After Xiong et al., [On Layer Normalization in the Transformer Architecture](https://arxiv.org/pdf/2002.04745#page=2), fig. 1.</figcaption>
 </figure>
 
 In the figure $x_l$ is one token's row in our table, "FFN" is our MLP, and the grey column is the path along which the table travels. The difference between the two drawings is whether anything other than an addition touches that path. In code the pre-LN stack reads as follows.
@@ -445,8 +445,8 @@ The analysis identifies conditions under which residual paths can keep tokens ap
 [Dong et al.](https://arxiv.org/pdf/2103.03404#page=8) measured the relative difference between rows, layer by layer, in BERT, ALBERT and XLNet, on $32$ text samples of $128$ tokens, both at initialisation and after pretraining.
 
 <figure>
-<img src="figures/block/dong-residual.webp" alt="Four line charts of the relative difference between token rows against layer. Curves without skip connections fall to zero within a few layers, while the full transformer stays well above zero." />
-<figcaption>Distance of the token rows from being identical, relative to their size. Zero means collapse. SAN is attention alone, and "transformer" includes skip connections and MLPs. Top: at initialisation. Bottom: pretrained. Dong et al., [fig. 2](https://arxiv.org/pdf/2103.03404#page=8) (BERT and ALBERT panels).</figcaption>
+<img src="figures/block/dong-residual.svg" alt="Schematic plot of token row distance against layer index showing SAN collapsing to zero while the full transformer stays positive." />
+<figcaption>Our schematic of token-row distance from being identical against depth. Zero means collapse; SAN is attention alone. After Dong et al., [fig. 2](https://arxiv.org/pdf/2103.03404#page=8).</figcaption>
 </figure>
 
 Without skip connections the curves reach zero within a few layers, in most panels within three. With them, the full transformer keeps a clearly positive value both at initialisation and after pretraining. There is an exception. In the pretrained models, attention with skips but without MLPs falls substantially in BERT and nearly to zero in ALBERT. Removing parts from a trained model also changes the distribution of the inputs that the remaining parts receive, which the authors flag. The figure therefore supports the safe statement of <Ref id="wires" /> and nothing stronger.
@@ -478,8 +478,8 @@ On five low-resource translation pairs, by contrast, Nguyen and Salazar find pre
 The rank bound of <Ref id="kronecker" /> is a capacity, and trained models often use less of it. [Michel, Levy and Neubig (2019)](https://arxiv.org/pdf/1905.10650#page=4) removed heads from trained models without retraining. Of the $96$ encoder self-attention heads of a translation model, removing only $8$ individually caused a statistically significant change, and in half of those cases the change was an improvement. One head sufficed for most layers, but keeping a single head in the last encoder-decoder layer lost $13.56$ BLEU from a base of $36.05$.
 
 <figure>
-<img src="figures/block/michel-pruning.webp" alt="Two line charts of quality against the percentage of heads removed. Both stay nearly flat at first and then fall steeply." />
-<figcaption>Quality as heads are removed without retraining: translation BLEU (top) and BERT accuracy (bottom). The dashed line removes heads in the order given by individual ablation and the solid line by a gradient-based importance score. Michel et al., [fig. 3](https://arxiv.org/pdf/1905.10650#page=6) (panels stacked).</figcaption>
+<img src="figures/block/michel-pruning.svg" alt="Schematic line plot of model quality against fraction of heads removed, staying nearly flat then falling steeply." />
+<figcaption>Our schematic of quality as heads are removed without retraining, comparing gradient importance order and individual ablation order. After Michel et al., [fig. 3](https://arxiv.org/pdf/1905.10650#page=6).</figcaption>
 </figure>
 
 Ordered by the gradient-based score, up to $20\%$ of heads in translation and $40\%$ in BERT could be removed without noticeable loss, after which quality fell sharply. Removing half of BERT's heads made inference up to $17.5\%$ faster at batch sizes of $16$ to $64$, but not at $1$ to $4$. [Voita et al. (2019)](https://arxiv.org/pdf/1905.09418#page=1), who continued training while penalising the number of open heads, removed $38$ of $48$ encoder heads in an English to Russian model at a cost of $0.15$ BLEU. The important survivors had identifiable roles, tracking positions, syntactic relations and rare words. A further example of a specialised behaviour is the induction head, which continues a repeated pattern of the form $[a][b]\dots[a]$ with $[b]$. [Olsson et al. (2022)](https://arxiv.org/pdf/2209.11895#page=1) give causal evidence in small attention-only models and correlational evidence in larger ones, and call the general hypothesis preliminary. Its construction needs two composed layers of attention, according to Elhage et al. Pruning heads with a learned mask is the subject of <Link id="structured" />.
@@ -554,8 +554,8 @@ $$
 Both are **upper bounds**, and they concern the last layer of an untrained network. The authors' further statement, that post-LN gradients are large near the output and decay towards the input while pre-LN gradients are nearly flat over depth, they call preliminary.
 
 <figure>
-<img src="figures/block/prenorm-gradients.webp" alt="Four panels. The top two are bar charts by layer in which post-LN gradients rise steeply with depth and pre-LN gradients stay flat. The bottom two show the last layer gradient against model size for each." />
-<figcaption>Expected gradients at initialisation. Top: by layer in a model with 6 encoder and 6 decoder layers, for the two MLP matrices. Post-LN (orange) grows towards the output, pre-LN (blue) is roughly flat, and post-LN after warmup (green) is very small. Bottom: last layer gradient against model size, on different vertical scales. Xiong et al., [fig. 3](https://arxiv.org/pdf/2002.04745#page=7) (panels rearranged).</figcaption>
+<img src="figures/block/prenorm-gradients.svg" alt="Schematic bar chart of gradient norm by layer at initialisation showing post-LN growing toward the output and pre-LN staying roughly flat." />
+<figcaption>Our schematic of expected gradients at initialisation by layer. Post-LN (orange) grows toward the output while pre-LN (blue) stays roughly flat. After Xiong et al., [fig. 3](https://arxiv.org/pdf/2002.04745#page=7).</figcaption>
 </figure>
 
 The figure's $W^1$ and $W^2$ are our $W_1$ and $W_2$. In this German to English translation model at initialisation the measured post-LN gradient of the last layer stays near $1.6$ as the model grows from 6 to 14 layers on each side, while the pre-LN gradient falls from about $0.31$ to $0.13$. This agrees with the predicted decay, though a measurement at five sizes does not determine the exponent.
@@ -587,8 +587,8 @@ $$
 Each hidden unit matches the token against a key $k_u$ and adds the value $v_u$ with a coefficient that measures the match. This has the form of attention with keys and values that are learned constants in place of functions of the sequence, and with coefficients that need not sum to one. [Geva et al. (2020)](https://arxiv.org/pdf/2012.14913#page=2) develop the reading and credit Sukhbaatar et al. (2019) with noting the similarity.
 
 <figure>
-<img src="figures/block/geva-memory.webp" alt="One token row is matched against a row of keys, each giving a coefficient that weighs a value vector, and the weighted values form the output." />
-<figcaption>The MLP as a memory. Keys match the input and the resulting coefficients weigh the values. Geva et al., [fig. 1](https://arxiv.org/pdf/2012.14913#page=1).</figcaption>
+<img src="figures/block/geva-memory.svg" alt="Schematic diagram showing input x matched against key columns of W1, activated to coefficients, and multiplied by value rows of W2." />
+<figcaption>Our schematic of the MLP as a key-value memory. Keys match the input and the resulting coefficients weigh the values. After Geva et al., [fig. 1](https://arxiv.org/pdf/2012.14913#page=1).</figcaption>
 </figure>
 
 The keys of the figure are our columns of $W_1$, its values our rows of $W_2$, and its $d_m$ counts hidden units, our $d_{ff}$. The authors studied a language model of 16 layers on WikiText-103, with $d=1024$ and $d_{ff}=4096$. Human annotators examined the top $25$ trigger prefixes of $10$ keys per layer, $160$ of the $65{,}536$, and found at least one pattern for every key, $3.6$ on average, shallow patterns in lower layers and semantic ones higher up ([p. 3](https://arxiv.org/pdf/2012.14913#page=3)). For the values, the most probable token under $v_u$ agrees with the word following the key's strongest trigger far more often than chance only from layer 11 upwards, rising to about $3.5\%$ against $0.0004\%$ for a random baseline ([pp. 4-5](https://arxiv.org/pdf/2012.14913#page=4)). Between $10\%$ and $50\%$ of units are active on a given input. The agreement rate is small, so a value sometimes points at the next word and cannot be said to store it.

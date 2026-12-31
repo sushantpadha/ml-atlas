@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 270" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="340" height="270" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="12" font-weight="600">Zero-, one-, and few-shot prompts</text>
+  <!-- Zero-shot -->
+  <rect x="20" y="34" width="300" height="62" rx="6" fill="#f7f7f5" stroke="#999"/>
+  <text x="32" y="51" font-weight="600" fill="#2563b0">Zero-shot</text>
+  <text x="32" y="68" font-size="10">Translate English to French:</text>
+  <text x="32" y="84" font-size="10" font-family="monospace">cheese =&gt;</text>
+  <!-- One-shot -->
+  <rect x="20" y="106" width="300" height="72" rx="6" fill="#f7f7f5" stroke="#999"/>
+  <text x="32" y="123" font-weight="600" fill="#2563b0">One-shot</text>
+  <text x="32" y="139" font-size="10">Translate English to French:</text>
+  <text x="32" y="153" font-size="10" font-family="monospace">sea otter =&gt; loutre de mer</text>
+  <text x="32" y="167" font-size="10" font-family="monospace">cheese =&gt;</text>
+  <!-- Few-shot -->
+  <rect x="20" y="188" width="300" height="72" rx="6" fill="#f7f7f5" stroke="#999"/>
+  <text x="32" y="205" font-weight="600" fill="#2563b0">Few-shot</text>
+  <text x="32" y="220" font-size="10">Translate English to French:</text>
+  <text x="32" y="233" font-size="9.5" font-family="monospace">sea otter =&gt; loutre de mer  |  peppermint =&gt; menthe poivrée</text>
+  <text x="32" y="248" font-size="10" font-family="monospace">cheese =&gt;</text>
+</svg>

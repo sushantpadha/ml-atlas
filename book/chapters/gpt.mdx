@@ -42,8 +42,8 @@ and estimates each conditional by counting. A context that never occurred has no
 Their remedy was to replace the table by a network. Each word has a learned vector, a tanh layer reads the vectors of the preceding words and a softmax returns the distribution of the next word. Words with similar vectors then share what is learned about them. The number of parameters grows linearly in the vocabulary size and in the window length. Bengio et al. credit an earlier paper by Bengio and Bengio (2000) for using a neural network to estimate the factors of a joint distribution.
 
 <figure>
-<img src="figures/gpt/neural-lm.webp" alt="Previous words are looked up in a shared table C, the vectors pass through a tanh layer and a softmax gives the next word. Dashed arrows are optional direct connections." />
-<figcaption>Their $w_t$ is our token $x_n$, their table $C$ is our embedding table $E$ and their $n$ sets the window length. Bengio et al., [A neural probabilistic language model](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf), 2003, fig. 1.</figcaption>
+<img src="figures/gpt/neural-lm.svg" alt="Schematic of a neural probabilistic language model mapping previous tokens through a shared table E, a tanh hidden layer, and a softmax output." />
+<figcaption>Our schematic of the neural language model. Their $w_t$ is our token $x_n$, their table $C$ is our embedding table $E$, and the dashed arrow marks the optional direct connection. After Bengio et al., [A neural probabilistic language model](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf), 2003, fig. 1.</figcaption>
 </figure>
 
 On the Brown corpus their best neural model, whose predictions were mixed half and half with a trigram model, reached a test perplexity of $252$, where perplexity is the exponential of the mean negative log probability per token. The best n-gram model reached $312$ and an interpolated trigram $336$ ([table 1](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf#page=13)). On AP News the gap was $8\%$. The model still read a window of fixed length, so it addressed the sharing between words and left the finite memory in place. [Mikolov et al. (2010), section 2](https://www.isca-archive.org/interspeech_2010/mikolov10_interspeech.pdf#page=2), instead carry a recurrent state from token to token.
@@ -390,8 +390,8 @@ A search error here is a sentence for which the method missed the mode. The exac
 Open-ended text shows a related gap. [Holtzman et al. (2020)](https://arxiv.org/pdf/1904.09751#page=7) found that human continuations have much lower and more variable token probabilities than the output of beam search. In their GPT-2 experiment a beam of $16$ had perplexity $1.48$ and $28.94\%$ repetition, against $12.38$ and $0.28\%$ for human text. Unrestricted sampling also failed in their study, through a tail of unlikely tokens.
 
 <figure>
-<img src="figures/gpt/beam-probability.webp" alt="Token probability against position: beam search stays high and smooth, the human text fluctuates and is often low." />
-<figcaption>Probability the model gives each token, for beam-search text and for a human continuation of the same context. People often choose improbable tokens. Holtzman et al., [The curious case of neural text degeneration](https://arxiv.org/pdf/1904.09751), 2020, fig. 2.</figcaption>
+<img src="figures/gpt/beam-probability.svg" alt="Schematic plot of token probability against position showing beam search staying high and smooth while human text fluctuates." />
+<figcaption>Our schematic comparing token probability for beam-search text and a human continuation of the same context. After Holtzman et al., [The curious case of neural text degeneration](https://arxiv.org/pdf/1904.09751), 2020, fig. 2.</figcaption>
 </figure>
 
 </Section>
@@ -405,8 +405,8 @@ GPT-2 was evaluated in this way, with a context that implies the task, for examp
 GPT-3 distinguished three settings by what the context contains. **Zero-shot** gives an instruction, **one-shot** adds one demonstration and **few-shot** adds as many as fit, typically $10$ to $100$. No gradient step is taken. [Brown et al., section 2](https://arxiv.org/pdf/2005.14165#page=6), use **in-context learning** for this use of the prompt to specify a task.
 
 <figure>
-<img src="figures/gpt/shot-settings.webp" style={{width: "22rem"}} alt="Three prompts for translating English to French, with no example, one example and several examples." />
-<figcaption>Zero-shot, one-shot and few-shot prompts for one task. Only the text in the context changes. Brown et al., [Language models are few-shot learners](https://arxiv.org/pdf/2005.14165), 2020, fig. 2.1, fine-tuning column omitted.</figcaption>
+<img src="figures/gpt/shot-settings.svg" style={{width: "22rem"}} alt="Schematic showing zero-shot, one-shot, and few-shot English-to-French prompts." />
+<figcaption>Our schematic of zero-shot, one-shot and few-shot prompts for one task. Only the text in the context changes. After Brown et al., [Language models are few-shot learners](https://arxiv.org/pdf/2005.14165), 2020, fig. 2.1.</figcaption>
 </figure>
 
 The largest model obtained the following scores ([Brown et al., table H.1](https://arxiv.org/pdf/2005.14165#page=63) and [table 3.3](https://arxiv.org/pdf/2005.14165#page=13)).

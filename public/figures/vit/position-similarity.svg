@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="320" height="220" fill="#fff"/>
+  <text x="160" y="20" text-anchor="middle" font-size="12" font-weight="600">Position embedding similarity (schematic)</text>
+  <!-- 5x5 grid showing high similarity in same row and column as center (2,2) -->
+  <g stroke="#fff" stroke-width="1.5">
+    <!-- Row 0 -->
+    <rect x="70" y="38" width="32" height="32" fill="#d9e4f2"/>
+    <rect x="102" y="38" width="32" height="32" fill="#c5d6ec"/>
+    <rect x="134" y="38" width="32" height="32" fill="#5f8fd0"/>
+    <rect x="166" y="38" width="32" height="32" fill="#c5d6ec"/>
+    <rect x="198" y="38" width="32" height="32" fill="#d9e4f2"/>
+    <!-- Row 1 -->
+    <rect x="70" y="70" width="32" height="32" fill="#c5d6ec"/>
+    <rect x="102" y="70" width="32" height="32" fill="#9ebce3"/>
+    <rect x="134" y="70" width="32" height="32" fill="#3a74c4"/>
+    <rect x="166" y="70" width="32" height="32" fill="#9ebce3"/>
+    <rect x="198" y="70" width="32" height="32" fill="#c5d6ec"/>
+    <!-- Row 2 (same row) -->
+    <rect x="70" y="102" width="32" height="32" fill="#5f8fd0"/>
+    <rect x="102" y="102" width="32" height="32" fill="#3a74c4"/>
+    <rect x="134" y="102" width="32" height="32" fill="#1d4f91"/>
+    <rect x="166" y="102" width="32" height="32" fill="#3a74c4"/>
+    <rect x="198" y="102" width="32" height="32" fill="#5f8fd0"/>
+    <!-- Row 3 -->
+    <rect x="70" y="134" width="32" height="32" fill="#c5d6ec"/>
+    <rect x="102" y="134" width="32" height="32" fill="#9ebce3"/>
+    <rect x="134" y="134" width="32" height="32" fill="#3a74c4"/>
+    <rect x="166" y="134" width="32" height="32" fill="#9ebce3"/>
+    <rect x="198" y="134" width="32" height="32" fill="#c5d6ec"/>
+    <!-- Row 4 -->
+    <rect x="70" y="166" width="32" height="32" fill="#d9e4f2"/>
+    <rect x="102" y="166" width="32" height="32" fill="#c5d6ec"/>
+    <rect x="134" y="166" width="32" height="32" fill="#5f8fd0"/>
+    <rect x="166" y="166" width="32" height="32" fill="#c5d6ec"/>
+    <rect x="198" y="166" width="32" height="32" fill="#d9e4f2"/>
+  </g>
+  <text x="160" y="212" text-anchor="middle" font-size="10" fill="#555">Darker = higher cosine similarity to center patch</text>
+</svg>

@@ -5,8 +5,8 @@ Attention lets each output position choose a different weighted average of the a
 In the English phrase "European Economic Area", the word a French translator needs first is the last one. After generating "zone" the translator needs "Economic", then "European". A model that encodes the whole English sentence in a single vector must preserve enough information in that vector to make all three choices. If it keeps a vector at each source position instead, the decoder can ask a narrower question at each step. Which source positions would help predict the next word, given what I have already translated?
 
 <figure>
-<img src="figures/attention/alignment.webp" alt="English words run across the columns and French words down the rows. Three bright cells reverse direction between European and Area." />
-<figcaption>Follow the bright cells across the three rows beginning with "zone". White denotes a large weight, black a weight near zero. Bahdanau, Cho and Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/pdf/1409.0473#page=6), fig. 3a, p. 6.</figcaption>
+<img src="figures/attention/alignment.svg" alt="Schematic 4x4 alignment grid where European Economic Area maps in reverse order to zone économique européenne." />
+<figcaption>Our schematic of the alignment matrix across the three rows beginning with "zone". White denotes a large weight, black a weight near zero. After Bahdanau, Cho and Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/pdf/1409.0473#page=6), fig. 3a, p. 6.</figcaption>
 </figure>
 
 ### Learning the alignment
@@ -182,8 +182,8 @@ $$
 Here $M_{ij}$ is zero for a visible key and $-\infty$ for an excluded one. Each row needs at least one visible key. With independent, centred, unit-variance query and key coordinates the dot product has variance $d_h$. The divisor holds this variance at one, reducing the risk of the saturation in <Ref id="learning" />. This calculation concerns score spread as width changes. It makes no promise to keep the winning weight constant as sequence length changes. See <Link id="scaling" /> for the assumptions behind it, <Link id="masks" /> for the mask and <Link id="heads" /> for the split into several heads.
 
 <figure>
-<img src="figures/attention/head.webp" alt="Queries and keys enter the lower matrix product. Scale, mask and softmax precede the upper product with values." />
-<figcaption>Read upwards. The lower MatMul forms the unscaled scores. Only the upper MatMul sees the values. The paper's key width is our head width $d_h$. Vaswani et al., [Attention Is All You Need](https://arxiv.org/pdf/1706.03762#page=4), fig. 2, left panel, p. 4.</figcaption>
+<img src="figures/attention/head.svg" alt="Schematic of scaled dot-product attention: QK transpose enters Scale, optional Mask, SoftMax, and a MatMul with V." />
+<figcaption>Our schematic, read upwards. The lower product forms the unscaled scores; only the upper MatMul sees the values. After Vaswani et al., [Attention Is All You Need](https://arxiv.org/pdf/1706.03762#page=4), fig. 2, left panel, p. 4.</figcaption>
 </figure>
 
 In cross-attention the queries come from one sequence and the keys and values from another. With $m$ queries and $N$ source positions the score matrix is $m\times N$, but $Y$ has $m$ rows. This explains why the alignment plot has a row for each French word even though the values describe English words. The older translation model used a small network to score each pair, so the analogy starts at the softmax.
@@ -290,8 +290,8 @@ If exact softmax matters, [Dao et al. (2022)](https://arxiv.org/pdf/2205.14135) 
 If the decoder struggles to recover details of long inputs from one vector, access to every source position should help especially on long sentences. Bahdanau et al. (2014), in [figure 2](https://arxiv.org/pdf/1409.0473#page=5) and [table 1](https://arxiv.org/pdf/1409.0473#page=7), compared their attention model, RNNsearch, with the fixed-vector RNNencdec on English-to-French translation. The suffix gives the maximum training sentence length. BLEU measures agreement with reference translations through matching sequences of words and a penalty for excessive brevity. Higher is better.
 
 <figure>
-<img src="figures/attention/length.webp" alt="As sentence length increases, the RNNsearch-50 curve stays high while the other three fall, including RNNsearch-30, which also uses attention." />
-<figcaption>Compare the two models trained up to length 50 as the test sentences grow longer, then the two attention models, which differ only in training length. Bahdanau, Cho and Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/pdf/1409.0473#page=5), fig. 2, p. 5.</figcaption>
+<img src="figures/attention/length.svg" alt="Schematic line plot of BLEU against sentence length showing RNNsearch-50 staying high while RNNsearch-30 and the RNNencdec curves drop." />
+<figcaption>Our schematic comparing the two models trained up to length 50 as test sentences grow longer, and the two attention models differing in training length. After Bahdanau, Cho and Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/pdf/1409.0473#page=5), fig. 2, p. 5.</figcaption>
 </figure>
 
 On the full test set RNNsearch-50 scored 26.75 against 17.82 for RNNencdec-50. The length curves tell us more about the hypothesis than that aggregate difference does. Their separation widens as the fixed-vector model deteriorates. Attention alone did not secure this. RNNsearch-30, trained on sentences of at most 30 words, falls from about 27 BLEU at length 20 to about 8 at length 59, close to RNNencdec-50. At equal training length attention still wins, so both factors matter. But the attention system also used a bidirectional encoder, so this comparison changes more than the readout. [Sutskever, Vinyals and Le (2014)](https://arxiv.org/pdf/1409.3215) reported good performance on long sentences with a deep fixed-vector LSTM and reversed source order. The evidence identifies a difficulty for a particular encoder and training procedure. Fixed dimension alone supplies no universal length threshold.

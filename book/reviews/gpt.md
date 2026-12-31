@@ -30,3 +30,12 @@ Metadata for integration. Keep the GPT graph entry unchanged. In book/exercises/
 ```
 
 Strict review for issue #9: read against STYLE.md, no changes needed.
+
+## Figures (issue #5, Part 3)
+
+- `beam-probability.svg`: own-work schematic replacing `beam-probability.webp` (Holtzman et al. 2020, arXiv:1904.09751 fig. 2).
+- `neural-lm.svg`: own-work schematic replacing `neural-lm.webp` (Bengio et al. 2003, JMLR fig. 1).
+- `shot-settings.svg`: own-work schematic replacing `shot-settings.webp` (Brown et al. 2020, arXiv:2005.14165 fig. 2.1).
+- `empty-translation.webp`: kept; ACL Anthology CC BY 4.0 cited in caption (Stahlberg & Byrne 2019, D19-1331 fig. 3).
+- `masked-vs-causal.webp`: kept; ACL Anthology CC BY 4.0 cited in caption (Devlin et al. 2019, N19-1423 fig. 3).
+- `termination.webp`: kept; ACL Anthology CC BY 4.0 cited in caption (Du et al. 2023, 2023.acl-long.543 fig. 1).

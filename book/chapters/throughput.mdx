@@ -89,8 +89,8 @@ for size in (4, 128, 4096):
 If latency fell as fast as bandwidth rose, $n^\star=CL_0$ would stay put. It has grown instead. Across milestones in processors, memory, networks and disks collected by Hennessy and Patterson, latency improved by factors of about $8$ to $90$ and bandwidth by about $400$ to $40{,}000$. Their rule of thumb is that bandwidth grows at least as the square of the improvement in latency.
 
 <figure>
-<img src="figures/throughput/caqa-latency-lags-bandwidth.webp" alt="Log-log plot of bandwidth improvement against latency improvement for processors, memory, networks and disks, with every curve lying above the diagonal." />
-<figcaption>Every curve lies above the line of equal improvement, so bandwidth has grown much faster than latency has fallen. From Hennessy and Patterson, <em>Computer Architecture</em>, 6th edition, Figure 1.9, after Patterson (2004).</figcaption>
+<img src="figures/throughput/caqa-latency-lags-bandwidth.svg" alt="Log-log plot of bandwidth improvement against latency improvement for processors, memory, networks and disks, with every curve lying above the diagonal." />
+<figcaption>Every curve lies above the line of equal improvement, so bandwidth has grown much faster than latency has fallen. Redrawn after Hennessy and Patterson, <em>Computer Architecture</em>, 6th edition, <a href="https://doi.org/10.1145/1022594.1022596">Figure 1.9, after Patterson (2004)</a>.</figcaption>
 </figure>
 
 A design that wants to use a faster part without a matching fall in latency must therefore keep more in flight. It can do so only if the work contains that many independent pieces, which is a property of the program. A chain in which each load supplies the address of the next has $n=1$ however many threads the chip could hold.

@@ -13,8 +13,8 @@ A GPU takes mostly the second. By Little's law, from <Link id="throughput" />, a
 > **Two design goals.** A CPU is built to lower the latency of a few threads. A GPU is built to raise the throughput of many, giving up some mechanisms that reduce single-thread latency.
 
 <figure>
-<img src="figures/cpu-gpu/nvidia-transistor-budget.webp" alt="Two schematics, a CPU with four cores, large control blocks and three cache levels, and a GPU with rows of many small compute cells and one shared L2 cache." />
-<figcaption>Compare the area for control and cache with the area for arithmetic. The schematic shows the allocation qualitatively. From NVIDIA, <a href="https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html">CUDA C++ Programming Guide 12.9, Figure 1</a>.</figcaption>
+<img src="figures/cpu-gpu/nvidia-transistor-budget.svg" alt="Two schematics, a CPU with four cores, large control blocks and three cache levels, and a GPU with rows of many small compute cells and one shared L2 cache." />
+<figcaption>Compare the area for control and cache with the area for arithmetic. The schematic shows the allocation qualitatively. Redrawn after NVIDIA, <a href="https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html">CUDA C++ Programming Guide 12.9, Figure 1</a>.</figcaption>
 </figure>
 
 Neither description is absolute. GPUs have caches, which shorten the average wait and so reduce the number of threads needed. CPUs are not serial machines. The Core i7-960 of the study below has four cores, each able to run two threads and to operate on four float32 numbers with one instruction. A GPU's "CUDA cores" are also not cores in this sense. Each is one arithmetic lane, sharing its instruction stream with others, as <Link id="simt" /> explains.
@@ -58,8 +58,8 @@ The bandwidth ratio is $4.4$ and the usual float32 ratio about $3.0$. For float3
 The measured ratios have a geometric mean of $2.5$. They run from $0.5$ for a constraint solver and $0.8$ for radix sort, where the CPU wins, to $15.2$ for a collision detection kernel called GJK.
 
 <figure>
-<img src="figures/cpu-gpu/lee-kernel-ratios.webp" alt="Bar chart of GTX 280 performance relative to the Core i7 for fourteen kernels, ranging from below one to about fifteen, with geometric mean 2.5." />
-<figcaption>The ratio depends on the kernel, and two bars lie below one. Hardware of the period, with transfer time excluded. The GJK bar is labelled 14.9, while the paper's table gives 15.2. From Lee et al. (2010), <a href="https://doi.org/10.1145/1815961.1816021">Figure 1</a>.</figcaption>
+<img src="figures/cpu-gpu/lee-kernel-ratios.svg" alt="Bar chart of GTX 280 performance relative to the Core i7 for fourteen kernels, ranging from below one to about fifteen, with geometric mean 2.5." />
+<figcaption>The ratio depends on the kernel, and two bars lie below one. Hardware of the period, with transfer time excluded. The GJK bar is labelled 14.9, while the paper's table gives 15.2. Redrawn after Lee et al. (2010), <a href="https://doi.org/10.1145/1815961.1816021">Figure 1</a>.</figcaption>
 </figure>
 
 A measured ratio is a ratio of two speeds, each somewhere under its own bound, so it can leave the interval that the bounds give. A vector update $y\leftarrow ax+y$, called SAXPY, is limited by bandwidth and ran $5.3$ times faster on the GPU, slightly more than the data sheets' $4.4$, since the two chips achieved different fractions of their peaks. A sparse matrix times a vector reached only $1.9$, because the CPU could keep the vector in its larger cache and so moved fewer bytes, changing $I$ on one side. GJK gained from a GPU texture unit, hardware that the arithmetic peak does not count.

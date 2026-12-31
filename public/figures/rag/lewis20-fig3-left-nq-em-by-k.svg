@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 280" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#1a1a1a">
+  <rect width="500" height="280" fill="#fff"/>
+  <!-- Plot area: x=68..476 (width=408, K=0..50 => 8.16 px/K)
+                  y=18..224 (height=206, EM=38.5..44.5 => 34.33 px/pt) -->
+  <rect x="68" y="18" width="408" height="206" fill="none" stroke="#1a1a1a" stroke-width="1.2"/>
+
+  <!-- Y ticks: 39, 40, 41, 42, 43, 44 -->
+  <g text-anchor="end" font-size="11">
+    <text x="60" y="211">39</text>
+    <text x="60" y="177">40</text>
+    <text x="60" y="142">41</text>
+    <text x="60" y="108">42</text>
+    <text x="60" y="74">43</text>
+    <text x="60" y="39">44</text>
+  </g>
+  <!-- X ticks: 10, 20, 30, 40, 50 -->
+  <g text-anchor="middle" font-size="11">
+    <text x="149.6" y="242">10</text>
+    <text x="231.2" y="242">20</text>
+    <text x="312.8" y="242">30</text>
+    <text x="394.4" y="242">40</text>
+    <text x="476.0" y="242">50</text>
+  </g>
+  <!-- Axis titles -->
+  <text x="272" y="266" text-anchor="middle" font-size="12.5" font-weight="600">K Retrieved Docs</text>
+  <text x="20" y="121" text-anchor="middle" font-size="12.5" font-weight="600" transform="rotate(-90 20 121)">NQ Exact Match</text>
+
+  <!-- RAG-Tok (solid burnt orange) -->
+  <polyline fill="none" stroke="#b84b00" stroke-width="2.2"
+    points="76.2,175.9 84.3,91.8 92.5,69.5 108.8,56.5 125.1,48.9 149.6,47.2 190.4,54.1 231.2,56.5 272.0,60.3 312.8,65.1 353.6,66.1 394.4,66.1 435.2,68.2 476.0,68.5"/>
+
+  <!-- RAG-Seq (dashed teal) -->
+  <polyline fill="none" stroke="#009e73" stroke-width="2.2" stroke-dasharray="7 4"
+    points="76.2,213.7 84.3,121.0 92.5,86.7 108.8,53.4 125.1,43.8 149.6,40.0 190.4,35.2 231.2,33.5 272.0,30.7 312.8,30.7 353.6,31.4 394.4,30.7 435.2,30.4 476.0,30.7"/>
+
+  <!-- Legend -->
+  <g transform="translate(342,144)">
+    <rect x="0" y="0" width="118" height="58" rx="3" fill="#fff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1"/>
+    <line x1="12" y1="20" x2="42" y2="20" stroke="#b84b00" stroke-width="2.2"/><text x="50" y="24">RAG-Tok</text>
+    <line x1="12" y1="40" x2="42" y2="40" stroke="#009e73" stroke-width="2.2" stroke-dasharray="6 3"/><text x="50" y="44">RAG-Seq</text>
+  </g>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="560" height="400" fill="#fff"/>
+  <!-- Plot area: x=76..528 (width=452, log10 x from 0 to 2 => 226 px/decade)
+                  y=24..344 (height=320, log10 y from 0 to 5 => 64 px/decade) -->
+  <!-- Horizontal gridlines -->
+  <g stroke="#cbd5e1" stroke-width="1" stroke-dasharray="5 4">
+    <line x1="76" y1="280" x2="528" y2="280"/>
+    <line x1="76" y1="216" x2="528" y2="216"/>
+    <line x1="76" y1="152" x2="528" y2="152"/>
+    <line x1="76" y1="88" x2="528" y2="88"/>
+  </g>
+  <!-- Axes box -->
+  <rect x="76" y="24" width="452" height="320" fill="none" stroke="#334155" stroke-width="1.2"/>
+
+  <!-- Y tick labels -->
+  <g text-anchor="end" font-size="11" fill="#1a1a1a">
+    <text x="68" y="348">1</text>
+    <text x="68" y="284">10</text>
+    <text x="68" y="220">100</text>
+    <text x="68" y="156">1,000</text>
+    <text x="68" y="92">10,000</text>
+    <text x="68" y="28">100,000</text>
+  </g>
+  <!-- X tick labels -->
+  <g text-anchor="middle" font-size="11" fill="#1a1a1a">
+    <text x="76" y="362">1</text>
+    <text x="302" y="362">10</text>
+    <text x="528" y="362">100</text>
+  </g>
+  <!-- Axis titles -->
+  <text x="302" y="384" text-anchor="middle" font-size="12" font-weight="600">Relative latency improvement</text>
+  <text x="18" y="184" text-anchor="middle" font-size="12" font-weight="600" transform="rotate(-90 18 184)">Relative bandwidth improvement</text>
+
+  <!-- Diagonal: latency improvement = bandwidth improvement (y = x, from (1,1) to (100,100)) -->
+  <line x1="76" y1="344" x2="528" y2="216" stroke="#64748b" stroke-width="1.3"/>
+  <text x="415" y="268" font-size="10.5" fill="#1e5631" font-style="italic">(Latency improvement</text>
+  <text x="415" y="281" font-size="10.5" fill="#1e5631" font-style="italic">= Bandwidth improvement)</text>
+
+  <!-- Microprocessor (navy) -->
+  <polyline fill="none" stroke="#1e2a78" stroke-width="2"
+    points="76,344 79,314 123,273 217,228 258,185 376,130 505,74 519,56"/>
+  <text x="415" y="114" font-size="11.5" font-weight="600" fill="#1e2a78">Microprocessor</text>
+
+  <!-- Memory (magenta) -->
+  <polyline fill="none" stroke="#9b2c7d" stroke-width="2"
+    points="76,344 103,314 134,274 185,260 203,235 219,211 251,147 272,132"/>
+  <text x="185" y="176" font-size="11.5" font-weight="600" fill="#9b2c7d">Memory</text>
+
+  <!-- Disk (teal) -->
+  <polyline fill="none" stroke="#2c8c99" stroke-width="2"
+    points="76,344 179,290 210,270 245,243 288,207 288,180 288,176"/>
+  <text x="242" y="220" font-size="11.5" font-weight="600" fill="#2c8c99">Disk</text>
+
+  <!-- Network (green) -->
+  <polyline fill="none" stroke="#2d8a4e" stroke-width="2.2"
+    points="76,344 252,280 290,216 346,152 409,88 460,50"/>
+  <text x="355" y="68" font-size="11.5" font-weight="600" fill="#2d8a4e">Network</text>
+</svg>

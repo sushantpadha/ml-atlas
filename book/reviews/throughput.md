@@ -5,3 +5,5 @@ The concurrency threshold is necessary for peak throughput. The transfer model u
 Python check passed. The existing Figure 1.9 excerpt has no confirmed reuse licence.
 
 Strict review for issue #9: Removed a repetition from the abstract.
+
+- 2026-12-31 (#5): Replaced `caqa-latency-lags-bandwidth.webp` with original SVG diagram (`caqa-latency-lags-bandwidth.svg`). Added missing source link and noted redrawn provenance in caption.

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#1a1a1a">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#2563b0"/>
+    </marker>
+  </defs>
+  <rect width="360" height="320" fill="#fff"/>
+
+  <!-- Output h -->
+  <text x="92" y="34" text-anchor="end" font-size="18" font-weight="600">h</text>
+  <rect x="108" y="18" width="144" height="20" fill="#ffe58f" stroke="#1a1a1a" stroke-width="1.2"/>
+
+  <!-- Plus sign -->
+  <text x="180" y="64" text-anchor="middle" font-size="24" font-weight="700" fill="#2563b0">+</text>
+
+  <!-- Arrows to h -->
+  <line x1="112" y1="74" x2="136" y2="48" stroke="#2563b0" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="248" y1="74" x2="224" y2="48" stroke="#2563b0" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Pretrained weights W -->
+  <rect x="18" y="82" width="156" height="156" rx="2" fill="#4f93d2" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="96" y="128" text-anchor="middle" fill="#fff" font-size="18" font-weight="500">Pretrained</text>
+  <text x="96" y="152" text-anchor="middle" fill="#fff" font-size="18" font-weight="500">Weights</text>
+  <text x="96" y="198" text-anchor="middle" fill="#fff" font-size="17" font-style="italic">W ∈ ℝᵈˣᵈ</text>
+
+  <!-- B = 0 (top trapezoid, narrows downward) -->
+  <polygon points="186,82 342,82 296,138 232,138" fill="#e67e22" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="264" y="116" text-anchor="middle" fill="#fff" font-size="16" font-style="italic">B = 0</text>
+
+  <!-- r bracket -->
+  <text x="264" y="162" text-anchor="middle" font-size="15" font-style="italic">r</text>
+  <path d="M234 172 Q264 166 294 172" fill="none" stroke="#2563b0" stroke-width="1.2"/>
+
+  <!-- A = N(0, σ²) (bottom trapezoid, widens downward) -->
+  <polygon points="232,182 296,182 342,238 186,238" fill="#e67e22" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="264" y="218" text-anchor="middle" fill="#fff" font-size="14.5" font-style="italic">A = N(0, σ²)</text>
+
+  <!-- Arrows from x -->
+  <line x1="136" y1="270" x2="112" y2="246" stroke="#2563b0" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="224" y1="270" x2="248" y2="246" stroke="#2563b0" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- d label -->
+  <text x="180" y="274" text-anchor="middle" font-size="15" font-style="italic">d</text>
+
+  <!-- Input x -->
+  <text x="92" y="298" text-anchor="end" font-size="18" font-weight="600">x</text>
+  <rect x="108" y="282" width="144" height="20" fill="#ffe58f" stroke="#1a1a1a" stroke-width="1.2"/>
+</svg>

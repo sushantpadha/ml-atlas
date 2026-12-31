@@ -5,3 +5,5 @@ Rederived the lane efficiency and branch probabilities. Restricted the nested re
 Python check passed. The CUDA fragment remains uncompiled and the figure reuse licence is unconfirmed.
 
 Strict review for issue #9: Defined divergence and predication before their first use.
+
+- 2026-12-31 (#5): Replaced `lindholm-warp-scheduling.webp` with original SVG diagram (`lindholm-warp-scheduling.svg`). Updated caption to note redrawn provenance.

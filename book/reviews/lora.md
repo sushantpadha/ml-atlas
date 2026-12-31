@@ -9,3 +9,5 @@ Final edit: unslop and technical-writing passes done.
 Checks: `checks/lora.py` compares both gradients with autograd, checks the B=0 start, the first step in the effective weight, the rank bound, the merge and the counts.
 
 Strict review (issue #9, 2026-12-30): added an abstract, renamed four section titles, wrapped the pseudocode.
+
+- 2026-12-31 (#5): Replaced `parallel.webp` with original SVG diagram (`parallel.svg`). Updated caption to note redrawn provenance.

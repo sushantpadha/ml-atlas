@@ -5,3 +5,5 @@ Distinguished CPU hardware threads from OS context switches and restricted the r
 Python check passed. Figure reuse licences are unconfirmed. The PCIe rate is illustrative and excludes packet overhead.
 
 Strict review for issue #9: read against STYLE.md. Transposed the chip table, which overflowed the page on phones.
+
+- 2026-12-31 (#5): Replaced `nvidia-transistor-budget.webp` and `lee-kernel-ratios.webp` with original SVG diagrams (`nvidia-transistor-budget.svg`, `lee-kernel-ratios.svg`). Updated captions to note redrawn provenance.

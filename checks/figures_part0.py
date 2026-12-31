@@ -365,6 +365,323 @@ def finite_difference_svg() -> str:
     return "".join(out)
 
 
+def shannon_grouping_svg() -> str:
+    w, h = 480, 220
+    out = [_svg_open(w, h, "Two trees showing Shannon grouping property for probabilities 1/2, 1/3, and 1/6")]
+
+    # Left tree: single 3-way split
+    lx0, ly0 = 110, 46
+    out.append(f'  <text x="{lx0}" y="24" text-anchor="middle" font-size="12" font-weight="600">One-step choice</text>\n')
+    leaves_l = [(44, 152, "1/2"), (110, 152, "1/3"), (176, 152, "1/6")]
+    for lx, ly, lbl in leaves_l:
+        out.append(f'  <line x1="{lx0}" y1="{ly0}" x2="{lx}" y2="{ly}" stroke="#444444" stroke-width="1.6"/>\n')
+        out.append(f'  <circle cx="{lx}" cy="{ly}" r="4.5" fill="#2563b0"/>\n')
+        out.append(f'  <text x="{lx}" y="{ly + 20}" text-anchor="middle" font-weight="600" fill="#2563b0">{lbl}</text>\n')
+    out.append(f'  <circle cx="{lx0}" cy="{ly0}" r="5" fill="#1a1a1a"/>\n')
+    out.append(f'  <text x="{lx0}" y="198" text-anchor="middle" fill="#444444">H(1/2, 1/3, 1/6) ≈ 1.459 bits</text>\n')
+
+    # Equals sign
+    out.append('  <text x="234" y="108" text-anchor="middle" font-size="22" fill="#444444">=</text>\n')
+
+    # Right tree: two-step split
+    rx0, ry0 = 345, 42
+    mid_l = (290, 108)
+    mid_r = (400, 108)
+    out.append(f'  <text x="{rx0}" y="24" text-anchor="middle" font-size="12" font-weight="600">Two-step choice</text>\n')
+    out.append(f'  <line x1="{rx0}" y1="{ry0}" x2="{mid_l[0]}" y2="{mid_l[1]}" stroke="#444444" stroke-width="1.6"/>\n')
+    out.append(f'  <line x1="{rx0}" y1="{ry0}" x2="{mid_r[0]}" y2="{mid_r[1]}" stroke="#444444" stroke-width="1.6"/>\n')
+    out.append(f'  <text x="303" y="72" text-anchor="end" fill="#444444">1/2</text>\n')
+    out.append(f'  <text x="387" y="72" text-anchor="start" fill="#444444">1/2</text>\n')
+    # Second split under right node
+    r_l = (362, 158)
+    r_r = (438, 158)
+    out.append(f'  <line x1="{mid_r[0]}" y1="{mid_r[1]}" x2="{r_l[0]}" y2="{r_l[1]}" stroke="#2563b0" stroke-width="1.6"/>\n')
+    out.append(f'  <line x1="{mid_r[0]}" y1="{mid_r[1]}" x2="{r_r[0]}" y2="{r_r[1]}" stroke="#2563b0" stroke-width="1.6"/>\n')
+    out.append(f'  <text x="372" y="136" text-anchor="end" fill="#2563b0">2/3</text>\n')
+    out.append(f'  <text x="428" y="136" text-anchor="start" fill="#2563b0">1/3</text>\n')
+
+    out.append(f'  <circle cx="{rx0}" cy="{ry0}" r="5" fill="#1a1a1a"/>\n')
+    out.append(f'  <circle cx="{mid_l[0]}" cy="{mid_l[1]}" r="4.5" fill="#2563b0"/>\n')
+    out.append(f'  <text x="{mid_l[0]}" y="{mid_l[1] + 20}" text-anchor="middle" font-weight="600" fill="#2563b0">1/2</text>\n')
+    out.append(f'  <circle cx="{mid_r[0]}" cy="{mid_r[1]}" r="4.5" fill="#1a1a1a"/>\n')
+    out.append(f'  <circle cx="{r_l[0]}" cy="{r_l[1]}" r="4.5" fill="#2563b0"/>\n')
+    out.append(f'  <text x="{r_l[0]}" y="{r_l[1] + 18}" text-anchor="middle" font-weight="600" fill="#2563b0">1/3</text>\n')
+    out.append(f'  <circle cx="{r_r[0]}" cy="{r_r[1]}" r="4.5" fill="#2563b0"/>\n')
+    out.append(f'  <text x="{r_r[0]}" y="{r_r[1] + 18}" text-anchor="middle" font-weight="600" fill="#2563b0">1/6</text>\n')
+
+    out.append(f'  <text x="{rx0}" y="198" text-anchor="middle" fill="#444444">H(1/2, 1/2) + (1/2) H(2/3, 1/3) ≈ 1.459 bits</text>\n')
+    out.append("</svg>\n")
+    return "".join(out)
+
+
+def expectation_grouping_svg() -> str:
+    w, h = 480, 220
+    out = [_svg_open(w, h, "Nine outcomes labelled 0, 1, or 2 grouped into three boxes by value")]
+
+    # Left panel: ungrouped 3x3 outcomes
+    out.append('  <text x="108" y="24" text-anchor="middle" font-size="12" font-weight="600">By outcome ω ∈ Ω</text>\n')
+    out.append('  <rect x="28" y="38" width="160" height="148" rx="6" fill="#f7f9fc" stroke="#8b95a5" stroke-width="1.2"/>\n')
+    # 9 equally likely outcomes with values 0 (two), 1 (four), 2 (three)
+    vals_left = [
+        (60, 74, 1), (108, 74, 0), (156, 74, 2),
+        (60, 112, 2), (108, 112, 1), (156, 112, 0),
+        (60, 150, 1), (108, 150, 2), (156, 150, 1),
+    ]
+    colors = {0: "#475569", 1: "#2563b0", 2: "#0f766e"}
+    fills = {0: "#e2e8f0", 1: "#dbeafe", 2: "#ccfbf1"}
+    for cx, cy, v in vals_left:
+        out.append(f'  <circle cx="{cx}" cy="{cy}" r="14" fill="{fills[v]}" stroke="{colors[v]}" stroke-width="1.5"/>\n')
+        out.append(f'  <text x="{cx}" y="{cy + 4}" text-anchor="middle" font-weight="600" fill="{colors[v]}">{v}</text>\n')
+    out.append('  <text x="108" y="204" text-anchor="middle" fill="#444444">E[X] = Σ<tspan baseline-shift="sub" font-size="8">ω</tspan> X(ω) P({ω})</text>\n')
+
+    # Arrow between panels
+    out.append('  <line x1="202" y1="112" x2="238" y2="112" stroke="#444444" stroke-width="1.5"/>\n')
+    out.append('  <polygon points="238,107 248,112 238,117" fill="#444444"/>\n')
+
+    # Right panel: grouped by value x
+    out.append('  <text x="356" y="24" text-anchor="middle" font-size="12" font-weight="600">Grouped by value x</text>\n')
+    groups = [
+        (264, 42, 184, 38, 0, 2, "P(X = 0) = 2/9"),
+        (264, 92, 184, 38, 1, 4, "P(X = 1) = 4/9"),
+        (264, 142, 184, 38, 2, 3, "P(X = 2) = 3/9"),
+    ]
+    for gx, gy, gw, gh, v, count, plabel in groups:
+        out.append(f'  <rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="5" fill="{fills[v]}" stroke="{colors[v]}" stroke-width="1.3"/>\n')
+        for i in range(count):
+            cx = gx + 18 + i * 24
+            cy = gy + gh / 2
+            out.append(f'  <circle cx="{cx}" cy="{cy:.1f}" r="9" fill="#ffffff" stroke="{colors[v]}" stroke-width="1.3"/>\n')
+            out.append(f'  <text x="{cx}" y="{cy + 3.5:.1f}" text-anchor="middle" font-size="10" font-weight="600" fill="{colors[v]}">{v}</text>\n')
+        out.append(f'  <text x="{gx + gw - 10}" y="{gy + 23}" text-anchor="end" font-size="10.5" fill="{colors[v]}" font-weight="600">{plabel}</text>\n')
+    out.append('  <text x="356" y="204" text-anchor="middle" fill="#444444">E[X] = Σ x P(X = x) = 10/9</text>\n')
+    out.append("</svg>\n")
+    return "".join(out)
+
+
+def linearity_table_svg() -> str:
+    w, h = 440, 240
+    out = [_svg_open(w, h, "Table of paired draws of X, Y, and X + Y showing that column means add")]
+    rows = [(2, 5), (0, 1), (4, 3), (1, 6), (3, 0)]
+    xs = [r[0] for r in rows]
+    ys = [r[1] for r in rows]
+    sums = [x + y for x, y in rows]
+    mean_x = sum(xs) / len(xs)
+    mean_y = sum(ys) / len(ys)
+    mean_s = sum(sums) / len(sums)
+
+    tx, ty = 54, 30
+    cw = [68, 86, 86, 92]
+    rh = 26
+    total_w = sum(cw)
+    col_x = [tx]
+    for width in cw[:-1]:
+        col_x.append(col_x[-1] + width)
+
+    headers = ["draw i", "Xᵢ", "Yᵢ", "Xᵢ + Yᵢ"]
+    # Header background
+    out.append(f'  <rect x="{tx}" y="{ty}" width="{total_w}" height="{rh}" fill="#eef2f7" stroke="#94a3b8" stroke-width="1"/>\n')
+    for cx, width, text in zip(col_x, cw, headers):
+        out.append(f'  <text x="{cx + width / 2:.1f}" y="{ty + 17}" text-anchor="middle" font-weight="600" fill="#1a1a1a">{text}</text>\n')
+
+    for i, (xv, yv) in enumerate(rows):
+        ry = ty + rh * (i + 1)
+        bg = "#ffffff" if i % 2 == 0 else "#f8fafc"
+        out.append(f'  <rect x="{tx}" y="{ry}" width="{total_w}" height="{rh}" fill="{bg}" stroke="#cbd5e1" stroke-width="0.8"/>\n')
+        vals = [str(i + 1), str(xv), str(yv), str(xv + yv)]
+        for j, (cx, width, val) in enumerate(zip(col_x, cw, vals)):
+            fill = "#2563b0" if j == 3 else "#334155"
+            out.append(f'  <text x="{cx + width / 2:.1f}" y="{ry + 17}" text-anchor="middle" fill="{fill}">{val}</text>\n')
+
+    # Mean row
+    my = ty + rh * (len(rows) + 1)
+    out.append(f'  <rect x="{tx}" y="{my}" width="{total_w}" height="{rh + 2}" fill="#dbeafe" stroke="#2563b0" stroke-width="1.2"/>\n')
+    means = ["mean", f"{mean_x:.1f}", f"{mean_y:.1f}", f"{mean_s:.1f}"]
+    for cx, width, val in zip(col_x, cw, means):
+        out.append(f'  <text x="{cx + width / 2:.1f}" y="{my + 18}" text-anchor="middle" font-weight="700" fill="#1e3a8a">{val}</text>\n')
+
+    # Vertical column dividers
+    cur_x = tx
+    for width in cw[:-1]:
+        cur_x += width
+        out.append(f'  <line x1="{cur_x}" y1="{ty}" x2="{cur_x}" y2="{my + rh + 2}" stroke="#cbd5e1" stroke-width="0.8"/>\n')
+
+    out.append(f'  <text x="{w / 2:.1f}" y="226" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1a1a1a">avg(X) + avg(Y) = {mean_x:.1f} + {mean_y:.1f} = {mean_s:.1f} = avg(X + Y)  (illustrative draws)</text>\n')
+    out.append("</svg>\n")
+    return "".join(out)
+
+
+def square_uniform_svg() -> str:
+    w, h = 460, 260
+    ml, mr, mt, mb = 50, 24, 24, 42
+    pw, ph = w - ml - mr, h - mt - mb
+    x_min, x_max = -0.35, 1.35
+    y_min, y_max = 0.0, 2.5
+
+    def sx(x: float) -> float:
+        return ml + (x - x_min) / (x_max - x_min) * pw
+
+    def sy(y: float) -> float:
+        return mt + (1.0 - (y - y_min) / (y_max - y_min)) * ph
+
+    out = [_svg_open(w, h, "PDF f(x) = 1/(2 sqrt(x)) and CDF F(x) = sqrt(x) for X = U squared")]
+    # Grid
+    for yv in (0.0, 0.5, 1.0, 1.5, 2.0, 2.5):
+        y = sy(yv)
+        stroke = "#d9dee5" if yv > 0 else "#444444"
+        out.append(f'  <line x1="{ml}" y1="{y:.1f}" x2="{w - mr}" y2="{y:.1f}" stroke="{stroke}" stroke-width="1"/>\n')
+        out.append(f'  <text x="{ml - 8}" y="{y + 4:.1f}" text-anchor="end" fill="#444444">{yv:g}</text>\n')
+    for xv in (0.0, 0.25, 0.5, 0.75, 1.0):
+        x = sx(xv)
+        out.append(f'  <line x1="{x:.1f}" y1="{mt}" x2="{x:.1f}" y2="{h - mb}" stroke="#eef1f5" stroke-width="1"/>\n')
+        out.append(f'  <text x="{x:.1f}" y="{h - mb + 16}" text-anchor="middle" fill="#444444">{xv:g}</text>\n')
+
+    # Axes
+    out.append(f'  <line x1="{ml}" y1="{mt}" x2="{ml}" y2="{h - mb}" stroke="#444444" stroke-width="1.2"/>\n')
+    out.append(f'  <line x1="{ml}" y1="{h - mb}" x2="{w - mr}" y2="{h - mb}" stroke="#444444" stroke-width="1.2"/>\n')
+
+    # Thick zero-density segments outside [0, 1]
+    y0 = sy(0.0)
+    out.append(f'  <line x1="{sx(x_min):.1f}" y1="{y0:.1f}" x2="{sx(0.0):.1f}" y2="{y0:.1f}" stroke="#2563b0" stroke-width="3.6"/>\n')
+    out.append(f'  <line x1="{sx(1.0):.1f}" y1="{y0:.1f}" x2="{sx(x_max):.1f}" y2="{y0:.1f}" stroke="#2563b0" stroke-width="3.6"/>\n')
+
+    # PDF curve f(x) = 1 / (2 sqrt(x)) clipped at y_max = 2.5 (x >= 0.04)
+    pdf_pts = []
+    for i in range(1, 201):
+        x = 0.04 + (1.0 - 0.04) * (i / 200)
+        y = 1.0 / (2.0 * math.sqrt(x))
+        if y <= y_max:
+            pdf_pts.append(f"{sx(x):.2f},{sy(y):.2f}")
+    out.append(f'  <polyline fill="none" stroke="#2563b0" stroke-width="2.4" points="{" ".join(pdf_pts)}"/>\n')
+    out.append(f'  <circle cx="{sx(1.0):.1f}" cy="{sy(0.5):.1f}" r="3.5" fill="#2563b0"/>\n')
+
+    # CDF curve F(x) = sqrt(x) on [0, 1]
+    cdf_pts = [f"{sx(i / 200):.2f},{sy(math.sqrt(i / 200)):.2f}" for i in range(201)]
+    out.append(f'  <polyline fill="none" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="6 3" points="{" ".join(cdf_pts)}"/>\n')
+    out.append(f'  <line x1="{sx(x_min):.1f}" y1="{sy(0.0):.1f}" x2="{sx(0.0):.1f}" y2="{sy(0.0):.1f}" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="6 3"/>\n')
+    out.append(f'  <line x1="{sx(1.0):.1f}" y1="{sy(1.0):.1f}" x2="{sx(x_max):.1f}" y2="{sy(1.0):.1f}" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="6 3"/>\n')
+
+    # Legend
+    lx, ly = sx(0.52), sy(2.22)
+    out.append(f'  <rect x="{lx - 8:.1f}" y="{ly - 12:.1f}" width="150" height="38" rx="3" fill="#ffffff" stroke="#d9dee5"/>\n')
+    out.append(f'  <line x1="{lx:.1f}" y1="{ly:.1f}" x2="{lx + 22:.1f}" y2="{ly:.1f}" stroke="#2563b0" stroke-width="2.4"/>\n')
+    out.append(f'  <text x="{lx + 28:.1f}" y="{ly + 4:.1f}" fill="#2563b0">PDF  1 / (2√x)</text>\n')
+    out.append(f'  <line x1="{lx:.1f}" y1="{ly + 17:.1f}" x2="{lx + 22:.1f}" y2="{ly + 17:.1f}" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="6 3"/>\n')
+    out.append(f'  <text x="{lx + 28:.1f}" y="{ly + 21:.1f}" fill="#0f766e">CDF  √x</text>\n')
+
+    out.append(f'  <text x="{ml + pw / 2:.1f}" y="{h - 10}" text-anchor="middle" font-size="12">x</text>\n')
+    out.append(f'  <text transform="translate(16,{mt + ph / 2:.1f}) rotate(-90)" text-anchor="middle" font-size="12">density / probability</text>\n')
+    out.append("</svg>\n")
+    return "".join(out)
+
+
+def likelihood_heights_svg() -> str:
+    w, h = 460, 240
+    ml, mr, mt, mb = 44, 24, 24, 42
+    pw, ph = w - ml - mr, h - mt - mb
+    x_min, x_max = -3.4, 3.4
+    mu, sigma = 0.25, 1.05
+
+    def pdf(x: float) -> float:
+        return (1.0 / (sigma * math.sqrt(2.0 * math.pi))) * math.exp(-0.5 * ((x - mu) / sigma) ** 2)
+
+    y_max = 0.44
+
+    def sx(x: float) -> float:
+        return ml + (x - x_min) / (x_max - x_min) * pw
+
+    def sy(y: float) -> float:
+        return mt + (1.0 - y / y_max) * ph
+
+    out = [_svg_open(w, h, "Gaussian density curve with seven data points joined by vertical lines showing likelihood heights")]
+    # Horizontal axis
+    y0 = sy(0.0)
+    out.append(f'  <line x1="{ml}" y1="{y0:.1f}" x2="{w - mr}" y2="{y0:.1f}" stroke="#444444" stroke-width="1.3"/>\n')
+
+    # Vertical lines and points for 7 illustrative data points
+    data = [-1.6, -0.9, -0.25, 0.2, 0.75, 1.4, 2.15]
+    for xi in data:
+        yi = pdf(xi)
+        out.append(f'  <line x1="{sx(xi):.1f}" y1="{y0:.1f}" x2="{sx(xi):.1f}" y2="{sy(yi):.1f}" stroke="#2563b0" stroke-width="1.2" stroke-dasharray="3 2"/>\n')
+
+    # Gaussian curve
+    pts = [f"{sx(x_min + (x_max - x_min) * i / 220):.2f},{sy(pdf(x_min + (x_max - x_min) * i / 220)):.2f}" for i in range(221)]
+    out.append(f'  <polyline fill="none" stroke="#c2410c" stroke-width="2.4" points="{" ".join(pts)}"/>\n')
+
+    # Data dots on axis and density dots on curve
+    for xi in data:
+        yi = pdf(xi)
+        out.append(f'  <circle cx="{sx(xi):.1f}" cy="{y0:.1f}" r="3.2" fill="#1a1a1a"/>\n')
+        out.append(f'  <circle cx="{sx(xi):.1f}" cy="{sy(yi):.1f}" r="3.2" fill="#2563b0"/>\n')
+
+    out.append(f'  <text x="{sx(mu + 1.35):.1f}" y="{sy(pdf(mu + 1.15)) - 6:.1f}" fill="#c2410c" font-weight="600">N(x | μ, σ²)</text>\n')
+    out.append(f'  <text x="{ml + pw / 2:.1f}" y="{h - 10}" text-anchor="middle" font-size="12">x  (illustrative data points; product of vertical heights = L(μ, σ²))</text>\n')
+    out.append("</svg>\n")
+    return "".join(out)
+
+
+def _die_avg_pmf(n: int) -> tuple[list[float], list[float]]:
+    # Exact discrete convolution of n fair 6-sided dice
+    counts = [1]
+    for _ in range(n):
+        nxt = [0] * (len(counts) + 5)
+        for i, c in enumerate(counts):
+            for face in range(6):
+                nxt[i + face] += c
+        counts = nxt
+    total = 6 ** n
+    xs = [(s + n) / n for s in range(len(counts))]
+    ps = [c / total for c in counts]
+    return xs, ps
+
+
+def die_averages_svg() -> str:
+    w, h = 460, 290
+    ml, mr, mt, mb = 50, 22, 22, 34
+    pw = w - ml - mr
+    ph = 92
+    gap = 46
+
+    out = [_svg_open(w, h, "Exact distribution of the average of n fair die rolls for n = 10 and n = 100")]
+    panels = [
+        (10, mt, 1.0, 6.0, "n = 10   (σ = 0.540)"),
+        (100, mt + ph + gap, 2.75, 4.25, "n = 100  (σ = 0.171)"),
+    ]
+    for n, y_top, x_min, x_max, title in panels:
+        xs, ps = _die_avg_pmf(n)
+        # Keep only values inside view window
+        pairs = [(x, p) for x, p in zip(xs, ps) if x_min <= x <= x_max]
+        p_max = max(p for _, p in pairs) * 1.12
+        y_base = y_top + ph
+
+        def sx(x: float) -> float:
+            return ml + (x - x_min) / (x_max - x_min) * pw
+
+        def sy(p: float) -> float:
+            return y_base - (p / p_max) * ph
+
+        out.append(f'  <text x="{ml + 4}" y="{y_top + 12}" font-size="11.5" font-weight="600" fill="#1a1a1a">{title}</text>\n')
+        out.append(f'  <line x1="{ml}" y1="{y_base}" x2="{w - mr}" y2="{y_base}" stroke="#444444" stroke-width="1.2"/>\n')
+
+        step_px = pw / max(1, len(pairs))
+        bar_w = max(1.2, step_px * 0.85)
+        for x, p in pairs:
+            bx = sx(x) - bar_w / 2
+            by = sy(p)
+            out.append(f'  <rect x="{bx:.2f}" y="{by:.2f}" width="{bar_w:.2f}" height="{max(0.0, y_base - by):.2f}" fill="#2563b0" opacity="0.88"/>\n')
+
+        # Mean marker at 3.5
+        out.append(f'  <line x1="{sx(3.5):.1f}" y1="{y_top + 16}" x2="{sx(3.5):.1f}" y2="{y_base}" stroke="#c2410c" stroke-width="1.1" stroke-dasharray="3 2"/>\n')
+
+        ticks = [1.0, 2.0, 3.0, 3.5, 4.0, 5.0, 6.0] if n == 10 else [2.75, 3.0, 3.25, 3.5, 3.75, 4.0, 4.25]
+        for tv in ticks:
+            tx = sx(tv)
+            out.append(f'  <text x="{tx:.1f}" y="{y_base + 14}" text-anchor="middle" font-size="10" fill="#444444">{tv:g}</text>\n')
+
+    out.append(f'  <text x="{ml + pw / 2:.1f}" y="{h - 8}" text-anchor="middle" font-size="11.5">Sample mean of n fair die rolls  (exact convolution)</text>\n')
+    out.append("</svg>\n")
+    return "".join(out)
+
+
 def main() -> None:
     targets = {
         FIG / "entropy" / "shannon-binary-entropy.svg": binary_entropy_svg(),
@@ -373,6 +690,12 @@ def main() -> None:
         FIG / "sampling" / "inverse-cdf.svg": inverse_cdf_svg(),
         FIG / "random-variables" / "relu-pushforward.svg": relu_pushforward_svg(),
         FIG / "gradients" / "finite-difference.svg": finite_difference_svg(),
+        FIG / "entropy" / "shannon-grouping.svg": shannon_grouping_svg(),
+        FIG / "expectation" / "grouping.svg": expectation_grouping_svg(),
+        FIG / "expectation" / "linearity-table.svg": linearity_table_svg(),
+        FIG / "random-variables" / "grinstead-square-uniform.svg": square_uniform_svg(),
+        FIG / "mle" / "bishop-likelihood-heights.svg": likelihood_heights_svg(),
+        FIG / "variance" / "grinstead-die-averages.svg": die_averages_svg(),
     }
     for path, content in targets.items():
         path.parent.mkdir(parents=True, exist_ok=True)

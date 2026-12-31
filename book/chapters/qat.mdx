@@ -29,7 +29,7 @@ We include the endpoints. This is the straight-through estimator ([Nagel et al.,
 In the computation graph, the forward pass goes through every quantiser and the backward pass goes around it.
 
 <figure>
-<img src="figures/qat/ste.webp" alt="A convolution layer with quantisers on its weights and activations. Black forward arrows pass through the quantisers and red backward arrows bypass them" />
+<img src="figures/qat/ste.svg" alt="A convolution layer with quantisers on its weights and activations. Black forward arrows pass through the quantisers and red backward arrows bypass them" />
 <figcaption>Compare the black and red paths at the two quantisers. $W$ is our latent $w$ and $\widehat W$ our $\hat w$. The activation $y$ is quantised to $\hat y$ by the same kind of map. From Nagel et al., <a href="https://arxiv.org/pdf/2106.08295">A White Paper on Neural Network Quantization, Figure 10</a>.</figcaption>
 </figure>
 
@@ -84,7 +84,7 @@ where $\gamma$ is the batch norm scale and $\sigma_B^2$ the batch variance of th
 Jacob et al. draw the two graphs side by side, and each quantiser node in training stands for a conversion that the integer kernel performs.
 
 <figure>
-<img src="figures/qat/simulated.webp" alt="An integer inference graph with uint8 and uint32 edges, and the training graph with inserted weight and activation quantisation nodes" />
+<img src="figures/qat/simulated.svg" alt="An integer inference graph with uint8 and uint32 edges, and the training graph with inserted weight and activation quantisation nodes" />
 <figcaption>Match the pink nodes in (b) to the narrow integer types on the edges of (a). Weights and activations are 8-bit, while the accumulator and biases are 32-bit. From Jacob et al., <a href="https://arxiv.org/pdf/1712.05877">Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference, Figure 1.1(a) and (b)</a>, stacked.</figcaption>
 </figure>
 

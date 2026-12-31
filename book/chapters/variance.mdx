@@ -98,7 +98,7 @@ Uncorrelatedness cannot be dropped. With $Y=-X$ the sum is identically zero, whi
 
 For averages of $n$ die rolls the standard deviation is $\sqrt{35/(12n)}$, which is 0.540 at $n=10$ and 0.171 at $n=100$.
 
-<figure><img src="figures/variance/grinstead-die-averages.webp" alt="Two histograms of the average of n die rolls; with n equal to 100 the histogram is much narrower than with n equal to 10." /><figcaption>The average of n die rolls, n = 10 above and 100 below. The two panels have different horizontal ranges; the standard deviation falls from 0.54 to 0.17. Grinstead and Snell, <a href="https://math.dartmouth.edu/~prob/prob/prob.pdf">Introduction to Probability</a>, Figure 6.7 (panels restacked), GNU Free Documentation License.</figcaption></figure>
+<figure><img src="figures/variance/grinstead-die-averages.svg" alt="Two exact probability histograms of the average of n fair die rolls; with n equal to 100 the distribution is much narrower than with n equal to 10." /><figcaption>Exact distribution of the average of n fair die rolls, n = 10 above and 100 below, computed by discrete convolution. The two panels have different horizontal ranges; the standard deviation falls from 0.540 to 0.171. Scripted plot after Grinstead and Snell, <a href="https://math.dartmouth.edu/~prob/prob/prob.pdf">Introduction to Probability</a>, Figure 6.7.</figcaption></figure>
 
 This is the source of the factor $1/B$ in <Link id="sgd">stochastic gradient descent</Link>. Fix the weights $w$, and let $X_b$ be the gradient of the loss on the $b$th of $B$ independent examples, with mean $\nabla f(w)$ and covariance matrix $\Sigma(w)$. Applying Corollary 2 to each coordinate, the batch gradient $g=\frac1B\sum_bX_b$ satisfies
 

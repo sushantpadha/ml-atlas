@@ -19,3 +19,5 @@ Where to look: the rank section, and the shared ledger, which lacks most of the 
 Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.
 
 Figure audit (#5, 2026-12-31): 5 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission). See `docs/figure-audit.md`.
+
+- Figure provenance (#5): replaced `sampled-softmax-bias.webp`, `unargmaxable.webp`, `relu-regions.webp`, `label-smoothing.webp`, and `neural-collapse.webp` with original schematic SVGs.

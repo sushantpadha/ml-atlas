@@ -20,6 +20,8 @@ TinyCLIP's one-epoch ablation leaves open the result for training the same learn
 
 Strict review (issue #9, 2026-12-30): the ReLU example, the lottery experiment and its figure repeated magnitude and lottery, and are now links. Closed a gap in the equation numbers, corrected the year of Murphy (2022) and gave the three open questions answers.
 
+Figure permissions update (issue #5, Part 5): replaced `units-removed.webp` -> `units-removed.svg` (Original schematic adapted from Han et al. (2015), Figure 3.) No third-party artwork remains for these figures.
+
 - Replaced `figures/structured/heads.webp` with original qualitative SVG `figures/structured/heads.svg` (Michel et al. 2019 Fig. 3 with reported 20% NMT / 40% BERT thresholds; no extracted series fabricated).
 - Replaced `figures/structured/tinyclip-kept.webp` with original SVG `figures/structured/tinyclip-kept.svg` plotting Wu et al. (2023) supplement Table 9 summary averages (image: 537, 9.3, 2044.7; text: 508, 5.0, 749.4; no per-block counts fabricated).
 - Replaced `figures/structured/obd-magnitude.webp` with original qualitative SVG `figures/structured/obd-magnitude.svg` (LeCun, Denker & Solla 1989 Fig. 1a; 2,578 weights, ~800 predicted before divergence; no extracted MSE values fabricated).

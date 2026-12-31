@@ -17,4 +17,6 @@ Second opinion (Astra, 2026-12-29), checked and corrected: biases of units witho
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the history from 1989 and a question on normalisation gains. Status moved from done to reviewed, because the sign-off covered the old text.
 
+Figure permissions update (issue #5, Part 5): replaced `synapses.webp` -> `synapses.svg` (Original schematic adapted from Han et al., Figure 3.) No third-party artwork remains for these figures.
+
 - Replaced `figures/magnitude/weights.webp` with original qualitative SVG `figures/magnitude/weights.svg` (Han et al. 2015 Fig. 7; no raw counts fabricated).

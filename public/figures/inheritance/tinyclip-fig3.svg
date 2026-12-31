@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 175" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#1a1a1a">
+  <rect width="460" height="175" fill="#fff"/>
+  <text x="108" y="20" text-anchor="middle" font-weight="600">Teacher tower + masks</text>
+  <rect x="28" y="34" width="160" height="110" rx="5" fill="#f1f5f9" stroke="#475569"/>
+  <text x="38" y="54" font-size="9.5">Embeddings</text>
+  <g><rect x="104" y="44" width="14" height="12" fill="#2563b0"/><rect x="120" y="44" width="14" height="12" fill="#e2e8f0"/><rect x="136" y="44" width="14" height="12" fill="#2563b0"/><rect x="152" y="44" width="14" height="12" fill="#2563b0"/></g>
+  <text x="38" y="86" font-size="9.5">Attn heads</text>
+  <g><rect x="104" y="76" width="14" height="12" fill="#2563b0"/><rect x="120" y="76" width="14" height="12" fill="#2563b0"/><rect x="136" y="76" width="14" height="12" fill="#e2e8f0"/><rect x="152" y="76" width="14" height="12" fill="#e2e8f0"/></g>
+  <text x="38" y="118" font-size="9.5">FFN channels</text>
+  <g><rect x="104" y="108" width="14" height="12" fill="#e2e8f0"/><rect x="120" y="108" width="14" height="12" fill="#2563b0"/><rect x="136" y="108" width="14" height="12" fill="#e2e8f0"/><rect x="152" y="108" width="14" height="12" fill="#2563b0"/></g>
+
+  <line x1="202" y1="89" x2="256" y2="89" stroke="#2563b0" stroke-width="1.6"/>
+  <polygon points="256,89 249,85 249,93" fill="#2563b0"/>
+  <text x="229" y="80" text-anchor="middle" font-size="9" fill="#2563b0">inherit</text>
+
+  <text x="352" y="20" text-anchor="middle" font-weight="600">Smaller student</text>
+  <rect x="274" y="42" width="156" height="94" rx="5" fill="#dbeafe" stroke="#2563b0"/>
+  <text x="352" y="64" text-anchor="middle" font-size="9.5">Kept embedding dims</text>
+  <text x="352" y="92" text-anchor="middle" font-size="9.5">Kept attention heads</text>
+  <text x="352" y="120" text-anchor="middle" font-size="9.5">Kept FFN channels</text>
+  <text x="230" y="164" text-anchor="middle" font-size="9.5" fill="#475569">Dark = kept (mask 1), light = removed (mask 0). Schematic from Wu et al. (2023), Fig. 3.</text>
+</svg>

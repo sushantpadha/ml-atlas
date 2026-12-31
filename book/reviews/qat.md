@@ -14,3 +14,5 @@ Source figures:
 - `simulated.webp`: Jacob et al., Figure 1.1(a,b), https://arxiv.org/abs/1712.05877. arXiv non-exclusive distribution licence (http://arxiv.org/licenses/nonexclusive-distrib/1.0/).
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the origin of the straight-through estimator (Bengio et al., 2013, section 4). Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure permissions update (issue #5, Part 5): replaced `ste.webp` -> `ste.svg` (Original schematic adapted from Nagel et al. (2021), Figure 10.); `simulated.webp` -> `simulated.svg` (Original schematic adapted from Jacob et al. (2017), Figure 1.1.) No third-party artwork remains for these figures.

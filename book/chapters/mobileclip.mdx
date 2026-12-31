@@ -19,7 +19,7 @@ For each image the dataset stores $m$ augmentation parameter sets $a$ (crop box,
 The pipeline runs once from left to right, and training later reads only what reaches storage.
 
 <figure>
-<img src="figures/mobileclip/reinforced.webp" alt="An image and caption pass through augmentation and a caption generator, then through ensembles of image and text encoders, and the embeddings are stored with the data" />
+<img src="figures/mobileclip/reinforced.svg" alt="An image and caption pass through augmentation and a caption generator, then through ensembles of image and text encoders, and the embeddings are stored with the data" />
 <figcaption>Follow each input from (a) into the teachers in (b) and the stored tuple in (c). Red marks what reinforcement adds to the pair. Their $a^{(i,j)}$ is our parameter set $a$ for view $j$ of image $i$. From Vasu et al., <a href="https://arxiv.org/pdf/2311.17049">MobileCLIP, Figure 3</a>, split after panel (a) and stacked.</figcaption>
 </figure>
 

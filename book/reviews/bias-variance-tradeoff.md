@@ -13,3 +13,5 @@ Unverified (minor): The random forest remark has no source. Figure licence unche
 Where to look: `split`, the new figure at 390 px (no browser check, no build). `book/exercises/bias-variance-tradeoff.yaml` still says "crews" and "soundings".
 
 Strict review for issue #9 (2026-12-30): read in full. The hidden questions now have their own "Check yourself" section. No claims changed.
+
+- Figure provenance (#5): replaced `generalisation/bias-variance.webp` with an original computed ridge bias-variance SVG.

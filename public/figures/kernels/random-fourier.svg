@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 178" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#555"/></marker></defs><rect width="410" height="178" fill="#fff"/>
+    <g transform="translate(24, 18)">
+      <rect x="0" y="0" width="150" height="128" fill="#fafbfc" stroke="#d1d5db"/>
+      <text x="75" y="146" text-anchor="middle" font-size="10.5" fill="#555">1. Project x onto random ω</text>
+      <line x1="16" y1="108" x2="136" y2="22" stroke="#2563b0" stroke-width="1.8"/>
+      <text x="128" y="18" font-size="11" fill="#2563b0" font-weight="600">ω</text>
+      <circle cx="48" cy="48" r="3.5" fill="#c2571a"/>
+      <line x1="48" y1="48" x2="66" y2="72" stroke="#6b7280" stroke-dasharray="3 2"/>
+      <circle cx="66" cy="72" r="3" fill="#2563b0"/>
+      <circle cx="96" cy="84" r="3.5" fill="#1f7a68"/>
+      <line x1="96" y1="84" x2="86" y2="58" stroke="#6b7280" stroke-dasharray="3 2"/>
+      <circle cx="86" cy="58" r="3" fill="#2563b0"/>
+      <text x="12" y="18" font-size="11" fill="#555">ℝᵈ</text>
+    </g>
+    <path d="M186 82 L222 82" stroke="#555" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="204" y="74" text-anchor="middle" font-size="9.5" fill="#555">wrap</text>
+    <g transform="translate(236, 18)">
+      <rect x="0" y="0" width="150" height="128" fill="#fafbfc" stroke="#d1d5db"/>
+      <text x="75" y="146" text-anchor="middle" font-size="10.5" fill="#555">2. Map to unit circle (cos, sin)</text>
+      <circle cx="75" cy="64" r="42" fill="none" stroke="#2563b0" stroke-width="1.8"/>
+      <line x1="25" y1="64" x2="125" y2="64" stroke="#d1d5db" stroke-width="1"/>
+      <line x1="75" y1="14" x2="75" y2="114" stroke="#d1d5db" stroke-width="1"/>
+      <circle cx="105" cy="34" r="4" fill="#c2571a"/>
+      <circle cx="48" cy="32" r="4" fill="#1f7a68"/>
+      <text x="112" y="32" font-size="9.5" fill="#c2571a">φ(x)</text>
+      <text x="24" y="28" font-size="9.5" fill="#1f7a68">φ(x')</text>
+    </g>
+    </svg>

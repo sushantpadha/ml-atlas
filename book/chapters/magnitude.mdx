@@ -7,7 +7,7 @@ Suppose a trained network must fit in a tenth of the memory and you cannot desig
 In a network diagram, each zeroed weight removes one connection, and a unit left with no outputs can then be removed as well. So can a unit left with no inputs, once the constant it may still produce from its bias has been added to the next layer's biases.
 
 <figure>
-<img src="figures/magnitude/synapses.webp" alt="A small dense network before pruning and the same network after, with most connections gone and two neurons removed" />
+<img src="figures/magnitude/synapses.svg" alt="A small dense network before pruning and the same network after, with most connections gone and two neurons removed" />
 <figcaption>Compare the arrows, then count the circles. Each arrow, a synapse, is one of our weights, and each circle is a unit. A unit goes only when nothing flows into it or out of it (section 3.5). From Han, Pool, Tran and Dally, <a href="https://arxiv.org/pdf/1506.02626">Learning both Weights and Connections for Efficient Neural Networks, Figure 3</a>.</figcaption>
 </figure>
 

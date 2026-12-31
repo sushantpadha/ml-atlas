@@ -13,3 +13,5 @@ Source figure: `fig1-attention.webp`, Figure 1, panels stacked, from https://arx
 Second opinion (Astra, 2026-12-29), checked and corrected: equal grids also need matching strides and offsets.
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the other channel statistics the paper considers (section 3.1) and a question on one dominant token. Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure permissions update (issue #5, Part 5): replaced `fig1-attention.webp` -> `fig1-attention.svg` (Original schematic adapted from Zagoruyko and Komodakis (2016), Figure 1.) No third-party artwork remains for these figures.

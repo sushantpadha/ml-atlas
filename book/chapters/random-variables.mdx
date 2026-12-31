@@ -145,7 +145,7 @@ The factor $\lvert h'\rvert$ is what conservation of probability requires: the m
 
 As an illustration, let $U$ be uniform on $[0,1]$ and $X=U^2$. For $x\in[0,1]$ we have $F_X(x)=P(U\le\sqrt x)=\sqrt x$, so $f_X(x)=1/(2\sqrt x)$ on $(0,1]$. The density is unbounded near zero and still integrates to one.
 
-<figure><img src="figures/random-variables/grinstead-square-uniform.webp" alt="The density of the square of a uniform number falls steeply from large values near zero to one half at one, while the CDF rises continuously as a square root from zero to one." /><figcaption>The density is unbounded near zero while the CDF stays continuous. The thick segments on the axis show the zero density outside the unit interval. Grinstead and Snell, <a href="https://math.dartmouth.edu/~prob/prob/prob.pdf">Introduction to Probability</a>, Figure 2.13, GNU Free Documentation License.</figcaption></figure>
+<figure><img src="figures/random-variables/grinstead-square-uniform.svg" alt="The density of the square of a uniform number falls steeply from large values near zero to one half at one, while the CDF rises continuously as a square root from zero to one." /><figcaption>The density is unbounded near zero while the CDF stays continuous. The thick segments on the axis show the zero density outside the unit interval. Scripted plot after Grinstead and Snell, <a href="https://math.dartmouth.edu/~prob/prob/prob.pdf">Introduction to Probability</a>, Figure 2.13.</figcaption></figure>
 
 If $g$ is not monotone, the inequality has more than one piece. For $Y=X^2$ with $X$ having a density and $y\gt0$, $F_Y(y)=F_X(\sqrt y)-F_X(-\sqrt y)$, and differentiating where allowed gives $f_Y(y)=[f_X(\sqrt y)+f_X(-\sqrt y)]/(2\sqrt y)$: the two inputs that reach $y$ each contribute.
 

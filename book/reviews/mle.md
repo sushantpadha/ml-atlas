@@ -36,3 +36,5 @@ Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claim
 Figure audit (#5, 2026-12-31): 5 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 1 unreferenced `.webp` file(s) in `public/figures/mle/` (`bishop-variance-bias.webp`). See `docs/figure-audit.md`.
 
 Figure audit update (#5, Batch 2): replaced `mle/bishop-likelihood-heights.webp` with original scripted plot `bishop-likelihood-heights.svg` (`checks/figures_part0.py`, illustrative data points).
+
+Figure audit update (#5, Batch 3): replaced `mle/fisher-equal-information.webp` (exact Cauchy(0,1) vs Normal(0,2) densities) and `mle/bishop-mixture-singularity.webp` (illustrative two-Gaussian mixture singularity) with original scripted SVGs (`checks/figures_part0.py`).

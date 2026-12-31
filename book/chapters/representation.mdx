@@ -67,8 +67,8 @@ Which layer should we probe? SimCLR trains its loss on $z$ and discards $g$ afte
 The next figure changes only the head used in training and always probes $h$. A nonlinear head stays above a linear one at every width of $z$ from 32 to 2048, and at 2048 both are about 10 points or more above training with no head, which is the case $z=h$.
 
 <figure>
-<img src="figures/representation/simclr-fig8-heads.webp" alt="Bar chart of ImageNet top-1 by projection output width: nonlinear heads above linear heads, and no head far below at width 2048" />
-<figcaption>Compare colours at width 2048, the only width that has all three bars. The height is the accuracy of a linear probe on $h$, and the horizontal axis is the width of $z$. From Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 8</a>.</figcaption>
+<img src="figures/representation/simclr-fig8-heads.svg" alt="Bar chart of ImageNet top-1 by projection output width: nonlinear heads above linear heads, and no head far below at width 2048" />
+<figcaption>Compare colours at width 2048, the only width that has all three bars. The height is the accuracy of a linear probe on $h$, and the horizontal axis is the width of $z$. Original schematic after Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 8</a> (relative ordering only, not exact bars).</figcaption>
 </figure>
 
 </Section>

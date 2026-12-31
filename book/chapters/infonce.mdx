@@ -5,8 +5,8 @@ A paired observation supplies its own classification problem. Given the first me
 What should a speech model predict about the next tenth of a second? Predicting the waveform sample by sample rewards the model for getting details of the sound right that a recogniser may have little use for. Yet the speech so far does tell us something about which sounds are likely to follow. [Van den Oord, Li and Vinyals (2018)](https://arxiv.org/pdf/1807.03748v1) proposed to test that knowledge by asking the model to distinguish the observed continuation from alternatives. A successful model must have found some dependence between past and future. What kind of dependence it finds will concern us throughout this chapter.
 
 <figure>
-<img src="figures/infonce/prediction.webp" alt="An encoder maps successive speech segments to vectors. A recurrent model combines past vectors and scores future ones at several horizons." />
-<figcaption>Follow the dotted predictions out of the last red context. Each horizon gives a separate comparison. Van den Oord, Li and Vinyals, [Representation Learning with Contrastive Predictive Coding](https://arxiv.org/pdf/1807.03748#page=2), fig. 1, p. 2.</figcaption>
+<img src="figures/infonce/prediction.svg" alt="An encoder maps successive speech segments to vectors. A recurrent model combines past vectors and scores future ones at several horizons." />
+<figcaption>Follow the dotted predictions out of the last red context. Each horizon gives a separate comparison. Original schematic after van den Oord, Li and Vinyals, [Representation Learning with Contrastive Predictive Coding](https://arxiv.org/pdf/1807.03748#page=2), fig. 1, p. 2.</figcaption>
 </figure>
 
 In contrastive predictive coding, or CPC, an encoder maps the observation at time $t$ to $z_t$. An autoregressive model summarises the observations through $t$ in a context vector $c_t$. At horizon $k$ the score of a possible future vector $z$ is $z^\top W_k c_t$. The authors use a separate matrix $W_k$ for each horizon. This makes sense even if the encoder is excellent. A feature that helps predict the next sound may have little to say about speech a second later.
@@ -219,8 +219,8 @@ See <Link id="noise" /> for corrected negative sampling and multiple positives, 
 If early frames make the very next sound easy to identify, a model may win by exploiting local continuity. Predicting further ahead should put that strategy under greater pressure. The CPC authors measured two different quantities on LibriSpeech. The first is how often the model picks the observed future in the contrastive task. The second is how accurately a linear classifier on frozen features recognises a phone, a unit of speech sound.
 
 <figure>
-<img src="figures/infonce/horizon.webp" alt="The fraction of correctly identified futures falls steeply over the first few steps and more slowly out to step twenty." />
-<figcaption>The horizontal axis counts steps of 10 milliseconds. The vertical axis measures success on the position task. Van den Oord, Li and Vinyals, [Representation Learning with Contrastive Predictive Coding](https://arxiv.org/pdf/1807.03748#page=5), fig. 3, p. 5.</figcaption>
+<img src="figures/infonce/horizon.svg" alt="The fraction of correctly identified futures falls steeply over the first few steps and more slowly out to step twenty." />
+<figcaption>The horizontal axis counts steps of 10 milliseconds. The vertical axis measures success on the position task. Original schematic after van den Oord, Li and Vinyals, [Representation Learning with Contrastive Predictive Coding](https://arxiv.org/pdf/1807.03748#page=5), fig. 3, p. 5 (qualitative shape only).</figcaption>
 </figure>
 
 Contrastive accuracy falls as the horizon increases. Yet in [table 2 of the same paper](https://arxiv.org/pdf/1807.03748#page=5), training to predict two future steps gave 28.5% phone accuracy, eight gave 63.6%, twelve gave 64.6% and sixteen gave 63.8%. Adding harder predictions helped over part of this range. The model trained on twelve steps also predicts the earlier ones, so these results do not isolate an effect of predicting just the twelfth step.

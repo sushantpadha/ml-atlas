@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="460" height="220" fill="#fff"/>
+  <text x="230" y="20" text-anchor="middle" font-size="12.5" font-weight="600">Projection head type and output width (schematic)</text>
+
+  <!-- Axes -->
+  <line x1="62" y1="162" x2="412" y2="162" stroke="#1a1a1a" stroke-width="1.2"/>
+  <line x1="62" y1="162" x2="62" y2="38" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="237" y="180" text-anchor="middle" font-size="10" fill="#475569">Projection output width z (schematic)</text>
+  <text x="22" y="100" text-anchor="middle" font-size="10" fill="#475569" transform="rotate(-90 22 100)">Linear probe on h</text>
+
+  <!-- Groups: small, medium, 2048 -->
+  <!-- Width 32 -->
+  <rect x="86" y="76" width="22" height="86" fill="#2563b0" rx="2"/>
+  <rect x="112" y="96" width="22" height="66" fill="#64748b" rx="2"/>
+  <text x="110" y="172" text-anchor="middle" font-size="9" fill="#475569">narrow</text>
+
+  <!-- Width 128 -->
+  <rect x="190" y="66" width="22" height="96" fill="#2563b0" rx="2"/>
+  <rect x="216" y="88" width="22" height="74" fill="#64748b" rx="2"/>
+  <text x="214" y="172" text-anchor="middle" font-size="9" fill="#475569">medium</text>
+
+  <!-- Width 2048 (all 3 bars) -->
+  <rect x="298" y="60" width="22" height="102" fill="#2563b0" rx="2"/>
+  <rect x="324" y="86" width="22" height="76" fill="#64748b" rx="2"/>
+  <rect x="350" y="114" width="22" height="48" fill="#cbd5e1" stroke="#64748b" stroke-width="0.8" rx="2"/>
+  <text x="335" y="172" text-anchor="middle" font-size="9" font-weight="600" fill="#1a1a1a">2048</text>
+
+  <!-- Legend -->
+  <rect x="108" y="34" width="10" height="10" fill="#2563b0" rx="1"/>
+  <text x="122" y="43" font-size="9.5" fill="#1a1a1a">Nonlinear head</text>
+  <rect x="210" y="34" width="10" height="10" fill="#64748b" rx="1"/>
+  <text x="224" y="43" font-size="9.5" fill="#1a1a1a">Linear head</text>
+  <rect x="296" y="34" width="10" height="10" fill="#cbd5e1" stroke="#64748b" stroke-width="0.8" rx="1"/>
+  <text x="310" y="43" font-size="9.5" fill="#1a1a1a">No head</text>
+
+  <text x="230" y="206" text-anchor="middle" font-size="10" fill="#475569">Original schematic after Chen et al. (2020), SimCLR Figure 8: relative ordering only, not exact bars.</text>
+</svg>

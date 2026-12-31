@@ -82,8 +82,8 @@ With $K=4096$ on ImageNet, linear probe accuracy was 55.2% at $m=0.9$, 57.8% at 
 [He et al. (2020), figure 3](https://arxiv.org/pdf/1911.05722#page=5) varied the number of negatives in three ways of supplying them, and scored the features of a ResNet-50 by linear classification on ImageNet, with top-1 accuracy. An end-to-end method takes its negatives from the current batch. A memory bank stores a representation of every training image and samples from the store. MoCo keeps a queue of recent keys.
 
 <figure>
-<img src="figures/infonce/moco-negatives.webp" alt="Accuracy rises with the number of negatives and flattens." />
-<figcaption>Compare the slopes at small and large numbers of negatives, which the authors call $K$. He et al., [Momentum Contrast](https://arxiv.org/pdf/1911.05722#page=5), fig. 3, p. 5.</figcaption>
+<img src="figures/infonce/moco-negatives.svg" alt="Accuracy rises with the number of negatives and flattens." />
+<figcaption>Compare the slopes at small and large numbers of negatives, which the authors call $K$. Original schematic after He et al., [Momentum Contrast](https://arxiv.org/pdf/1911.05722#page=5), fig. 3, p. 5 (qualitative saturation trend only).</figcaption>
 </figure>
 
 MoCo reached 54.7% with 256 negatives, 57.5% with 1,024, 59.0% with 4,096, 60.4% with 16,384 and 60.6% with 65,536. The first fourfold increase bought 2.8 points and the last 0.2, although each raises the [InfoNCE ceiling](#/infonce/length) by about $\log4$. How the negatives are produced mattered too. At 1,024 the memory bank scored 54.1% against MoCo's 57.5%, a larger difference than MoCo gained between 4,096 and 65,536. The end-to-end method scored 57.3% there (its runs have one negative fewer than the label says). It stayed within 0.3 points of MoCo up to 1,024, the largest batch the authors' hardware held, so nothing is known about live keys beyond that size.

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="460" height="220" fill="#fff"/>
+  <text x="230" y="20" text-anchor="middle" font-size="12.5" font-weight="600">Negative gradient share vs similarity score and temperature</text>
+
+  <!-- Axes -->
+  <line x1="62" y1="168" x2="412" y2="168" stroke="#1a1a1a" stroke-width="1.2"/>
+  <line x1="62" y1="168" x2="62" y2="36" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="237" y="185" text-anchor="middle" font-size="10" fill="#475569">Negative cosine score (decreases left → right: +1 down to −1)</text>
+  <text x="22" y="102" text-anchor="middle" font-size="10" fill="#475569" transform="rotate(-90 22 102)">Gradient share r_j</text>
+
+  <!-- Low temperature (tau = 0.07): steep spike at left -->
+  <path d="M72 38 Q86 138 145 162 L408 166" fill="none" stroke="#2563b0" stroke-width="2.2"/>
+  <text x="108" y="64" font-size="9.5" font-weight="600" fill="#2563b0">τ = 0.07</text>
+
+  <!-- Medium temperature (tau = 0.2) -->
+  <path d="M68 92 Q120 144 210 160 L408 165" fill="none" stroke="#475569" stroke-width="2"/>
+  <text x="138" y="122" font-size="9.5" fill="#475569">τ = 0.2</text>
+
+  <!-- High temperature (tau = 1.0): nearly flat -->
+  <path d="M64 148 Q180 156 408 162" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="330" y="148" font-size="9.5" fill="#64748b">τ = 1.0 (nearly uniform)</text>
+
+  <!-- Left edge annotation -->
+  <text x="72" y="179" text-anchor="middle" font-size="8.5" fill="#475569">+1</text>
+  <text x="237" y="179" text-anchor="middle" font-size="8.5" fill="#475569">0</text>
+  <text x="405" y="179" text-anchor="middle" font-size="8.5" fill="#475569">−1</text>
+
+  <text x="230" y="206" text-anchor="middle" font-size="10" fill="#475569">Original schematic after Wang and Liu (2021), Figure 3: qualitative temperature effect only.</text>
+</svg>

@@ -15,3 +15,5 @@ Figures. arXiv licence means the non-exclusive distribution licence; no reuse li
 `checks/infonce.py` checks the Bayes posterior, loss bound, convexity step, Gaussian ratio variance, quoted arithmetic, debiasing identity and E[r] ≥ e^I.
 
 Strict review (issue #9, 2026-12-30): added a core statement with its sampling condition and replaced four loose titles. No change to the argument.
+
+Figure provenance (issue #5, Part 4 batch 2, 2026-12-31): Replaced `infonce/prediction.webp` and `infonce/horizon.webp` with original schematic SVGs; old `.webp` files moved to Trash.

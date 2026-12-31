@@ -9,8 +9,8 @@ Cropping can pair a detail with the whole object or two neighbouring parts of a 
 The panels below show what one view can look like after these operations.
 
 <figure>
-<img src="figures/simclr/simclr-fig4-augmentations.webp" alt="One photograph of a dog, then cropped, flipped, turned grey, colour shifted and blurred" />
-<figcaption>Ask what each panel shares with the original. These are six of the ten panels, rearranged, and each shows one operator alone. From Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 4</a>; original photograph by Von.grzanka, CC BY.</figcaption>
+<img src="figures/simclr/simclr-fig4-augmentations.svg" alt="One photograph of a dog, then cropped, flipped, turned grey, colour shifted and blurred" />
+<figcaption>Ask what each panel shares with the original. These are six of the ten panels, rearranged, and each shows one operator alone. Original schematic after Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 4</a>.</figcaption>
 </figure>
 
 The paper tested this on ImageNet with the linear probe of <Link id="representation" />. In a setup that crops both views and applies the tested transforms to one branch only, crop alone scored 33.1% and colour distortion alone 18.8%, while crop followed by colour scored 56.3% ([Figure 5](https://arxiv.org/pdf/2002.05709)). The authors' histogram plot shows why they suspect the shortcut ([Figure 6](https://arxiv.org/pdf/2002.05709)). Increasing colour distortion strength from 1/8 to 1 without blur raised the probe from 59.6% to 63.2% for SimCLR and lowered it from 77.0% to 75.7% for the supervised ResNet-50 ([Table 1](https://arxiv.org/pdf/2002.05709)).
@@ -18,8 +18,8 @@ The paper tested this on ImageNet with the linear probe of <Link id="representat
 In the histograms below, crops of one image look alike until colour distortion is applied, after which a histogram says much less about which image a crop came from.
 
 <figure>
-<img src="figures/simclr/simclr-fig6-histograms.webp" alt="Two rows of pixel intensity histograms, similar within a row without colour distortion and varied with it" />
-<figcaption>Read along a row, which holds crops of one image, first on the left and then on the right. The two rows are two images, and all axes share one range. From Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 6</a>.</figcaption>
+<img src="figures/simclr/simclr-fig6-histograms.svg" alt="Two rows of pixel intensity histograms, similar within a row without colour distortion and varied with it" />
+<figcaption>Read along a row, which holds crops of one image, first on the left and then on the right. The two rows are two images, and all axes share one range. Original schematic after Chen et al., <a href="https://arxiv.org/pdf/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations, Figure 6</a> (qualitative shapes only).</figcaption>
 </figure>
 
 The authors note that almost all components of the framework had appeared in earlier work and attribute its results to their combination ([section 7](https://arxiv.org/pdf/2002.05709)).

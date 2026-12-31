@@ -11,3 +11,5 @@ Final edit: unslop and technical-writing passes done.
 Checks: `checks/zero-shot.py` verifies the worked example, the linear head equivalence and the class addition. `npm run check` passes. CIFAR is left to A1.
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure provenance (issue #5, Part 4 batch 2, 2026-12-31): Replaced `zero-shot/clip-fig1-zero-shot.webp`, `clip/clip-fig13-shift.webp`, and `clip/fang-fig1-robustness.webp` with original schematic SVGs; old `.webp` files moved to Trash. Retained verified CC BY 4.0 figures `clip/udandarao-fig2-frequency.webp` (arXiv:2404.04125) and `clip/cherti-fig1-compute.webp` (arXiv:2212.07143).

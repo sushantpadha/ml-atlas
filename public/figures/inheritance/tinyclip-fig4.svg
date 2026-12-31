@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 205" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#1a1a1a">
+  <rect width="460" height="205" fill="#fff"/>
+  <text x="230" y="18" text-anchor="middle" font-size="11.5" font-weight="600">Single-layer removal sensitivity: image vs text towers (qualitative)</text>
+  <line x1="60" y1="150" x2="410" y2="150" stroke="#1a1a1a" stroke-width="1"/>
+  <line x1="60" y1="40" x2="60" y2="150" stroke="#1a1a1a" stroke-width="1"/>
+  <text x="52" y="153" text-anchor="end" font-size="8.5" fill="#475569">0.0</text>
+  <text x="52" y="54" text-anchor="end" font-size="8.5" fill="#475569">0.6</text>
+  <text x="235" y="169" text-anchor="middle" font-size="9" fill="#475569">Layer index removed (1 → 12)</text>
+  <text x="22" y="95" text-anchor="middle" font-size="9" fill="#475569" transform="rotate(-90 22 95)">Zero-shot top-1</text>
+  <!-- Text tower stays near 0.6 after layer 1 -->
+  <path d="M 75 144 L 105 56 L 395 54" fill="none" stroke="#15803d" stroke-width="2" stroke-dasharray="5 3"/>
+  <!-- Image tower drops unevenly between 0 and 0.5 -->
+  <path d="M 75 148 L 105 110 L 135 128 L 165 86 L 195 104 L 225 78 L 255 98 L 285 74 L 315 92 L 345 80 L 375 102 L 395 94" fill="none" stroke="#2563b0" stroke-width="2.2"/>
+  <text x="405" y="47" text-anchor="end" font-size="9" fill="#15803d">-- text tower (~0.6 after layer 1)</text>
+  <text x="405" y="61" text-anchor="end" font-size="9" fill="#2563b0">— image tower (uneven, 0–0.5)</text>
+  <text x="230" y="186" text-anchor="middle" font-size="8.5" fill="#64748b">Qualitative schematic of Wu et al. (2023) Fig. 4 (OpenCLIP ViT-B/32).</text>
+  <text x="230" y="198" text-anchor="middle" font-size="8.5" fill="#64748b">Table 11 anchors: 8/12 text → 24.0%, 8/12 image → 0.0% before training.</text>
+</svg>

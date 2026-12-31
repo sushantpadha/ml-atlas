@@ -32,7 +32,7 @@ The paper measures speed by the iteration at which validation loss is lowest, an
 On LeNet, the authors report that at $21\%$ of weights remaining, the original values reach minimum validation loss $2.51$ times faster than fresh ones and are half a percentage point more accurate ([section 2, Figure 3 and the random reinitialisation paragraph](https://arxiv.org/pdf/1803.03635)). The reset networks keep the original accuracy down to $2.9\%$ of the weights, and the reinitialised ones only down to $21.1\%$. A mask therefore does not carry the whole effect. For this setup, mask and starting values work together.
 
 <figure>
-<img src="figures/lottery/tickets.webp" alt="Early stopping iteration and test accuracy against percent of weights remaining. Iteratively found winning tickets learn earlier and stay accurate at smaller sizes than reinitialised ones" />
+<img src="figures/lottery/tickets.svg" alt="Early stopping iteration and test accuracy against percent of weights remaining. Iteratively found winning tickets learn earlier and stay accurate at smaller sizes than reinitialised ones" />
 <figcaption>Compare blue with orange, moving right toward fewer weights. These are our $m\odot w_0$ and $m\odot w_0'$ arms under iterative pruning. Green and red repeat the comparison for masks found in a single round. Bars span the trials. From Frankle and Carbin, <a href="https://arxiv.org/pdf/1803.03635">The Lottery Ticket Hypothesis, Figure 4(a)</a>, first two panels, stacked.</figcaption>
 </figure>
 

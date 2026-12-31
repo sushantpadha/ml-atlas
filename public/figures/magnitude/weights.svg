@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#1a1a1a">
+  <rect width="460" height="220" fill="#fff"/>
+  <text x="230" y="18" text-anchor="middle" font-size="11.5" font-weight="600">Weight distribution before pruning vs after prune &amp; retrain</text>
+  <!-- Top panel: before pruning -->
+  <text x="230" y="38" text-anchor="middle" font-size="9.5" fill="#475569">Before pruning (unimodal peak near zero)</text>
+  <line x1="60" y1="98" x2="400" y2="98" stroke="#1a1a1a" stroke-width="1"/>
+  <line x1="230" y1="46" x2="230" y2="98" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+  <path d="M 80 98 Q 160 98 195 88 Q 218 76 230 48 Q 242 76 265 88 Q 300 98 380 98 Z" fill="#93c5fd" stroke="#2563b0" stroke-width="1.5"/>
+  <text x="230" y="110" text-anchor="middle" font-size="8.5" fill="#475569">wᵢ = 0</text>
+  <!-- Bottom panel: after pruning and retraining -->
+  <text x="230" y="130" text-anchor="middle" font-size="9.5" fill="#475569">After pruning &amp; retraining (bimodal; zero gap, 10× smaller count scale)</text>
+  <line x1="60" y1="190" x2="400" y2="190" stroke="#1a1a1a" stroke-width="1"/>
+  <line x1="230" y1="138" x2="230" y2="190" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+  <path d="M 80 190 Q 130 188 158 152 Q 180 180 205 189 L 205 190 Z" fill="#86efac" stroke="#15803d" stroke-width="1.5"/>
+  <path d="M 255 190 L 255 189 Q 280 180 302 152 Q 330 188 380 190 Z" fill="#86efac" stroke="#15803d" stroke-width="1.5"/>
+  <text x="230" y="202" text-anchor="middle" font-size="8.5" fill="#475569">wᵢ = 0 (pruned band)</text>
+  <text x="230" y="214" text-anchor="middle" font-size="8.5" fill="#64748b">Qualitative schematic of Han et al. (2015) Fig. 7 — not raw histogram counts.</text>
+</svg>

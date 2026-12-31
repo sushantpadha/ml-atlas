@@ -7,3 +7,8 @@ Fixed the scope of the permutation, causal prefix, patch shuffle, and swap-test 
 See the shuffle, waves and limits sections in book/chapters/positions.mdx.
 
 Strict review for issue #9: Rewritten. Added the evidence of Haviv et al. on models without position encodings and the one-layer causal claim. The full survey planned in the source pack is still to be written.
+
+## Figures (issue #5, Part 3)
+
+Removed 6 unreferenced `.webp` assets after confirming no live use in `book/chapters/` or `src/`:
+`alibi-bias.webp`, `alibi-extrapolation.webp`, `interpolation.webp`, `nope-probe.webp`, `rope-bound.webp`, `tasks.webp`.

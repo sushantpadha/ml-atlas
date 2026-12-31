@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 210" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <rect width="380" height="210" fill="#fff"/>
+  <text x="190" y="20" text-anchor="middle" font-size="12" font-weight="600">MLP as key-value memory</text>
+  <!-- Input x -->
+  <rect x="20" y="88" width="52" height="36" rx="4" fill="#e8e8e4" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="46" y="110" text-anchor="middle" font-weight="600">x</text>
+  <line x1="72" y1="106" x2="104" y2="106" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+  <!-- Keys W1 -->
+  <rect x="106" y="56" width="70" height="100" rx="5" fill="#fde3c2" stroke="#c2571a" stroke-width="1.3"/>
+  <text x="141" y="96" text-anchor="middle" font-weight="600">Keys</text>
+  <text x="141" y="112" text-anchor="middle" font-size="10" fill="#8a3d10">W₁ columns</text>
+  <text x="141" y="128" text-anchor="middle" font-size="10" fill="#8a3d10">(d × d_ff)</text>
+  <line x1="176" y1="106" x2="202" y2="106" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+  <!-- Activation -->
+  <rect x="204" y="76" width="44" height="60" rx="4" fill="#f7f7f5" stroke="#555" stroke-width="1.1"/>
+  <text x="226" y="102" text-anchor="middle" font-size="10">φ(x·k)</text>
+  <text x="226" y="116" text-anchor="middle" font-size="9" fill="#555">coeffs</text>
+  <line x1="248" y1="106" x2="270" y2="106" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+  <!-- Values W2 -->
+  <rect x="272" y="56" width="70" height="100" rx="5" fill="#cfe0f5" stroke="#2563b0" stroke-width="1.3"/>
+  <text x="307" y="96" text-anchor="middle" font-weight="600">Values</text>
+  <text x="307" y="112" text-anchor="middle" font-size="10" fill="#1e497d">W₂ rows</text>
+  <text x="307" y="128" text-anchor="middle" font-size="10" fill="#1e497d">(d_ff × d)</text>
+  <line x1="342" y1="106" x2="365" y2="106" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+  <text x="190" y="185" text-anchor="middle" font-size="10" fill="#555">MLP(x) = Σ φ(x · kᵤ) vᵤ + b₂</text>
+</svg>

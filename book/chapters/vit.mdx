@@ -43,8 +43,8 @@ $$
 Here $\operatorname{LN}$ is row-wise layer normalisation, $\operatorname{MSA}$ is multi-head self-attention and $\operatorname{MLP}$ is a shared two-layer feedforward map with a GELU activation between the layers. Both residual additions preserve shape. There is no causal mask because all patches are observed and the classifier predicts a label for the entire image. The output feature is $y=\operatorname{LN}(z_L^0)$, with $z_L^0$ denoting row zero after the last of $L$ blocks. The original ViT uses a head with one hidden layer during pre-training and a linear head during fine-tuning. The latter makes $c$ scores $yW_{\mathrm{head}}+b_{\mathrm{head}}$ for $W_{\mathrm{head}}\in\mathbb R^{d\times c}$ ([Dosovitskiy et al. (2021), section 3](https://arxiv.org/pdf/2010.11929#page=3)).
 
 <figure>
-<img src="figures/vit/vit-model.webp" alt="Patches are embedded and joined by a class token and position vectors. The encoder detail shows normalisation before both attention and the feedforward network." />
-<figcaption>The encoder preserves the token table. The paper's embedding dimension $D$ is our $d$. Dosovitskiy et al. (2021), [figure 1](https://arxiv.org/pdf/2010.11929#page=3).</figcaption>
+<img src="figures/vit/vit-model.svg" alt="Schematic of the ViT pipeline: image patches pass through linear projection with class token and positions, a pre-LN encoder, and an MLP head." />
+<figcaption>Our schematic of the Vision Transformer pipeline. The encoder preserves the token table shape. After Dosovitskiy et al. (2021), [figure 1](https://arxiv.org/pdf/2010.11929#page=3).</figcaption>
 </figure>
 
 <figure>
@@ -171,8 +171,8 @@ $(X\star W)=\left(\begin{smallmatrix}-7&1&3&1\\-9&-3&4&6\\-5&-6&0&11\\-1&-4&-5&8
 For example, at the upper-left output the two nonzero contributions are $-2\cdot2$ and $-1\cdot3$, giving $-7$. At $\alpha=4$, the attention layer gives about $-6.72$ there. The largest absolute error anywhere is about $0.438$, down from $2.56$ at $\alpha=2$. At $\alpha=8$ it is about $0.0084$. This example tests the approach to the filter as the softmax sharpens. The remaining error comes from values at other positions receiving positive weight.
 
 <figure>
-<img src="figures/vit/learned-heads.webp" alt="Nine attention heads move during training. Several end up concentrated on neighbouring offsets around a central query, while others move farther away." />
-<figcaption>The black square marks the query. Circles contain 50% and 90% of each head's attention weight. The attention centres move over training with quadratic relative position scores. The plotted offset is $\delta$ in (4). Cordonnier et al. (2020), [figure 3](https://arxiv.org/pdf/1911.03584#page=7).</figcaption>
+<img src="figures/vit/learned-heads.svg" alt="Schematic 3x3 offset grid with a central query square and attention head circles concentrated at neighbouring offsets." />
+<figcaption>Our schematic of learned relative attention offsets. The black square marks the query and circles represent head attention mass around the $\delta$ offsets in (4). After Cordonnier et al. (2020), [figure 3](https://arxiv.org/pdf/1911.03584#page=7).</figcaption>
 </figure>
 
 The construction chooses the offsets in advance. In Cordonnier et al.'s CIFAR-10 experiment a six-layer model with quadratic relative position scores learned some near-neighbour heads and reached $93.8\%$ accuracy, the same as their ResNet-18 comparison at $6.2$ versus $1.1$ billion reported FLOPs. Their model with learned relative embeddings and content-dependent scores reached $87.1\%$ and retained some heads at fixed shifts. The comparison shows that some trained heads can behave like the construction, under a position parameterisation that makes those patterns accessible. The models differ in size and compute ([Cordonnier et al. (2020), section 4 and table 1](https://arxiv.org/pdf/1911.03584#page=7)).
@@ -188,8 +188,8 @@ The learned position vectors distinguish slots in the patch sequence. Without th
 ViT's position table is indexed as a sequence. Its learned vectors can nevertheless encode two-dimensional structure. In the original ViT-B/16 ablation with a $14\times14$ grid and a linear classifier trained on five examples per class, the reported accuracy was $61.4\%$ without positions, $64.2\%$ with the one-dimensional table, and $64.0\%$ with either the two-dimensional or relative variant. This compares position designs at a small fixed grid. For windowed Swin-T, relative bias gave $81.3\%$ ImageNet top-1 against $80.5\%$ with absolute positions alone. The architecture changes the question because each attention layer reads a subset of positions. [Dosovitskiy et al. (2021), appendix D.4](https://arxiv.org/pdf/2010.11929#page=17), [Liu et al. (2021), table 4](https://arxiv.org/pdf/2103.14030#page=8).
 
 <figure>
-<img src="figures/vit/position-similarity.webp" alt="Tiles of cosine similarities show that learned position vectors are often similar along the same row or column of the patch grid." />
-<figcaption>Each tile fixes one position and compares its learned vector with all other patch positions in ViT-L/32. The vectors are patch rows of $E_{\mathrm{pos}}$ in (1). Dosovitskiy et al. (2021), [figure 7, centre](https://arxiv.org/pdf/2010.11929#page=9).</figcaption>
+<img src="figures/vit/position-similarity.svg" alt="Schematic 5x5 grid showing higher cosine similarity of learned position embeddings along the same row and column as the center patch." />
+<figcaption>Our schematic of cosine similarity between a center patch's learned position vector and the surrounding grid. Darker cells indicate higher similarity along the same row and column. After Dosovitskiy et al. (2021), [figure 7, centre](https://arxiv.org/pdf/2010.11929#page=9).</figcaption>
 </figure>
 
 If patch side stays fixed while image size changes, the projection and encoder still accept the rows. The position table needs a new shape. For a square image going from $224$ to $384$ pixels at $P=16$, reshape the $196$ old patch vectors into a $14\times14$ grid and interpolate along its two spatial axes to $24\times24$. Flatten the resulting $576$ vectors in patch order and prepend the original class position vector. The sequence grows from $197$ to $577$ rows. The score count grows by $577^2/197^2\approx8.6$. ViT uses this interpolation before fine-tuning at higher resolution. DeiT specifies bicubic interpolation and reports that bilinear interpolation reduced position-vector norms and performed poorly without fine-tuning. [Dosovitskiy et al. (2021), section 3.2](https://arxiv.org/pdf/2010.11929#page=4), [Touvron et al. (2021), appendix C](https://arxiv.org/pdf/2012.12877#page=17).
@@ -207,8 +207,8 @@ The original ViT experiment compares pre-training on ImageNet, ImageNet-21k and 
 The same paper varied the number of training examples using subsets of JFT and a common recipe. Here the measure was accuracy of a linear classifier trained on five examples per class, with the pre-trained encoder fixed. Approximate readings of figure 4 give ViT-L/16 and ResNet152x2 about $42\%$ and $53\%$ at $9$ million images, and about $72\%$ and $69\%$ at $300$ million. The order switches within a single data source, with the schedule allowed to stop early. JFT is private, which limits independent reproduction of this experiment ([Dosovitskiy et al. (2021), figure 4](https://arxiv.org/pdf/2010.11929#page=7)).
 
 <figure>
-<img src="figures/vit/data-size.webp" alt="Two plots compare ViT and residual networks at different data sizes. Residual networks lead at small sizes. Larger ViTs take the lead at the largest data size." />
-<figcaption>The upper graph compares ImageNet transfer across three pre-training datasets, with a grey band spanning the BiT ResNets. The lower graph keeps JFT as the source and measures five-shot linear accuracy as the subset grows. Dosovitskiy et al. (2021), [figures 3 and 4](https://arxiv.org/pdf/2010.11929#page=7).</figcaption>
+<img src="figures/vit/data-size.svg" alt="Schematic plot of ViT-L/16 vs ResNet across ImageNet, ImageNet-21k, and JFT-300M showing ViT overtaking ResNet on JFT-300M." />
+<figcaption>Our schematic comparing ViT-L/16 against the BiT ResNet range across three pre-training datasets. After Dosovitskiy et al. (2021), [figures 3 and 4](https://arxiv.org/pdf/2010.11929#page=7).</figcaption>
 </figure>
 
 A similar test on public data changes the ViT's built-in preference. ConViT initialises gated positional attention to approximate convolution and lets training adjust the gate and weights. At $5\%$ of ImageNet-1k, ConViT-S reached $47.8\%$ and DeiT-S reached $34.8\%$. At the full dataset those results were $81.4\%$ and $79.9\%$. The advantage shrank from $13$ to $1.5$ percentage points under the same recipe. The models also differ in their gating and slightly in size, so this comparison measures the combined change ([d'Ascoli et al. (2021), table 2](https://arxiv.org/pdf/2103.10697#page=6)).
@@ -220,8 +220,8 @@ DeiT-B keeps the Base encoder dimensions and changes the supervised training rec
 Steiner et al. studied augmentation and regularisation together, which they call AugReg. For B/16 at $384$ pixels they report $83.46\%$ after $30$ ImageNet-21k pre-training epochs and $85.49\%$ after $300$, versus $84.15\%$ from the original JFT-300M result. L/16 under the $300$-epoch recipe reached $85.59\%$, below its JFT result of $87.12\%$. The JFT models used shorter schedules without the same AugReg. In the AugReg experiments, fixing the ImageNet-21k schedule at $30$ epochs made AugReg hurt all but the largest models. Their comparison therefore supports a substitution between data and recipe under a compute budget that still allows long training. For smaller downstream sets, their tests favour fine-tuning a pre-trained model over fitting one from scratch ([Steiner et al. (2022), sections 4.2 and 4.4 and table 3](https://arxiv.org/pdf/2106.10270#page=9)).
 
 <figure>
-<img src="figures/vit/augreg.webp" alt="Horizontal arrows connect results of comparable accuracy from training datasets of different sizes, with stronger augmentation and regularisation on the smaller sets." />
-<figcaption>The arrows match results of similar accuracy whose datasets differ in size by roughly a factor of ten or twenty. The horizontal axis is pre-training data size. Steiner et al. (2022), [figure 1](https://arxiv.org/pdf/2106.10270#page=2).</figcaption>
+<img src="figures/vit/augreg.svg" alt="Schematic diagram with a horizontal arrow showing AugReg and longer schedules matching JFT-300M accuracy with much less data." />
+<figcaption>Our schematic showing how AugReg and a longer schedule on ImageNet-21k match or exceed the shorter JFT-300M run. After Steiner et al. (2022), [figure 1](https://arxiv.org/pdf/2106.10270#page=2).</figcaption>
 </figure>
 
 ### Where to put spatial structure
@@ -231,8 +231,8 @@ A convolutional input stem can replace the single large-stride patch projection 
 Swin makes the spatial restriction in attention itself. If a stage has $n$ tokens of width $d$ and attention is limited to disjoint $M\times M$ windows, there are $n/M^2$ windows with $M^4$ scores each, assuming a grid divisible into windows. The score and value products cost $2nM^2d$ multiplications instead of $2n^2d$. The projection term remains $4nd^2$. Shifting the partition in alternate layers puts tokens from adjacent windows into a shared window. Merging patches between stages then makes a hierarchy of maps for tasks that need outputs at several resolutions. Swin-T reported $81.3\%$ ImageNet top-1 at $4.5$ billion reported FLOPs, versus $79.8\%$ at $4.6$ billion for DeiT-S. Disabling the shift reduced Swin-T to $80.2\%$ in its ablation ([Liu et al. (2021), section 3 and tables 1 and 4](https://arxiv.org/pdf/2103.14030#page=4)).
 
 <figure>
-<img src="figures/vit/shifted-windows.webp" alt="A regular grid of attention windows shifts between two blocks so that patches separated by a boundary in the first block can exchange information in the next." />
-<figcaption>Each window has $M\times M$ tokens. The next partition changes which pairs share a window. Liu et al. (2021), [figure 2](https://arxiv.org/pdf/2103.14030#page=2).</figcaption>
+<img src="figures/vit/shifted-windows.svg" alt="Two 4x4 grids showing regular 2x2 attention windows in layer l and shifted windows connecting across boundaries in layer l+1." />
+<figcaption>Our schematic of shifted attention windows between consecutive layers. After Liu et al. (2021), [figure 2](https://arxiv.org/pdf/2103.14030#page=2).</figcaption>
 </figure>
 
 | Design | Where tokens mix | When the design fits |

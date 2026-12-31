@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 230" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="380" height="230" fill="#fff"/>
+  <text x="190" y="20" text-anchor="middle" font-size="12" font-weight="600">ViT vs ResNet by data size (schematic)</text>
+  <line x1="50" y1="180" x2="355" y2="180" stroke="#1a1a1a" stroke-width="1.2"/>
+  <line x1="50" y1="180" x2="50" y2="38" stroke="#1a1a1a" stroke-width="1.2"/>
+  <!-- Shaded BiT ResNet band -->
+  <rect x="52" y="96" width="300" height="22" fill="#e8e8e4" opacity="0.9"/>
+  <text x="348" y="110" text-anchor="end" font-size="9" fill="#555">BiT ResNet range</text>
+  <g text-anchor="middle" font-size="10" fill="#555">
+    <text x="95" y="196">ImageNet</text>
+    <text x="200" y="196">ImageNet-21k</text>
+    <text x="305" y="196">JFT-300M</text>
+  </g>
+  <text x="202" y="216" text-anchor="middle" font-size="11">Pre-training dataset</text>
+  <!-- ViT-L/16 curve (crosses above ResNet on JFT) -->
+  <path d="M95 162 L200 108 L305 64" fill="none" stroke="#2563b0" stroke-width="2.2"/>
+  <circle cx="95" cy="162" r="4" fill="#2563b0"/>
+  <circle cx="200" cy="108" r="4" fill="#2563b0"/>
+  <circle cx="305" cy="64" r="4" fill="#2563b0"/>
+  <text x="295" y="54" text-anchor="end" font-size="9.5" fill="#2563b0" font-weight="600">ViT-L/16</text>
+  <!-- ResNet trend -->
+  <path d="M95 112 L200 104 L305 98" fill="none" stroke="#c2571a" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <text x="95" y="90" font-size="9.5" fill="#c2571a">ResNet leads small data</text>
+  <text x="105" y="158" font-size="9" fill="#2563b0">76.5%</text>
+  <text x="200" y="126" text-anchor="middle" font-size="9" fill="#2563b0">85.2%</text>
+  <text x="315" y="68" font-size="9" fill="#2563b0">87.1%</text>
+</svg>

@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Runs one workflow step (scope, research, draft, check, connect or review) for a batch of atlas chapters. Name the step file in docs/steps/ and the chapter ids.
+description: Runs Scope, Research, Draft, Check, Connect or Review for a batch of ML2 chapters. Name the step file in docs/steps/ and the chapter ids.
 tools: Read, Edit, Write, Bash, WebFetch
 model: sonnet
 ---

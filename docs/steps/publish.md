@@ -1,5 +1,7 @@
 # Publish
 
+This step governs chapter work. For other work, follow [AGENTS.md](../../AGENTS.md).
+
 The coordinating session does this for a batch, on `main`. It is the only step that edits the shared lists (`book/sources.json`, `book/glossary.json`, `book/notation.md`) and the only one that pushes.
 
 **Read:** `book/reviews/<id>.md` of each chapter, and `docs/style/glossary.md`. Read "Propose a source" in `docs/style/sources.md` when a source entry needs correcting.

@@ -10,7 +10,7 @@ Replaced decisions live in git history. When a choice changes, edit its line her
 
 ## Content
 
-- The atlas aims to cover machine learning as a whole, including the GPU and compute story. TinyCLIP is one route through the book. A field can deserve full coverage even if the experiment never uses it.
+- The book aims to cover machine learning as a whole, including GPU computing. TinyCLIP is one route through the book. A field can deserve full coverage even if the experiment never uses it.
 - Part 4, Contrastive and multimodal learning, follows visual representation learning through contrastive losses, self-distillation and masked modelling to shared image-text representations and vision-language decoders.
 - The reader knows undergraduate ML. Foundational ideas still get full chapters in every part.
 - `needs` alone sets reading order. Part headings only group the roots. A chapter earns its place by teaching a distinct idea, derivation or way of thinking. The [writing guide](style/writing.md#form) explains when to follow the history, how to reuse a proof and when to let a chapter run long.
@@ -20,7 +20,7 @@ Replaced decisions live in git history. When a choice changes, edit its line her
 - A chapter uses `coveredBy` only when the survey proves its shared result.
 - Connect considers edges, prompts and exercises for each chapter, and may add none. Prompts and revision bullets live in `book/exercises/<id>.yaml`, so they can be reviewed separately.
 - Source links on planned nodes are starting points by topic. Verify each claim against a specific section.
-- Chapters may include figures from papers, books, blogs and videos with full credit, because the repo and book are private. Our own versions wait for issue #5. Check figure licences before sharing either.
+- The book is public. Follow the [figure reuse rules](style/figures.md).
 - `npm run check` does not require pseudocode, code or a figure in every tier.
 
 ## App

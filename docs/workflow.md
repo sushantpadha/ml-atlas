@@ -1,5 +1,9 @@
 # Adding a chapter
 
+For chapter work, follow the rules below. For other work, follow [AGENTS.md](../AGENTS.md).
+
+Commits end each step, and only Publish pushes. A step edits its own chapter's files, except that Connect may add an edge to another chapter's plan. Every other shared change, such as a new source record, waits in the review file for Publish.
+
 If the owner names a field and leaves the chapters open, start with [Planning a field](fields.md) before Scope.
 
 Work top-down. Settle what the chapter covers, then its structure, then its facts, then its prose.
@@ -19,8 +23,6 @@ Related chapters go through Scope together. A chapter with a `coveredBy` edge sk
 
 Check answers questions that have a right answer. Review makes judgements. Both write to `book/reviews/<id>.md`, whose first line gives the state: `CHECKED` after Check, `PASS` after Review, or `FAIL` from either. A chapter that fails goes back to the step that owns the fault.
 
-Commits end each step, and only Publish pushes. A step edits its own chapter's files, except that Connect may add an edge to another chapter's plan. Every other shared change, such as a new source record, waits in the review file for Publish.
-
 ## Status
 
 The `status` key in `book/chapter-plans/<id>.md` holds it, and `npm run check` compares it with the files.
@@ -35,7 +37,7 @@ Each status records the last required step completed. The owner signs off separa
 | Check | `checked` | The check verdict is `CHECKED`. |
 | Connect | `connected` | The writer has considered links and exercises. |
 | Review | `reviewed` | The review verdict is `PASS`. |
-| Publish | `published` | The chapter is in the private book on main. |
+| Publish | `published` | The chapter is on `main`. |
 | Owner | `done` | The owner has read and approved the chapter. |
 
 Continue with the next step. For a `drafted` chapter, start with [Check](steps/check.md). If the verdict is `FAIL`, follow the review file. A chapter that shares a pack can go straight from Scope to Draft once the pack covers its topics.
@@ -72,6 +74,8 @@ A step loads only the ones it needs. Review loads them all.
 
 ## Coordinate
 
+- **Remotes.** Force pushes and deployment need the owner. Push to `origin`. See the [release instructions](../README.md#deploy-to-github-pages).
+
 A coordinating session chooses the work in `docs/next.md`, starts an agent for each step and does Publish itself. It does no other step. Give each agent up to three chapters that share an argument, except for Research and full surveys, which get one. Run at most three Research agents at once. Give each agent this prompt.
 
 > Follow docs/steps/<step>.md for: <ids>. Work in <worktree>. No subagents.
@@ -81,5 +85,4 @@ Add what the last step returned.
 - **Worktrees.** Only agents that run in parallel get one. A lone session uses a branch for chapter steps and `main` for other work.
   - Create it from the current `main` with `rtk git worktree add -b <branch> ~/.t3/worktrees/ml2/<branch> main`. The Agent tool's `isolation` may branch from the old `origin`.
   - Whoever merges the branch cleans up in the same session: `rtk git worktree remove ~/.t3/worktrees/ml2/<branch>`, then `rtk git branch -d <branch>`. If either refuses, work is uncommitted or unmerged. Save it or report it instead of forcing.
-- **Remotes.** The book lives on `atlas`. `origin` is the original T3 project, kept as it is. Force pushes and deployment need the owner.
 - **Records.** Put a lasting decision in `docs/decisions.md`. Put missing access, or a problem that survived three attempts, in `docs/next.md`, then move on.

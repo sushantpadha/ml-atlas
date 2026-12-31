@@ -27,6 +27,8 @@ Production builds cache the book after the first visit over localhost or HTTPS. 
 
 ## Deploy to GitHub Pages
 
+Deploy only when the owner asks.
+
 Bump the minor version for a major content update or a UI/UX overhaul with `npm version minor --no-git-tag-version`. For a UI fix, use `npm version patch --no-git-tag-version`.
 
 Commit the version change with the update and push `main`. With Chrome installed, the Python environment set up as above, and GitHub CLI signed in, run `npm run deploy` from a clean `main`. It installs the locked dependencies and runs the pre-commit hook, project checks, unit tests and browser tests before it starts the Pages workflow for the checked commit. Use `npm run deploy -- --check` to run the local checks without starting a deployment.

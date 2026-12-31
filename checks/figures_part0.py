@@ -314,18 +314,22 @@ def finite_difference_svg() -> str:
 
     x0 = 1.0
     exact = math.cos(x0)
-    fwd_pts = []
-    cen_pts = []
+    fwd_segs: list[list[str]] = [[]]
+    cen_segs: list[list[str]] = [[]]
     steps = 120
     for i in range(steps + 1):
         lh = log_h_min + (log_h_max - log_h_min) * i / steps
         step = 10.0 ** lh
         err_f = abs((math.sin(x0 + step) - math.sin(x0)) / step - exact)
         err_c = abs((math.sin(x0 + step) - math.sin(x0 - step)) / (2.0 * step) - exact)
-        if err_f > 0:
-            fwd_pts.append(f"{sx(lh):.2f},{sy(math.log10(err_f)):.2f}")
-        if err_c > 0:
-            cen_pts.append(f"{sx(lh):.2f},{sy(math.log10(err_c)):.2f}")
+        if err_f > 0 and math.log10(err_f) >= log_e_min:
+            fwd_segs[-1].append(f"{sx(lh):.2f},{sy(math.log10(err_f)):.2f}")
+        elif fwd_segs[-1]:
+            fwd_segs.append([])
+        if err_c > 0 and math.log10(err_c) >= log_e_min:
+            cen_segs[-1].append(f"{sx(lh):.2f},{sy(math.log10(err_c)):.2f}")
+        elif cen_segs[-1]:
+            cen_segs.append([])
 
     out = [_svg_open(w, h, "Log-log plot of forward and central finite difference error")]
     for lh in (-15, -12, -9, -6, -3, 0):
@@ -340,8 +344,12 @@ def finite_difference_svg() -> str:
     out.append(f'  <line x1="{ml}" y1="{mt}" x2="{ml}" y2="{h - mb}" stroke="#444444" stroke-width="1.2"/>\n')
     out.append(f'  <line x1="{ml}" y1="{h - mb}" x2="{w - mr}" y2="{h - mb}" stroke="#444444" stroke-width="1.2"/>\n')
 
-    out.append(f'  <polyline fill="none" stroke="#1a1a1a" stroke-width="1.8" points="{" ".join(fwd_pts)}"/>\n')
-    out.append(f'  <polyline fill="none" stroke="#2563b0" stroke-width="1.9" stroke-dasharray="5 3" points="{" ".join(cen_pts)}"/>\n')
+    for seg in fwd_segs:
+        if len(seg) > 1:
+            out.append(f'  <polyline fill="none" stroke="#1a1a1a" stroke-width="1.8" points="{" ".join(seg)}"/>\n')
+    for seg in cen_segs:
+        if len(seg) > 1:
+            out.append(f'  <polyline fill="none" stroke="#2563b0" stroke-width="1.9" stroke-dasharray="5 3" points="{" ".join(seg)}"/>\n')
 
     # Legend
     lx, ly = ml + 14, mt + 14

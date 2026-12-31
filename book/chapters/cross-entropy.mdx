@@ -229,8 +229,8 @@ The overhead of up to one bit can be spread over many symbols. Coding blocks of 
 Apart from this rounding, the code length is thus the summed log loss of the model, measured in bits. Figure 1 of Deletang and coauthors encodes the string AIXI. The model probabilities of its four symbols, each conditional on those before, multiply to $0.45\times0.6\times0.35\times0.2=0.0189$. The ideal length is $5.73$ bits and the emitted code has $\lceil 5.73\rceil+1=7$ bits.
 
 <figure>
-<img src="figures/cross-entropy/deletang-arithmetic-coding.svg" alt="Four panels in which an interval is repeatedly subdivided in proportion to symbol probabilities, next to binary intervals naming the output bits 0101010." />
-<figcaption>Arithmetic coding of AIXI: each symbol narrows the interval by its model probability (blue), and the output bits name a binary interval inside the last one. Read the four panels left to right, top row first. Deletang et al. (2024), [figure 1](https://arxiv.org/pdf/2309.10668), rearranged.</figcaption>
+<img src="figures/cross-entropy/deletang-arithmetic-coding.svg" alt="Four panels showing the active interval narrowing as the symbols a, b, a, and c are selected." />
+<figcaption>Arithmetic coding of a toy string, abac. Each panel scales the active interval to the same height. The highlighted segment becomes the active interval in the next panel. The output bits name a binary interval inside the final segment. After Deletang et al. (2024), [figure 1](https://arxiv.org/pdf/2309.10668).</figcaption>
 </figure>
 
 </Section>

@@ -345,14 +345,14 @@ def deletang_arithmetic_coding_svg() -> str:
     w, h = 560, 220
     out = [_svg_open(w, h, "Arithmetic coding repeated interval subdivision")]
     steps = [
-        ("Step 1: 'a'", [(0.0, 0.5, "a", "#2563b0"), (0.5, 0.8, "b", "#0f766e"), (0.8, 1.0, "c", "#c2410c")], 0.0, 0.5, "0..."),
-        ("Step 2: 'b'", [(0.0, 0.5, "a", "#2563b0"), (0.5, 0.8, "b", "#0f766e"), (0.8, 1.0, "c", "#c2410c")], 0.5, 0.8, "01..."),
-        ("Step 3: 'a'", [(0.0, 0.5, "a", "#2563b0"), (0.5, 0.8, "b", "#0f766e"), (0.8, 1.0, "c", "#c2410c")], 0.0, 0.5, "010..."),
-        ("Step 4: 'c'", [(0.0, 0.5, "a", "#2563b0"), (0.5, 0.8, "b", "#0f766e"), (0.8, 1.0, "c", "#c2410c")], 0.8, 1.0, "0101010"),
+        ("Step 1: 'a'", [(0.0, 0.5, "a", "#2563b0"), (0.5, 0.8, "b", "#0f766e"), (0.8, 1.0, "c", "#c2410c")], 0.0, 0.5),
+        ("Step 2: 'b'", [(0.0, 0.5, "a", "#2563b0"), (0.5, 0.8, "b", "#0f766e"), (0.8, 1.0, "c", "#c2410c")], 0.5, 0.8),
+        ("Step 3: 'a'", [(0.0, 0.5, "a", "#2563b0"), (0.5, 0.8, "b", "#0f766e"), (0.8, 1.0, "c", "#c2410c")], 0.0, 0.5),
+        ("Step 4: 'c'", [(0.0, 0.5, "a", "#2563b0"), (0.5, 0.8, "b", "#0f766e"), (0.8, 1.0, "c", "#c2410c")], 0.8, 1.0),
     ]
     pw, ph = 116, 120
     y0 = 42
-    for idx, (label, segs, sel_lo, sel_hi, bits) in enumerate(steps):
+    for idx, (label, segs, sel_lo, sel_hi) in enumerate(steps):
         x0 = 24 + idx * 134
         out.append(f'  <text x="{x0 + pw / 2}" y="26" text-anchor="middle" font-size="11" font-weight="600">{label}</text>\n')
         for lo, hi, sym, color in segs:
@@ -362,7 +362,6 @@ def deletang_arithmetic_coding_svg() -> str:
             out.append(f'  <rect x="{x0}" y="{sy:.1f}" width="{pw}" height="{sh:.1f}" fill="{color}" opacity="{op}" stroke="#ffffff" stroke-width="1"/>\n')
             out.append(f'  <text x="{x0 + pw / 2}" y="{sy + sh / 2 + 4:.1f}" text-anchor="middle" font-size="11" font-weight="600" fill="#1a1a1a">{sym}</text>\n')
         out.append(f'  <rect x="{x0}" y="{y0}" width="{pw}" height="{ph}" fill="none" stroke="#334155" stroke-width="1.2"/>\n')
-        out.append(f'  <text x="{x0 + pw / 2}" y="{y0 + ph + 20}" text-anchor="middle" font-size="10" fill="#475569">bits: {bits}</text>\n')
         if idx < 3:
             out.append(f'  <line x1="{x0 + pw + 2}" y1="{y0 + (sel_lo + sel_hi) / 2 * ph:.1f}" x2="{x0 + 132}" y2="{y0 + ph / 2:.1f}" stroke="#475569" stroke-width="1.2" stroke-dasharray="3 2"/>\n')
     out.append(f'  <text x="{w / 2}" y="{h - 12}" text-anchor="middle" font-size="10" fill="#475569">Each symbol narrows the active interval in proportion to its probability, determining output bits.</text>\n')

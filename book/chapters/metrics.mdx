@@ -7,8 +7,8 @@ A classification image comes with one class index, so "the model is right" has o
 In the retrieval example below, four of the five highest ranked captions are marked correct. A count that accepted a single caption would ignore three of them.
 
 <figure>
-<img src="figures/metrics/scan-fig5-captions.webp" alt="A photograph of a marathon runner above its five highest ranked captions, four ticked and the fourth crossed" />
-<figcaption>The ticks mark the correct captions. Ranks 1, 2, 3 and 5 are among this image's own captions in Flickr30K, and rank 4 is not. From Lee et al., <a href="https://arxiv.org/pdf/1803.08024">Stacked Cross Attention for Image-Text Matching, Figure 5, column (c)</a>.</figcaption>
+<img src="figures/metrics/scan-fig5-captions.svg" alt="A photograph of a marathon runner above its five highest ranked captions, four ticked and the fourth crossed" />
+<figcaption>The ticks mark the correct captions. Ranks 1, 2, 3 and 5 are among this image's own captions in Flickr30K, and rank 4 is not. Original schematic after Lee et al., <a href="https://arxiv.org/pdf/1803.08024">Stacked Cross Attention for Image-Text Matching, Figure 5, column (c)</a>.</figcaption>
 </figure>
 
 > **Recall at $K$.** For each query, score one if any relevant item ranks in the first $K$ places and zero otherwise, and average over the queries.

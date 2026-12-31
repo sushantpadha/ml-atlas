@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="460" height="220" fill="#fff"/>
+  <text x="230" y="20" text-anchor="middle" font-size="12.5" font-weight="600">Accuracy vs number of negatives (K)</text>
+
+  <!-- Axes -->
+  <line x1="62" y1="168" x2="412" y2="168" stroke="#1a1a1a" stroke-width="1.2"/>
+  <line x1="62" y1="168" x2="62" y2="36" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="237" y="185" text-anchor="middle" font-size="10.5" fill="#475569">Dictionary size K (log scale, schematic)</text>
+  <text x="22" y="102" text-anchor="middle" font-size="10.5" fill="#475569" transform="rotate(-90 22 102)">Linear accuracy</text>
+
+  <!-- MoCo curve (rises then flattens) -->
+  <path d="M76 152 Q140 84 225 64 T404 54" fill="none" stroke="#2563b0" stroke-width="2.2"/>
+  <circle cx="88" cy="140" r="3.5" fill="#2563b0"/>
+  <circle cx="165" cy="84" r="3.5" fill="#2563b0"/>
+  <circle cx="260" cy="61" r="3.5" fill="#2563b0"/>
+  <circle cx="388" cy="54" r="3.5" fill="#2563b0"/>
+
+  <!-- Annotations -->
+  <text x="122" y="102" font-size="9.5" fill="#475569">steep gain</text>
+  <text x="330" y="47" text-anchor="middle" font-size="9.5" fill="#2563b0">diminishing returns</text>
+
+  <text x="230" y="206" text-anchor="middle" font-size="10" fill="#475569">Original schematic after He et al. (2020), Figure 3: qualitative saturation trend only.</text>
+</svg>

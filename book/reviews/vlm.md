@@ -13,3 +13,5 @@ Checks: `checks/vlm.py` checks the stage 1 connector gradient on a toy causal de
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the frozen-decoder precedents (Tsimpoukelli et al., 2021, and Flamingo, 2022), read as abstracts only, and rewrote the test for lost objects in the BLIP-2 section. Status moved from done to reviewed, because the sign-off covered the old text.
 
 First reading pass (2026-12-31). Checked the image prefix against the description of image-conditional prefix tuning in Tsimpoukelli et al. (2021), and the interleaved inputs and pretrained components against Alayrac et al. (2022), section 2.
+
+Figure provenance (issue #5, Part 4 batch 2, 2026-12-31): Verified CC BY 4.0 licence on arXiv:2304.08485 for `llava-fig1.webp`.

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="460" height="220" fill="#fff"/>
+  <text x="230" y="20" text-anchor="middle" font-size="12.5" font-weight="600">Effect of pretraining data on robustness under shift</text>
+
+  <!-- Axes -->
+  <line x1="62" y1="168" x2="412" y2="168" stroke="#1a1a1a" stroke-width="1.2"/>
+  <line x1="62" y1="168" x2="62" y2="36" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="237" y="185" text-anchor="middle" font-size="10.5" fill="#475569">ImageNet accuracy (schematic)</text>
+  <text x="22" y="104" text-anchor="middle" font-size="10.5" fill="#475569" transform="rotate(-90 22 104)">Shifted accuracy</text>
+
+  <!-- Diagonal -->
+  <line x1="70" y1="162" x2="360" y2="42" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 4"/>
+
+  <!-- Web-scale CLIP (above line) -->
+  <path d="M98 128 L332 62" fill="none" stroke="#2563b0" stroke-width="2"/>
+  <circle cx="150" cy="113" r="4" fill="#2563b0"/>
+  <circle cx="240" cy="88" r="4" fill="#2563b0"/>
+  <circle cx="310" cy="68" r="4" fill="#2563b0"/>
+  <text x="210" y="76" text-anchor="middle" font-size="10" font-weight="600" fill="#2563b0">CLIP on web data</text>
+
+  <!-- Supervised ImageNet baseline line -->
+  <path d="M95 154 L360 102" fill="none" stroke="#64748b" stroke-width="2"/>
+  <circle cx="135" cy="146" r="3.2" fill="#64748b"/>
+  <circle cx="215" cy="130" r="3.2" fill="#64748b"/>
+  <circle cx="295" cy="115" r="3.2" fill="#64748b"/>
+  <text x="315" y="140" text-anchor="middle" font-size="9.5" fill="#475569">Supervised ImageNet line</text>
+
+  <!-- CLIP trained on ImageNet captions (falls onto supervised line) -->
+  <circle cx="180" cy="137" r="4.5" fill="#15803d" stroke="#fff" stroke-width="1"/>
+  <circle cx="255" cy="122" r="4.5" fill="#15803d" stroke="#fff" stroke-width="1"/>
+  <text x="205" y="156" text-anchor="middle" font-size="9.5" font-weight="600" fill="#15803d">CLIP on ImageNet images + captions</text>
+
+  <text x="230" y="206" text-anchor="middle" font-size="10" fill="#475569">Original schematic after Fang et al. (2022), Figure 1: qualitative alignment only, not exact data.</text>
+</svg>

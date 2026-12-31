@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="460" height="220" fill="#fff"/>
+  <text x="230" y="20" text-anchor="middle" font-size="12.5" font-weight="600">InfoNCE bias vs true mutual information and batch size</text>
+
+  <!-- Axes -->
+  <line x1="62" y1="168" x2="412" y2="168" stroke="#1a1a1a" stroke-width="1.2"/>
+  <line x1="62" y1="168" x2="62" y2="36" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="237" y="185" text-anchor="middle" font-size="10.5" fill="#475569">True mutual information I(X; Y) (schematic)</text>
+  <text x="22" y="102" text-anchor="middle" font-size="10.5" fill="#475569" transform="rotate(-90 22 102)">Estimate bias</text>
+
+  <!-- Zero bias line -->
+  <line x1="62" y1="54" x2="412" y2="54" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="406" y="48" text-anchor="end" font-size="9" fill="#64748b">bias = 0</text>
+
+  <!-- Large batch K (smaller negative bias) -->
+  <path d="M68 56 Q190 58 290 74 T406 102" fill="none" stroke="#2563b0" stroke-width="2.2"/>
+  <text x="342" y="74" font-size="9.5" font-weight="600" fill="#2563b0">large batch K</text>
+
+  <!-- Medium batch K -->
+  <path d="M68 57 Q175 68 265 98 T406 132" fill="none" stroke="#475569" stroke-width="2"/>
+  <text x="330" y="110" font-size="9.5" fill="#475569">medium K</text>
+
+  <!-- Small batch K (largest negative bias, saturates at log K) -->
+  <path d="M68 60 Q145 85 225 124 T406 158" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="275" y="150" font-size="9.5" fill="#64748b">small K (capped by log K)</text>
+
+  <text x="230" y="206" text-anchor="middle" font-size="10" fill="#475569">Original schematic after Poole et al. (2019), Figure 3 (top row, InfoNCE): qualitative trend only.</text>
+</svg>

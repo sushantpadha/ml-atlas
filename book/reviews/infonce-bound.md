@@ -8,3 +8,5 @@ PASS
 - See the sections on the two gaps, list length, linear prediction and finite-sample limits.
 
 Strict review for issue #9: Defined the task in the abstract; added a question on what a held-out loss certifies.
+
+Figure provenance (issue #5, Part 4 batch 2, 2026-12-31): Replaced `infonce/bias-batch.webp` and `infonce/invertible.webp` with original schematic SVGs; old `.webp` files moved to Trash.

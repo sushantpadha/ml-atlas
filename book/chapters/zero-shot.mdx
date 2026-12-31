@@ -23,8 +23,8 @@ $$
 with a softmax along each row and the prediction $\arg\max_c Z_{mc}$. The CLIP paper computes $W$ once and reuses it, so the text tower's cost is spread over every image classified ([section 3.1.2](https://arxiv.org/pdf/2103.00020)).
 
 <figure>
-<img src="figures/zero-shot/clip-fig1-zero-shot.webp" alt="Class names are placed in a prompt and encoded once into text vectors, and an image vector is scored against each" />
-<figcaption>Panel 2 builds the weights from class names and panel 3 scores one image. The paper's T rows are our W and its N is our C. From Radford et al., <a href="https://arxiv.org/pdf/2103.00020">CLIP, Figure 1</a>, panels 2 and 3.</figcaption>
+<img src="figures/zero-shot/clip-fig1-zero-shot.svg" alt="Class names are placed in a prompt and encoded once into text vectors, and an image vector is scored against each" />
+<figcaption>Panel 2 builds the weights from class names and panel 3 scores one image. The paper's T rows are our W and its N is our C. Original schematic after Radford et al., <a href="https://arxiv.org/pdf/2103.00020">CLIP, Figure 1</a>, panels 2 and 3.</figcaption>
 </figure>
 
 The logits have the form of a linear layer. Set the layer's weight matrix to $W/\tau$ and its bias to zero, and feed it $u$. Its output is $uW^\top/\tau$, the same numbers. The layer is linear in the normalised feature $u$. If $f$ is the raw image feature and $u=f/\lVert f\rVert$, then $\arg\max_c w_c^\top f$ gives the same class, because dividing by a positive norm does not change the order, but the probabilities differ.
@@ -121,8 +121,8 @@ It no longer measures that. The labels guided the choice of W, so the figure is 
 A classifier trained on ImageNet typically loses accuracy on images of the same classes collected differently. [Radford et al., section 3.3](https://arxiv.org/pdf/2103.00020) reported that zero-shot CLIP shrinks this gap on seven natural shifts by up to 75%. Their ViT-L/14 at 336 pixels and a supervised ResNet-101 both score 76.2% on ImageNet, yet on the shifted sets they score 70.1% and 64.3% on ImageNet-V2, 88.9% and 37.7% on ImageNet-R, 72.3% and 32.6% on ObjectNet, 60.2% and 25.2% on ImageNet-Sketch, and 77.1% and 2.7% on ImageNet-A.
 
 <figure>
-<img src="figures/clip/clip-fig13-shift.webp" alt="Average accuracy on seven shifted datasets against accuracy on ImageNet, with zero-shot CLIP models far above supervised ImageNet models and below the diagonal" />
-<figcaption>Compare the purple and blue curves at the same horizontal position. The dashed line is a model that loses nothing under shift. Radford et al., [figure 13, left](https://arxiv.org/pdf/2103.00020#page=15).</figcaption>
+<img src="figures/clip/clip-fig13-shift.svg" alt="Average accuracy on seven shifted datasets against accuracy on ImageNet, with zero-shot CLIP models far above supervised ImageNet models and below the diagonal" />
+<figcaption>Compare the purple and blue curves at the same horizontal position. The dashed line is a model that loses nothing under shift. Original schematic after Radford et al., [figure 13, left](https://arxiv.org/pdf/2103.00020#page=15) (qualitative trend only, not exact data).</figcaption>
 </figure>
 
 The purple curve of zero-shot CLIP lies well above the blue curve of supervised models, although still below the diagonal. Fitting a linear probe on ImageNet raised CLIP's ImageNet accuracy by 9.2 points, to 85.4%, and slightly lowered its average on the shifted sets (figure 14). The authors could not tell whether the robustness came from language, from the data or from zero-shot use.
@@ -130,8 +130,8 @@ The purple curve of zero-shot CLIP lies well above the blue curve of supervised 
 [Fang et al. (2022)](https://arxiv.org/pdf/2205.01397) ran controlled comparisons to separate these causes. They attribute the gain to the diverse training distribution, and not to language supervision, the size of the training set alone, the prompts or the contrastive loss. One test paired 463,622 ImageNet images with their original Flickr text. CLIP trained on these pairs was no more robust than a classifier trained on the same images.
 
 <figure>
-<img src="figures/clip/fang-fig1-robustness.webp" alt="Accuracy under shift against ImageNet accuracy, where CLIP trained on ImageNet images and captions lies on the line of supervised ImageNet models" />
-<figcaption>Watch the green points. Training with language on ImageNet's images leaves them on the classification line. Fang et al., [Data Determines Distributional Robustness in CLIP](https://arxiv.org/pdf/2205.01397#page=2), figure 1.</figcaption>
+<img src="figures/clip/fang-fig1-robustness.svg" alt="Accuracy under shift against ImageNet accuracy, where CLIP trained on ImageNet images and captions lies on the line of supervised ImageNet models" />
+<figcaption>Watch the green points. Training with language on ImageNet's images leaves them on the classification line. Original schematic after Fang et al., [Data Determines Distributional Robustness in CLIP](https://arxiv.org/pdf/2205.01397#page=2), figure 1 (qualitative alignment only, not exact data).</figcaption>
 </figure>
 
 A second test removed the language model from a diverse dataset. On 15 million YFCC pairs, CLIP reached 37.9% on ImageNet. SimCLR pretraining followed by fine-tuning on class labels matched from the captions by text search, which covered about 11% of the data, reached 35.7% with similar robustness (p. 11). Language still helps indirectly, because it makes a diverse training set easy to collect. The controlled parts of the study are at a far smaller scale than WIT, so they do not show that the same holds at 400 million pairs.

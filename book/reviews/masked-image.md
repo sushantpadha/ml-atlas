@@ -9,3 +9,5 @@ Minor points. The 1987 work is credited through Vincent et al. The colour and sp
 See the chapter's target section, the conditional-mean appendix and the transfer appendix.
 
 Figure provenance (issue #5, Part 4 batch 1, 2026-12-31): Replaced `mae-architecture.webp` with original SVG schematic diagram (`mae-architecture.svg`); old `.webp` file and unreferenced `mae-vs-supervised.webp`, `simmim-masking-variants.webp` moved to Trash. Remainder in `masked-image`: `mae-mask-ratio.webp`, `mae-reconstruction.webp`.
+
+Figure provenance (issue #5, Part 4 batch 2, 2026-12-31): Verified CC BY 4.0 licence on arXiv:2111.06377 for `mae-reconstruction.webp` and `mae-mask-ratio.webp`; added explicit CC BY 4.0 attribution to captions.

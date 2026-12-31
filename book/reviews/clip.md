@@ -17,3 +17,5 @@ The survey derives the shared PMI optimum under full support and independent mar
 The source pack records which historical accounts were read through Radford et al. The new survey awaits the owner's reading and deep technical review.
 
 Strict review (issue #9, 2026-12-30): no change. The theorem, its conditions and the pointers to moved evidence read well.
+
+Figure provenance (issue #5, Part 4 batch 2, 2026-12-31): Replaced `clip/clip-fig2-efficiency.webp` with original schematic SVG (`clip/clip-fig2-efficiency.svg`); old `.webp` moved to Trash.

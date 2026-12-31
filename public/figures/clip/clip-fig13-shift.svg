@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="460" height="220" fill="#fff"/>
+  <text x="230" y="20" text-anchor="middle" font-size="12.5" font-weight="600">Accuracy under distribution shift vs ImageNet</text>
+
+  <!-- Axes -->
+  <line x1="62" y1="168" x2="410" y2="168" stroke="#1a1a1a" stroke-width="1.2"/>
+  <line x1="62" y1="168" x2="62" y2="36" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="236" y="185" text-anchor="middle" font-size="10.5" fill="#475569">ImageNet accuracy (schematic)</text>
+  <text x="22" y="104" text-anchor="middle" font-size="10.5" fill="#475569" transform="rotate(-90 22 104)">Shifted datasets avg.</text>
+
+  <!-- Diagonal y = x (no drop under shift) -->
+  <line x1="70" y1="162" x2="360" y2="42" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="364" y="45" font-size="9.5" fill="#64748b">y = x (no drop)</text>
+
+  <!-- Zero-shot CLIP curve (higher under shift) -->
+  <path d="M90 132 Q210 92 340 62" fill="none" stroke="#2563b0" stroke-width="2.2"/>
+  <circle cx="115" cy="123" r="3.5" fill="#2563b0"/>
+  <circle cx="215" cy="92" r="3.5" fill="#2563b0"/>
+  <circle cx="315" cy="68" r="3.5" fill="#2563b0"/>
+  <text x="215" y="79" text-anchor="middle" font-size="10" font-weight="600" fill="#2563b0">Zero-shot CLIP</text>
+
+  <!-- Supervised ImageNet curve (lower under shift) -->
+  <path d="M95 156 Q220 138 355 106" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="2 0"/>
+  <circle cx="120" cy="152" r="3.2" fill="#64748b"/>
+  <circle cx="220" cy="136" r="3.2" fill="#64748b"/>
+  <circle cx="325" cy="113" r="3.2" fill="#64748b"/>
+  <text x="268" y="143" text-anchor="middle" font-size="10" fill="#475569">Supervised ImageNet</text>
+
+  <!-- Vertical gap arrow -->
+  <line x1="250" y1="127" x2="250" y2="85" stroke="#1a1a1a" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="256" y="109" font-size="9" fill="#475569">robustness gap</text>
+
+  <text x="230" y="206" text-anchor="middle" font-size="10" fill="#475569">Original schematic after Radford et al. (2021), Figure 13 (left): qualitative trend only, not exact data.</text>
+</svg>

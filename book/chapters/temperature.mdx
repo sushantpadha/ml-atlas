@@ -53,8 +53,8 @@ Temperature also changes how the gradient is distributed among negatives. Each n
 Summing the negative derivatives gives $(1-p_i)/\tau$. Wang and Liu plot each negative's fraction $r_j=p_j/(1-p_i)$ of this sum.
 
 <figure>
-<img src="figures/temperature/ratio.webp" alt="Share of the negative gradient against negative score from 1 down to minus 1 for four temperatures. Low temperature curves rise steeply at high scores" />
-<figcaption>Start at the left edge, where the hardest negatives are, and compare $\tau=0.07$ with $\tau=1$. The vertical axis is our $r_j$, their $r_{i,j}$, for scores drawn uniformly on $[-1,1]$, and the steepest curve leaves the top of the plot. The score axis decreases from left to right. From Wang and Liu, <a href="https://arxiv.org/pdf/2012.09740">Understanding the Behaviour of Contrastive Loss, Figure 3</a>.</figcaption>
+<img src="figures/temperature/ratio.svg" alt="Share of the negative gradient against negative score from 1 down to minus 1 for four temperatures. Low temperature curves rise steeply at high scores" />
+<figcaption>Start at the left edge, where the hardest negatives are, and compare $\tau=0.07$ with $\tau=1$. The vertical axis is our $r_j$, their $r_{i,j}$, for scores drawn uniformly on $[-1,1]$, and the steepest curve leaves the top of the plot. The score axis decreases from left to right. Original schematic after Wang and Liu, <a href="https://arxiv.org/pdf/2012.09740">Understanding the Behaviour of Contrastive Loss, Figure 3</a> (qualitative temperature effect only).</figcaption>
 </figure>
 
 </Section>

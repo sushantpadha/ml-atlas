@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="460" height="220" fill="#fff"/>
+  <text x="230" y="20" text-anchor="middle" font-size="12.5" font-weight="600">Colour histograms of crops with vs without colour distortion</text>
+
+  <!-- Left column: Without colour distortion -->
+  <text x="128" y="40" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Crop only (similar histograms)</text>
+  <rect x="34" y="48" width="88" height="48" rx="3" fill="#f8fafc" stroke="#cbd5e1"/>
+  <path d="M40 90 Q60 58 78 72 T116 90" fill="none" stroke="#2563b0" stroke-width="1.8"/>
+  <rect x="132" y="48" width="88" height="48" rx="3" fill="#f8fafc" stroke="#cbd5e1"/>
+  <path d="M138 90 Q158 60 176 74 T214 90" fill="none" stroke="#2563b0" stroke-width="1.8"/>
+
+  <rect x="34" y="108" width="88" height="48" rx="3" fill="#f8fafc" stroke="#cbd5e1"/>
+  <path d="M40 150 Q78 140 92 118 T116 150" fill="none" stroke="#475569" stroke-width="1.8"/>
+  <rect x="132" y="108" width="88" height="48" rx="3" fill="#f8fafc" stroke="#cbd5e1"/>
+  <path d="M138 150 Q176 142 190 120 T214 150" fill="none" stroke="#475569" stroke-width="1.8"/>
+
+  <!-- Right column: With colour distortion -->
+  <text x="332" y="40" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">Crop + colour distortion (varied)</text>
+  <rect x="238" y="48" width="88" height="48" rx="3" fill="#fffbeb" stroke="#fcd34d"/>
+  <path d="M244 90 Q258 62 284 82 T320 90" fill="none" stroke="#b45309" stroke-width="1.8"/>
+  <rect x="336" y="48" width="88" height="48" rx="3" fill="#fffbeb" stroke="#fcd34d"/>
+  <path d="M342 90 Q374 88 394 60 T418 90" fill="none" stroke="#b45309" stroke-width="1.8"/>
+
+  <rect x="238" y="108" width="88" height="48" rx="3" fill="#fffbeb" stroke="#fcd34d"/>
+  <path d="M244 150 Q268 122 292 146 T320 150" fill="none" stroke="#ea580c" stroke-width="1.8"/>
+  <rect x="336" y="108" width="88" height="48" rx="3" fill="#fffbeb" stroke="#fcd34d"/>
+  <path d="M342 150 Q382 148 400 116 T418 150" fill="none" stroke="#ea580c" stroke-width="1.8"/>
+
+  <!-- Row labels -->
+  <text x="20" y="75" text-anchor="middle" font-size="9" fill="#64748b" transform="rotate(-90 20 75)">Image A</text>
+  <text x="20" y="135" text-anchor="middle" font-size="9" fill="#64748b" transform="rotate(-90 20 135)">Image B</text>
+
+  <text x="230" y="182" text-anchor="middle" font-size="9.5" fill="#475569">Without colour jitter, two crops share nearly identical pixel histograms (shortcut).</text>
+  <text x="230" y="202" text-anchor="middle" font-size="10" fill="#475569">Original schematic after Chen et al. (2020), SimCLR Figure 6: qualitative shapes only.</text>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="460" height="220" fill="#fff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1L7 4L0 7z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <text x="230" y="20" text-anchor="middle" font-size="12.5" font-weight="600">Zero-shot ImageNet accuracy vs images processed</text>
+
+  <!-- Axes -->
+  <line x1="62" y1="168" x2="412" y2="168" stroke="#1a1a1a" stroke-width="1.2"/>
+  <line x1="62" y1="168" x2="62" y2="36" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="237" y="185" text-anchor="middle" font-size="10.5" fill="#475569">Images processed (log scale, schematic)</text>
+  <text x="22" y="102" text-anchor="middle" font-size="10.5" fill="#475569" transform="rotate(-90 22 102)">Zero-shot accuracy</text>
+
+  <!-- Contrastive curve (fastest) -->
+  <path d="M78 148 Q128 98 215 62 T395 44" fill="none" stroke="#2563b0" stroke-width="2.2"/>
+  <text x="195" y="54" font-size="10" font-weight="600" fill="#2563b0">Contrastive (BoW)</text>
+
+  <!-- Bag-of-words prediction (middle) -->
+  <path d="M84 156 Q165 118 275 84 T402 68" fill="none" stroke="#475569" stroke-width="2"/>
+  <text x="315" y="76" font-size="9.5" fill="#475569">Bag-of-words prediction</text>
+
+  <!-- Transformer LM (slowest) -->
+  <path d="M90 162 Q200 140 325 114 T405 98" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="335" y="128" font-size="9.5" fill="#64748b">Transformer LM</text>
+
+  <!-- Horizontal arrow comparing images needed at same accuracy -->
+  <line x1="160" y1="95" x2="232" y2="95" stroke="#1a1a1a" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="238" y1="95" x2="365" y2="95" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="275" y="108" text-anchor="middle" font-size="9" fill="#475569">fewer images to reach same accuracy</text>
+
+  <text x="230" y="206" text-anchor="middle" font-size="10" fill="#475569">Original schematic after Radford et al. (2021), Figure 2: qualitative efficiency ordering only.</text>
+</svg>

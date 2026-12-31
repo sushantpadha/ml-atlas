@@ -17,3 +17,5 @@ Source figures added:
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Removed results stated twice and added a question on two queues. Status moved from done to reviewed, because the sign-off covered the old text.
 
 Figure provenance (issue #5, Part 4 batch 1, 2026-12-31): Replaced `moco-fig1-dictionary.webp` and `moco-fig2-mechanisms.webp` with original SVG schematic diagrams (`moco-fig1-dictionary.svg`, `moco-fig2-mechanisms.svg`); old `.webp` files and unreferenced `infonce/adversarial.webp` moved to Trash. Remainder in `moco`: `infonce/moco-negatives.webp`.
+
+Figure provenance (issue #5, Part 4 batch 2, 2026-12-31): Replaced `infonce/moco-negatives.webp` with original schematic SVG (`infonce/moco-negatives.svg`); old `.webp` moved to Trash.

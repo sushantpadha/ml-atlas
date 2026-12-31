@@ -14,3 +14,5 @@ Source figures added:
 - `siglip-fig2-batch.webp`: Figure 2 left panel, Zhai et al., https://arxiv.org/pdf/2303.15343. Licence: CC BY 4.0. Cropped.
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure provenance (issue #5, Part 4 batch 2, 2026-12-31): Verified CC BY 4.0 licence on arXiv:2303.15343 for `siglip-fig1.webp` and `siglip-fig2-batch.webp`.

@@ -80,7 +80,7 @@ since the cross term has conditional mean zero. The first term does not involve 
 
 <figure>
 <img src="figures/masked-image/mae-reconstruction.webp" alt="Two examples, each with a heavily masked image, a blurred but recognisable reconstruction and the original." />
-<figcaption>Masked input, reconstruction and original for validation images, here with 80% masked, so 39 of 196 patches are visible. The visible patches in the reconstruction are also network output, and look worse because they carry no loss. He et al., <a href="https://arxiv.org/pdf/2111.06377#page=2">Figure 2, p. 2</a>, cropped.</figcaption>
+<figcaption>Masked input, reconstruction and original for validation images, here with 80% masked, so 39 of 196 patches are visible. The visible patches in the reconstruction are also network output, and look worse because they carry no loss. He et al., <a href="https://arxiv.org/pdf/2111.06377#page=2">Figure 2, p. 2</a>, cropped, CC BY 4.0.</figcaption>
 </figure>
 
 Let the visible bit $V$ and hidden bit $Y$ each be a fair sign, with probability $q$ that they agree. After seeing $V=+1$, the decoder assigns probability $q$ to $Y=+1$, giving the conditional mean $2q-1$. By symmetry the prediction is $(2q-1)V$ for either sign. Since $Y^2=1$, the least squared error is $1-(2q-1)^2$.
@@ -125,7 +125,7 @@ The calculation explains the pressure toward a high ratio and does not predict t
 
 <figure>
 <img src="figures/masked-image/mae-mask-ratio.webp" alt="Fine-tuned accuracy is nearly flat from 40 to 80 percent masking. Linear probe accuracy rises steadily to 75 percent and then falls." />
-<figcaption>ViT-L accuracy against masking ratio, fine-tuned above and linear probe below. The two vertical axes have different ranges. He et al., <a href="https://arxiv.org/pdf/2111.06377#page=4">Figure 5, p. 4</a>.</figcaption>
+<figcaption>ViT-L accuracy against masking ratio, fine-tuned above and linear probe below. The two vertical axes have different ranges. He et al., <a href="https://arxiv.org/pdf/2111.06377#page=4">Figure 5, p. 4</a>, CC BY 4.0.</figcaption>
 </figure>
 
 The linear probe rises by $19$ points from $10\%$ to $75\%$, so a ratio near BERT's would have been a poor choice for MAE's frozen features. Fine-tuned accuracy is nearly flat from $40\%$ to $80\%$. The two measures suggest different things about how sensitive the method is. The pattern of the mask matters as much as the ratio: at $75\%$, random masking gave $84.9$ fine-tuned and $73.5$ linear, large blocks $82.8$ and $63.9$, and a regular grid $84.0$ and $66.0$ ([p. 5, Table 1f](https://arxiv.org/pdf/2111.06377#page=5)). The grid gives lower training loss and sharper pictures, yet worse features (p. 6). Nor is $75\%$ a property of images. SimMIM, which keeps mask tokens in the encoder and hides squares of side $32$, was accurate from $10\%$ to $70\%$ and best at $50\%$ ([p. 5, Table 1](https://arxiv.org/pdf/2111.09886#page=5)).

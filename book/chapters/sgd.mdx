@@ -19,8 +19,8 @@ Single-example updates also appeared in the perceptron and least-mean-squares ru
 The training-loss curves below show why early progress is a useful quantity to measure. On the RCV1 logistic regression problem, SGD lowers the objective substantially before a batch method catches up. The amount of data processed is the relevant budget for that comparison. We will return to how accuracy and batch size alter the comparison.
 
 <figure>
-<img src="figures/sgd/sg-vs-lbfgs.webp" alt="On RCV1 logistic regression the SGD curve drops earlier than the L-BFGS curve, which later catches up." />
-<figcaption>The plotted training objective $R_n$ is our $f$. The red SGD curve falls earlier in the first passes through the data. The blue batch L-BFGS curve catches up after several passes. Bottou, Curtis and Nocedal (2018), figure 3.1.</figcaption>
+<img src="figures/sgd/sg-vs-lbfgs.svg" alt="Qualitative schematic: on RCV1 logistic regression the SGD curve drops earlier than the batch L-BFGS curve, which later catches up." />
+<figcaption>Qualitative schematic illustrating that SGD lowers the training objective $f$ earlier in the first passes through the data while batch L-BFGS catches up after several passes (reproduced from description in [Bottou, Curtis and Nocedal (2018), figure 3.1](https://arxiv.org/pdf/1606.04838)).</figcaption>
 </figure>
 
 We will answer the following questions in turn.
@@ -155,8 +155,8 @@ These conditions give no rate, for which we need a particular schedule. An inver
 A stagewise schedule holds $\eta$ constant for a block of steps and then reduces it. Suppose the error upper bound at the end of a stage is at most twice its floor $F$. Halving $\eta$ halves the floor, so the new error starts at most four times the new floor. The contraction in (4) needs a factor of at most $1/3$ to bring an initial error of four floors down to two. For small $\eta\mu$, that takes order $1/(\eta\mu)$ steps. The stage lengths grow geometrically while the error bounds decrease geometrically. This yields an inverse-time rate at stage endpoints. The argument sets an error criterion using a known floor. In applications one generally lacks both $f^*$ and the variance constant needed to compute it. [Bottou, Curtis and Nocedal (2018), section 4.2](https://arxiv.org/pdf/1606.04838#page=27) illustrate the schedule below.
 
 <figure>
-<img src="figures/sgd/halving-steps.webp" alt="Successive constant-step bounds approach lower objective values over progressively longer stages." />
-<figcaption>The authors use $\alpha$ for our $\eta$ and $F$ for our objective $f$. The level $F_\alpha$ corresponds to $f^*+F$ in our notation. Halving the step lowers this level and extends the next stage. Bottou, Curtis and Nocedal (2018), figure 4.1.</figcaption>
+<img src="figures/sgd/halving-steps.svg" alt="Successive constant-step bounds approach lower objective values over progressively longer stages." />
+<figcaption>Original plot of the stagewise contraction bound for $\mu=1$, $\sigma^2/B=1$, halving $\eta$ when the error bound reaches twice its asymptotic floor. Compare with [Bottou, Curtis and Nocedal (2018), figure 4.1](https://arxiv.org/pdf/1606.04838#page=27).</figcaption>
 </figure>
 
 Equation (6) lets us compare schedules by an exact error criterion. Start at $w_0=3$ with $\sigma^2=B=1$ and aim for twice the exact floor of $\eta=0.01$, about $0.00503$. Using $0.01$ throughout takes $373$ steps. Starting at $0.1$ and switching to $0.01$ after reaching twice the first stage's floor takes $25$ steps before the switch and $146$ after it. The smaller late step achieves the same target once the larger step has reduced the initial error.
@@ -306,8 +306,8 @@ The RCV1 comparison in <Ref id="introduction" /> concerns training loss at a giv
 The entries are means and standard deviations over five runs. With gradual warmup the validation error at $8192$ was close to that of the $256$ baseline, and the authors completed the $8192$ run in about an hour. Above that batch size both training and validation error worsened in their scaling experiment. The increase in training error shows that transferring this schedule to larger batches can already impair optimisation on the training set.
 
 <figure>
-<img src="figures/sgd/error-vs-batch.webp" alt="ImageNet validation error stays nearly level through batch size 8192 and rises at larger batch sizes." />
-<figcaption>The horizontal axis is the batch size $B$ for the linear scaling and warmup experiment. The shaded band spans two standard deviations on either side of the mean. Goyal et al. (2017), figure 1.</figcaption>
+<img src="figures/sgd/error-vs-batch.svg" alt="ImageNet validation error stays nearly level through batch size 8192 and rises at larger batch sizes." />
+<figcaption>Reported ImageNet top-1 validation error (mean and $\pm 2$ SD band over five runs) for the gradual-warmup rows in the table above. Data from [Goyal et al. (2017), pp. 6-9](https://arxiv.org/pdf/1706.02677#page=6).</figcaption>
 </figure>
 
 ### Saturation and retuning
@@ -315,8 +315,8 @@ The entries are means and standard deviations over five runs. With gradual warmu
 The local quadratic model of <Ref id="noise-scale" /> predicts a change from linear scaling to saturation. [McCandlish et al. (2018), figure 5](https://arxiv.org/pdf/1812.06162) report that a constant learning rate selected by a sweep for an SVHN classifier behaves qualitatively this way. They reported critical batch sizes ranging from about $20$ for an SVHN autoencoder to over $10$ million in their Dota experiments (where the measured batch is a lower bound), and found that the noise scale can grow substantially during training. The scale varies with the task and the point in parameter space.
 
 <figure>
-<img src="figures/sgd/optimal-rate-vs-batch.webp" alt="Best constant learning rate on an SVHN classifier increases with batch size at first and then levels off." />
-<figcaption>The learning rate selected by the sweep corresponds to a constant $\eta$ over training. Equation (9) of <Ref id="noise-scale" /> models the best step for a single local quadratic. Compare the change in slope with the predicted saturation. McCandlish et al. (2018), figure 5, left panel.</figcaption>
+<img src="figures/sgd/optimal-rate-vs-batch.svg" alt="Best constant learning rate increases linearly with batch size at first and then levels off at the noise scale." />
+<figcaption>Original log-log plot of the local-quadratic noise-scale model $\eta^*(B)/\eta_{\max} = 1/(1+B_{\rm noise}/B)$ from (9) of <Ref id="noise-scale" />, showing the transition from linear scaling to saturation. Compare with [McCandlish et al. (2018), figure 5](https://arxiv.org/pdf/1812.06162).</figcaption>
 </figure>
 
 [Shallue et al. (2019), pp. 15-19 and 26-31](https://arxiv.org/pdf/1811.03600) retuned the training parameters at each batch size across 35 workloads. They measured updates to a target validation error. Where scaling was close to perfect, doubling $B$ roughly halved the required updates. Across workloads, this regime ended at batch sizes between about $2^4$ and $2^{13}$. The largest batch size that provided any update reduction ranged from about $2^9$ to $2^{16}$. They found no dependable fixed rule for transferring a step size between batch sizes. Their curves use the best trial found in hand-chosen search spaces, so the comparison depends on the tuning effort as well as the workloads.
@@ -502,8 +502,8 @@ $$
 The derivative is continuous, and its linear pieces have slopes in $[1,25]$. Thus $f$ is $25$-smooth and $1$-strongly convex. Starting at $x_{-1}=x_0=3.3$, the quadratic tuning $\eta=1/9$ and $\beta=4/9$ approaches the cycle with values approximately $-1.802$, $2.116$ and $0.647$. The derivative remains Lipschitz across the breakpoints, but the recurrence switches between different affine maps as the iterates cross them.
 
 <figure>
-<img src="figures/sgd/heavy-ball-cycle.webp" alt="The heavy-ball iterates repeat a three-point cycle on a smooth strongly convex objective." />
-<figcaption>The curve is $f$, and the three marked points joined by arrows are the limit cycle of (7) under the quadratic-optimal parameters for $\mu=1$ and $L=25$. Dashed lines separate the linear pieces of $f'$. Lessard, Recht and Packard (2016), figure 7.</figcaption>
+<img src="figures/sgd/heavy-ball-cycle.svg" alt="The heavy-ball iterates repeat a three-point cycle on a smooth strongly convex objective." />
+<figcaption>Original simulation of (7) with $\eta=1/9$ and $\beta=4/9$ on the piecewise-quadratic objective $f$ defined above, showing the three-point limit cycle joined by arrows. Dashed lines separate the linear pieces of $f'$. Following [Lessard, Recht and Packard (2016), figure 7](https://arxiv.org/pdf/1408.3595).</figcaption>
 </figure>
 
 ### Additive noise

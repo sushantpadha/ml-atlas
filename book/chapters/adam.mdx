@@ -222,8 +222,8 @@ If $2/\eta$ is an integer and $x$ starts on the grid of spacing $\eta$, the iter
 Memory does not remove the problem. For any constants with $\beta_1\lt\sqrt{\beta_2}$, [Reddi et al., Theorems 2 and 3](https://arxiv.org/pdf/1904.09237) construct convex problems with a rare large gradient on which Adam's average regret does not vanish. <Ref id="counterexample" /> proves a periodic case.
 
 <figure>
-<img src="figures/adam/adam-vs-amsgrad.webp" alt="Three panels on a one-dimensional convex problem: Adam's average regret stays above 0.2 while AMSGrad's falls towards zero, and Adam's iterate sits at plus one while AMSGrad's moves towards minus one, in both the online and the stochastic versions." />
-<figcaption>A linear loss on $[-1,1]$ with slope 1010 once in every 101 steps and $-10$ otherwise, run with $\beta_1=0.9$ and $\beta_2=0.99$. Top to bottom: average regret, online iterate $x_t$, stochastic iterate. Their $x_t$ is a weight and their $t$ is our $k$. Reddi et al. (2018), <a href="https://arxiv.org/pdf/1904.09237">Figure 1</a>.</figcaption>
+<img src="figures/adam/adam-vs-amsgrad.svg" alt="Two panels on a one-dimensional convex problem: Adam's average regret stays positive while AMSGrad's falls towards zero, and Adam's iterate sits near plus one while AMSGrad's moves towards minus one." />
+<figcaption>Original online simulation of the linear loss on $[-1,1]$ with slope 1010 once in every 101 steps and $-10$ otherwise, run with $\beta_1=0.9$ and $\beta_2=0.99$. Top: average regret; bottom: iterate $x_t$. Following Reddi et al. (2018), <a href="https://arxiv.org/pdf/1904.09237">Figure 1</a>.</figcaption>
 </figure>
 
 ### The error in the original proof
@@ -307,8 +307,8 @@ For a preconditioner that stays fixed, say $M=\mathrm{diag}(1/s_1,\ldots,1/s_d)$
 The authors trained a 26-layer Shake-Shake residual network on CIFAR-10 over a grid of learning rates and decay coefficients. With AdamW the region of good test error is nearly separable in the two, so they can be tuned one at a time. With the penalty inside Adam the valley is tilted, and the best runs with a positive coefficient are about no better than with none (p. 7). In longer runs of 1800 epochs at the default learning rate, the paper reports a 15% relative improvement in test error on CIFAR-10 and on ImageNet32x32 (p. 8). The paper also finds that the best coefficient shrinks as the number of updates grows, and that a schedule multiplier still helps an adaptive method. All of this concerns image classification, as the authors say (p. 9).
 
 <figure>
-<img src="figures/adam/decay-grid.webp" alt="Two heat maps of test error over learning rate and decay coefficient. Adam with an L2 penalty has a narrow diagonal valley; AdamW has a lower valley aligned with the axes." />
-<figcaption>Test error (colour) over the learning rate and the decay coefficient, Adam with an L2 penalty above and AdamW below. The paper's decay coefficient is not multiplied by the learning rate. Loshchilov and Hutter (2019), <a href="https://arxiv.org/pdf/1711.05101">Figure 2</a>, bottom row.</figcaption>
+<img src="figures/adam/decay-grid.svg" alt="Qualitative schematic of two heat maps of test error over learning rate and decay coefficient. Adam with an L2 penalty has a narrow diagonal valley; AdamW has a broader valley aligned with the axes." />
+<figcaption>Qualitative schematic of test error over learning rate and decay coefficient: Adam with an $L_2$ penalty (left, coupled diagonal valley) versus AdamW (right, axis-aligned valley). Illustrating Loshchilov and Hutter (2019), <a href="https://arxiv.org/pdf/1711.05101">Figure 2</a>, bottom row.</figcaption>
 </figure>
 
 </Section>
@@ -344,8 +344,8 @@ Several accounts have been proposed. They are not exclusive, and no single one i
 **Early updates in language model training.** [Kosson, Messmer and Jaggi (2024)](https://arxiv.org/pdf/2410.23922) train a 124M-parameter GPT-2 with AdamW at $\beta_2=0.95$ and batch size 480, and find that omitting warmup leaves a gap that does not close. They identify three causes: the bias correction of $\beta_1$ inflates the norm of the early updates, those updates are large relative to the initial weights, and early gradients are highly correlated within a batch, so that the effective batch is small. A sign-based optimiser that they modify to remove the first two shrinks the benefit of warmup but does not eliminate it (p. 6).
 
 <figure>
-<img src="figures/adam/warmup-gpt2.webp" alt="Four panels for GPT-2: warmup schedules, final validation loss against peak learning rate, training loss, and relative update size, where the run without warmup starts with a large spike." />
-<figcaption>Warmup lengths as a percentage of training (top left), final validation loss against peak learning rate (top right), training loss, and the norm of the update relative to its maximum (bottom right), which spikes at the start without warmup (black). Kosson et al. (2024), <a href="https://arxiv.org/pdf/2410.23922">Figure 1</a>.</figcaption>
+<img src="figures/adam/warmup-gpt2.svg" alt="Qualitative four-panel schematic for GPT-2: warmup schedules, final validation loss against peak learning rate, training loss, and relative update size, where the run without warmup starts with a large spike." />
+<figcaption>Qualitative four-panel schematic illustrating warmup schedules, final validation loss against peak learning rate, training loss, and relative update norm (which spikes at the start without warmup, black). Illustrating Kosson et al. (2024), <a href="https://arxiv.org/pdf/2410.23922">Figure 1</a>.</figcaption>
 </figure>
 
 </Section>
@@ -357,8 +357,8 @@ Several accounts have been proposed. They are not exclusive, and no single one i
 [Kunstner et al. (2024)](https://arxiv.org/pdf/2402.19449) ask why Adam so clearly beats SGD on language models. Training GPT2-Small on WikiText-103, they group tokens by frequency and find that SGD makes little or no progress on the rarest group, while Adam progresses on all groups. The same gap appears in convolutional networks and vision transformers on image data made heavy-tailed, and in a linear softmax model, also with full-batch gradients, so batch noise is not its cause. Sign descent behaves like Adam, and upweighting rare classes helps SGD.
 
 <figure>
-<img src="figures/adam/rare-classes.webp" alt="Training loss by token frequency. Under SGD the curve for the rarest tokens stays near its initial value; under Adam every frequency group decreases." />
-<figcaption>Training loss by token frequency, GPT2-Small on WikiText-103, SGD with momentum (left) and Adam (right). Yellow is the rarest tenth of samples, dark purple the most frequent. Kunstner et al. (2024), <a href="https://arxiv.org/pdf/2402.19449">Figure 1c-d</a>.</figcaption>
+<img src="figures/adam/rare-classes.svg" alt="Qualitative schematic of training loss by token frequency. Under SGD the curve for the rarest tokens stays near its initial value; under Adam every frequency group decreases." />
+<figcaption>Qualitative schematic of training loss by token frequency under SGD with momentum (left) and Adam (right). Yellow is the rarest tenth of samples, dark purple the most frequent. Illustrating Kunstner et al. (2024), <a href="https://arxiv.org/pdf/2402.19449">Figure 1c-d</a>.</figcaption>
 </figure>
 
 Their Theorem 3 isolates the mechanism in a toy problem where every example of class $c$ is the basis vector $e_c$ and class $c$ has frequency $\pi_c$. Under gradient flow the loss of class $c$ decays as $\Theta(1/(\pi_ct))$ at time $t$. Under continuous-time sign descent it decays as $\Theta(e^{-ct'})$ with a rate that is the same for every class. A rare class gives its parameters small and infrequent gradients, and normalisation undoes the smallness. This is AdaGrad's original motivation. The theorem concerns a toy model and training loss, and the authors do not claim that it is the only cause.
@@ -370,15 +370,15 @@ Earlier evidence in the Adam paper has the same shape. On logistic regression ov
 [Wilson et al. (2017)](https://arxiv.org/pdf/1705.08292) argued that adaptive methods find solutions that predict worse. They constructed a separable problem with more parameters than examples on which AdaGrad, RMSProp and Adam reach test error near $1/2$ while SGD reaches zero. On four deep learning tasks they tuned the step size and its decay for every method and found adaptive methods behind. On CIFAR-10 the test errors were 7.65% for SGD, 7.74% for heavy ball, 9.60% for RMSProp, 9.78% for Adam and 11.34% for AdaGrad.
 
 <figure>
-<img src="figures/adam/adaptive-generalisation.webp" alt="Training and test error curves on CIFAR-10. SGD and heavy ball end with the lowest test error; RMSProp, Adam and AdaGrad end higher." />
-<figcaption>VGG on CIFAR-10, training and test error, with the step size and its decay tuned for each method. Adam (Default) uses the default step size. Wilson et al. (2017), <a href="https://arxiv.org/pdf/1705.08292">Figure 1</a>.</figcaption>
+<img src="figures/adam/adaptive-generalisation.svg" alt="Horizontal bar chart of reported CIFAR-10 final test errors: SGD 7.65%, heavy ball 7.74%, RMSProp 9.60%, Adam 9.78%, and AdaGrad 11.34%." />
+<figcaption>Reported final CIFAR-10 test errors with step size and decay tuned for each method: SGD 7.65%, heavy ball 7.74%, RMSProp 9.60%, Adam 9.78%, AdaGrad 11.34%. Data from Wilson et al. (2017), <a href="https://arxiv.org/pdf/1705.08292">Figure 1</a>.</figcaption>
 </figure>
 
 [Choi et al. (2019)](https://arxiv.org/pdf/1910.05446) pointed out that Adam, with suitable hyperparameters, can imitate momentum SGD, so a sufficiently thorough search should never leave it behind. Tuning $\beta_1$, $\beta_2$, $\varepsilon$ and the schedule as well, they reproduce the gap of Wilson et al. and then close it. On a Transformer language model, Adam needs 60% of momentum's steps to reach the target error. The best $\varepsilon$ ranged over about ten orders of magnitude across workloads. The batch size was held fixed and the tuning budgets were large.
 
 <figure>
-<img src="figures/adam/tuning-ranking.webp" alt="Final test error for SGD, momentum, RMSProp and Adam. With only the learning rate searched, RMSProp and Adam are worse; with more hyperparameters tuned, the four coincide." />
-<figcaption>Final test error on CIFAR-10. The gap at top left closes when more hyperparameters are tuned; their $\gamma$ is momentum. The bottom row repeats the comparison in the authors' code. Choi et al. (2019), <a href="https://arxiv.org/pdf/1910.05446">Figure 3</a>.</figcaption>
+<img src="figures/adam/tuning-ranking.svg" alt="Qualitative schematic of final test error for SGD, momentum, RMSProp and Adam. With only the learning rate searched, RMSProp and Adam are worse; with more hyperparameters tuned, the four coincide." />
+<figcaption>Qualitative schematic illustrating how the gap between adaptive methods and SGD/momentum closes as more hyperparameters are tuned. Illustrating Choi et al. (2019), <a href="https://arxiv.org/pdf/1910.05446">Figure 3</a>.</figcaption>
 </figure>
 
 A generalisation gap is therefore a statement about a tuning protocol as well as about an algorithm. Neither study settles which method wins at a fixed, small tuning budget on a new task.

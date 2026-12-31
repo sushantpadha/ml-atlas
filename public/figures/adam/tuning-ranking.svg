@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="IBM Plex Sans, system-ui, sans-serif" font-size="11" fill="#1a1a1a" role="img" aria-label="Qualitative schematic showing test error rankings converge when more hyperparameters are tuned">
+  <rect width="460" height="220" rx="4" fill="#ffffff"/>
+  <text x="230.0" y="19" text-anchor="middle" font-size="11.5" font-weight="600">Qualitative schematic: tuning budget closes the gap</text>
+  <line x1="56" y1="34" x2="56" y2="174" stroke="#444444" stroke-width="1.2"/>
+  <line x1="56" y1="174" x2="438" y2="174" stroke="#444444" stroke-width="1.2"/>
+  <line x1="124.8" y1="34" x2="124.8" y2="174" stroke="#eef1f5" stroke-width="1"/>
+  <text x="124.8" y="190" text-anchor="middle" font-size="9.5" fill="#444444">LR only</text>
+  <line x1="254.6" y1="34" x2="254.6" y2="174" stroke="#eef1f5" stroke-width="1"/>
+  <text x="254.6" y="190" text-anchor="middle" font-size="9.5" fill="#444444">LR + momentum / β₁</text>
+  <line x1="380.7" y1="34" x2="380.7" y2="174" stroke="#eef1f5" stroke-width="1"/>
+  <text x="380.7" y="190" text-anchor="middle" font-size="9.5" fill="#444444">LR + β₁, β₂, ε, schedule</text>
+  <polyline fill="none" stroke="#2563b0" stroke-width="2.3" points="124.8,78.8 254.6,73.2 380.7,70.4"/>
+  <circle cx="124.8" cy="78.8" r="3.8" fill="#2563b0"/>
+  <circle cx="254.6" cy="73.2" r="3.8" fill="#2563b0"/>
+  <circle cx="380.7" cy="70.4" r="3.8" fill="#2563b0"/>
+  <polyline fill="none" stroke="#d97706" stroke-width="2.3" points="124.8,132.0 254.6,87.2 380.7,71.8"/>
+  <circle cx="124.8" cy="132.0" r="3.8" fill="#d97706"/>
+  <circle cx="254.6" cy="87.2" r="3.8" fill="#d97706"/>
+  <circle cx="380.7" cy="71.8" r="3.8" fill="#d97706"/>
+  <polyline fill="none" stroke="#c2410c" stroke-width="2.3" points="124.8,137.6 254.6,84.4 380.7,69.0"/>
+  <circle cx="124.8" cy="137.6" r="3.8" fill="#c2410c"/>
+  <circle cx="254.6" cy="84.4" r="3.8" fill="#c2410c"/>
+  <circle cx="380.7" cy="69.0" r="3.8" fill="#c2410c"/>
+  <rect x="304" y="40" width="128" height="58" rx="3" fill="#ffffff" stroke="#d9dee5"/>
+  <line x1="312" y1="55" x2="330" y2="55" stroke="#2563b0" stroke-width="2.3"/>
+  <text x="336" y="58.5" font-size="9.5" font-weight="600" fill="#2563b0">SGD / Momentum</text>
+  <line x1="312" y1="71" x2="330" y2="71" stroke="#d97706" stroke-width="2.3"/>
+  <text x="336" y="74.5" font-size="9.5" font-weight="600" fill="#d97706">RMSProp</text>
+  <line x1="312" y1="87" x2="330" y2="87" stroke="#c2410c" stroke-width="2.3"/>
+  <text x="336" y="90.5" font-size="9.5" font-weight="600" fill="#c2410c">Adam</text>
+  <text x="247.0" y="210" text-anchor="middle" font-size="11">Hyperparameters tuned (illustrative progression)</text>
+  <text transform="translate(16,104.0) rotate(-90)" text-anchor="middle" font-size="11">Relative accuracy (higher = better)</text>
+</svg>

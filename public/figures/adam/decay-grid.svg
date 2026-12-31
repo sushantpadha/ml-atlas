@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" font-family="IBM Plex Sans, system-ui, sans-serif" font-size="11" fill="#1a1a1a" role="img" aria-label="Qualitative schematic of test error heat maps for Adam with L2 penalty and AdamW">
+  <rect width="480" height="220" rx="4" fill="#ffffff"/>
+  <text x="240.0" y="18" text-anchor="middle" font-size="11.5" font-weight="600">Qualitative schematic: learning rate vs. decay heat maps</text>
+  <text x="132.0" y="36" text-anchor="middle" font-size="10.5" font-weight="600">Adam + L2 (coupled valley)</text>
+  <rect x="44" y="44" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="66" y="44" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="88" y="44" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="110" y="44" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="132" y="44" width="22" height="20" fill="rgb(212,227,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="154" y="44" width="22" height="20" fill="rgb(159,193,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="176" y="44" width="22" height="20" fill="rgb(105,159,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="198" y="44" width="22" height="20" fill="rgb(92,151,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="44" y="64" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="66" y="64" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="88" y="64" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="110" y="64" width="22" height="20" fill="rgb(189,212,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="132" y="64" width="22" height="20" fill="rgb(132,176,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="154" y="64" width="22" height="20" fill="rgb(79,142,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="176" y="64" width="22" height="20" fill="rgb(111,163,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="198" y="64" width="22" height="20" fill="rgb(172,201,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="44" y="84" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="66" y="84" width="22" height="20" fill="rgb(231,239,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="88" y="84" width="22" height="20" fill="rgb(170,200,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="110" y="84" width="22" height="20" fill="rgb(109,161,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="132" y="84" width="22" height="20" fill="rgb(69,136,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="154" y="84" width="22" height="20" fill="rgb(130,175,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="176" y="84" width="22" height="20" fill="rgb(191,213,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="198" y="84" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="44" y="104" width="22" height="20" fill="rgb(212,227,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="66" y="104" width="22" height="20" fill="rgb(151,188,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="88" y="104" width="22" height="20" fill="rgb(90,149,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="110" y="104" width="22" height="20" fill="rgb(92,151,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="132" y="104" width="22" height="20" fill="rgb(149,187,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="154" y="104" width="22" height="20" fill="rgb(210,225,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="176" y="104" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="198" y="104" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="44" y="124" width="22" height="20" fill="rgb(132,176,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="66" y="124" width="22" height="20" fill="rgb(71,137,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="88" y="124" width="22" height="20" fill="rgb(119,168,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="110" y="124" width="22" height="20" fill="rgb(172,201,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="132" y="124" width="22" height="20" fill="rgb(229,237,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="154" y="124" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="176" y="124" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="198" y="124" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="44" y="144" width="22" height="20" fill="rgb(92,151,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="66" y="144" width="22" height="20" fill="rgb(145,184,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="88" y="144" width="22" height="20" fill="rgb(199,218,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="110" y="144" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="132" y="144" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="154" y="144" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="176" y="144" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="198" y="144" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="44" y="44" width="176" height="120" fill="none" stroke="#475569" stroke-width="1"/>
+  <text x="132.0" y="179" text-anchor="middle" font-size="9.5" fill="#444444">Learning rate (log scale)</text>
+  <text transform="translate(32,104.0) rotate(-90)" text-anchor="middle" font-size="9.5" fill="#444444">Decay coeff.</text>
+  <text x="354.0" y="36" text-anchor="middle" font-size="10.5" font-weight="600">AdamW (axis-aligned valley)</text>
+  <rect x="266" y="44" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="288" y="44" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="310" y="44" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="332" y="44" width="22" height="20" fill="rgb(222,233,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="354" y="44" width="22" height="20" fill="rgb(216,229,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="376" y="44" width="22" height="20" fill="rgb(227,236,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="398" y="44" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="420" y="44" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="266" y="64" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="288" y="64" width="22" height="20" fill="rgb(189,212,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="310" y="64" width="22" height="20" fill="rgb(150,188,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="332" y="64" width="22" height="20" fill="rgb(128,174,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="354" y="64" width="22" height="20" fill="rgb(122,170,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="376" y="64" width="22" height="20" fill="rgb(133,177,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="398" y="64" width="22" height="20" fill="rgb(160,194,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="420" y="64" width="22" height="20" fill="rgb(204,222,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="266" y="84" width="22" height="20" fill="rgb(193,214,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="288" y="84" width="22" height="20" fill="rgb(137,179,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="310" y="84" width="22" height="20" fill="rgb(98,155,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="332" y="84" width="22" height="20" fill="rgb(76,141,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="354" y="84" width="22" height="20" fill="rgb(70,137,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="376" y="84" width="22" height="20" fill="rgb(81,144,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="398" y="84" width="22" height="20" fill="rgb(108,161,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="420" y="84" width="22" height="20" fill="rgb(152,189,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="266" y="104" width="22" height="20" fill="rgb(182,208,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="288" y="104" width="22" height="20" fill="rgb(127,173,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="310" y="104" width="22" height="20" fill="rgb(88,148,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="332" y="104" width="22" height="20" fill="rgb(66,134,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="354" y="104" width="22" height="20" fill="rgb(60,130,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="376" y="104" width="22" height="20" fill="rgb(71,137,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="398" y="104" width="22" height="20" fill="rgb(98,154,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="420" y="104" width="22" height="20" fill="rgb(142,182,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="266" y="124" width="22" height="20" fill="rgb(213,227,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="288" y="124" width="22" height="20" fill="rgb(158,192,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="310" y="124" width="22" height="20" fill="rgb(119,168,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="332" y="124" width="22" height="20" fill="rgb(97,154,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="354" y="124" width="22" height="20" fill="rgb(91,150,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="376" y="124" width="22" height="20" fill="rgb(102,157,246)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="398" y="124" width="22" height="20" fill="rgb(129,174,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="420" y="124" width="22" height="20" fill="rgb(173,202,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="266" y="144" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="288" y="144" width="22" height="20" fill="rgb(231,238,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="310" y="144" width="22" height="20" fill="rgb(192,214,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="332" y="144" width="22" height="20" fill="rgb(170,200,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="354" y="144" width="22" height="20" fill="rgb(164,196,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="376" y="144" width="22" height="20" fill="rgb(175,203,247)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="398" y="144" width="22" height="20" fill="rgb(202,220,248)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="420" y="144" width="22" height="20" fill="rgb(241,245,249)" stroke="#ffffff" stroke-width="0.6"/>
+  <rect x="266" y="44" width="176" height="120" fill="none" stroke="#475569" stroke-width="1"/>
+  <text x="354.0" y="179" text-anchor="middle" font-size="9.5" fill="#444444">Learning rate (log scale)</text>
+  <text transform="translate(254,104.0) rotate(-90)" text-anchor="middle" font-size="9.5" fill="#444444">Decay coeff.</text>
+  <text x="240.0" y="210" text-anchor="middle" font-size="10" fill="#64748b">Darker blue = lower test error (schematic illustration of separability)</text>
+</svg>

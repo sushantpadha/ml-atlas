@@ -39,3 +39,5 @@ Strict review for issue #9 (2026-12-30): read in full. Murphy figure 6.3 (CC BY-
 Figure audit (#5, 2026-12-31): 5 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission). See `docs/figure-audit.md`.
 
 Figure audit update (#5, Batch 1): replaced `cross-entropy/shannon-binary-entropy.webp` with original computed `shannon-binary-entropy.svg` (`checks/figures_part0.py`).
+
+Figure audit update (#5, Batch 3): replaced `cross-entropy/gneiting-brier-log.webp` and `cross-entropy/deletang-arithmetic-coding.webp` with original computed/schematic `gneiting-brier-log.svg` and `deletang-arithmetic-coding.svg` (`checks/figures_part0_batch3.py`).

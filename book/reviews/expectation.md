@@ -19,3 +19,5 @@ Figure audit (#5, 2026-12-31): 4 referenced `.webp` figure(s) unresolved (licenc
 Figure audit update (#5, Batch 1): replaced `expectation/jensen.webp` with original computed `jensen.svg` (`checks/figures_part0.py`).
 
 Figure audit update (#5, Batch 2): replaced `expectation/grouping.webp` and `expectation/linearity-table.webp` with original illustrative diagrams `grouping.svg` and `linearity-table.svg` (`checks/figures_part0.py`).
+
+Figure audit update (#5, Batch 3): replaced `expectation/tinyclip-batch.webp` with original schematic diagram `tinyclip-batch.svg` (`checks/figures_part0_batch3.py`).

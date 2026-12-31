@@ -19,3 +19,5 @@ Figure audit (#5, 2026-12-31): 3 referenced `.webp` figure(s) unresolved (licenc
 Figure audit update (#5, Batch 1): replaced `entropy/shannon-binary-entropy.webp` with original computed `shannon-binary-entropy.svg` (`checks/figures_part0.py`); removed unreferenced `mackay-surprisal-entropy.webp` and `shannon51-english-bounds.webp`.
 
 Figure audit update (#5, Batch 2): replaced `entropy/shannon-grouping.webp` with original diagram `shannon-grouping.svg` (`checks/figures_part0.py`).
+
+Figure audit update (#5, Batch 3): replaced `entropy/paninski-plugin-bias.webp` with reproducible simulated `paninski-plugin-bias.svg` (`checks/figures_part0_batch3.py`).

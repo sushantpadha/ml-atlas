@@ -1,3 +1,5 @@
 PASS. Verified Dao Algorithm 1, Theorems 1 and 2 and Figure 2, FlashAttention-2 Algorithm 1, online normalisation Algorithm 3 and the A100 whitepaper. The calculation assumes equal bandwidth shares, 5120 L2 bytes per cycle and 1410 MHz. Figure 2 reports profiler counts that do not match a full dense shape count, so the chapter attributes the reported figures explicitly. Checked the phone plots, CPU tile loop, causal mask and PyTorch guidance. No GPU kernel ran.
 
 Strict review (issue #9, 2026-12-30): rewritten to STYLE.md with an abstract, history, a correctness argument and limits. Added source Figure 1, left and centre (tiling.webp, Dao et al. 2022, https://arxiv.org/abs/2205.14135, arXiv non-exclusive distribution licence), and the measured memory and runtime from Tables 20 and 21. Dropped an unsupported sentence that it made long contexts trainable on ordinary cards. Rabe and Staats are described from Dao et al., appendix B.5, and were not opened. Status moved from done to reviewed.
+
+- 2026-12-31 (#5): Replaced `tiling.webp` with original SVG diagram (`tiling.svg`). Updated caption to note redrawn provenance.

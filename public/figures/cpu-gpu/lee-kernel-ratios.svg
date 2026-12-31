@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 310" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="600" height="310" fill="#fff"/>
+  <text x="18" y="128" text-anchor="middle" font-size="12" font-weight="600" transform="rotate(-90 18 128)">Normalized to Core i7</text>
+
+  <!-- Plot area: x=54..574, y=20..210 (height=190, range 0..6 => 31.67 px/unit) -->
+  <g stroke="#cbd5e1" stroke-width="1">
+    <line x1="54" y1="210" x2="574" y2="210" stroke="#475569"/>
+    <line x1="54" y1="178.3" x2="574" y2="178.3"/>
+    <line x1="54" y1="146.7" x2="574" y2="146.7"/>
+    <line x1="54" y1="115.0" x2="574" y2="115.0"/>
+    <line x1="54" y1="83.3" x2="574" y2="83.3"/>
+    <line x1="54" y1="51.7" x2="574" y2="51.7"/>
+    <line x1="54" y1="20.0" x2="574" y2="20.0"/>
+  </g>
+  <line x1="54" y1="20" x2="54" y2="210" stroke="#475569" stroke-width="1"/>
+
+  <!-- Y labels -->
+  <g text-anchor="end" font-size="11" fill="#334155">
+    <text x="48" y="214">0</text>
+    <text x="48" y="182">1</text>
+    <text x="48" y="151">2</text>
+    <text x="48" y="119">3</text>
+    <text x="48" y="87">4</text>
+    <text x="48" y="56">5</text>
+    <text x="48" y="24">6</text>
+  </g>
+
+  <!-- Bars: 14 kernels + gap + Gmean (values approximate Lee et al. 2010 Fig. 1) -->
+  <g fill="#3f78b8">
+    <!-- SGEMM 3.9 --> <rect x="66" y="86.5" width="18" height="123.5"/>
+    <!-- MC 1.7 -->    <rect x="97" y="156.2" width="18" height="53.8"/>
+    <!-- Convol 2.8 --><rect x="128" y="121.3" width="18" height="88.7"/>
+    <!-- FFT 3.0 -->   <rect x="159" y="115.0" width="18" height="95.0"/>
+    <!-- SAXPY 5.3 --> <rect x="190" y="42.2" width="18" height="167.8"/>
+    <!-- LBM 5.0 -->   <rect x="221" y="51.7" width="18" height="158.3"/>
+    <!-- Solv 0.5 -->  <rect x="252" y="194.2" width="18" height="15.8"/>
+    <!-- SpMV 1.9 -->  <rect x="283" y="149.8" width="18" height="60.2"/>
+    <!-- GJK 14.9 (clipped at 6) --><rect x="314" y="20.0" width="18" height="190.0"/>
+    <!-- Sort 0.8 -->  <rect x="345" y="184.7" width="18" height="25.3"/>
+    <!-- RC 1.6 -->    <rect x="376" y="159.3" width="18" height="50.7"/>
+    <!-- Search 1.8 --><rect x="407" y="153.0" width="18" height="57.0"/>
+    <!-- Hist 1.7 -->  <rect x="438" y="156.2" width="18" height="53.8"/>
+    <!-- Bilat 5.7 --> <rect x="469" y="29.5" width="18" height="180.5"/>
+  </g>
+  <!-- Gmean 2.5 -->
+  <rect x="536" y="130.8" width="18" height="79.2" fill="#b6d0ec" stroke="#1a1a1a" stroke-width="1.3"/>
+  <text x="339" y="40" font-size="11.5" font-weight="600" fill="#1a1a1a">14.9</text>
+
+  <!-- X labels (rotated) -->
+  <g font-size="11" fill="#1a1a1a" text-anchor="end">
+    <text x="79" y="220" transform="rotate(-90 79 220)">SGEMM</text>
+    <text x="110" y="220" transform="rotate(-90 110 220)">MC</text>
+    <text x="141" y="220" transform="rotate(-90 141 220)">Convol</text>
+    <text x="172" y="220" transform="rotate(-90 172 220)">FFT</text>
+    <text x="203" y="220" transform="rotate(-90 203 220)">SAXPY</text>
+    <text x="234" y="220" transform="rotate(-90 234 220)">LBM</text>
+    <text x="265" y="220" transform="rotate(-90 265 220)">Solv</text>
+    <text x="296" y="220" transform="rotate(-90 296 220)">SpMV</text>
+    <text x="327" y="220" transform="rotate(-90 327 220)">GJK</text>
+    <text x="358" y="220" transform="rotate(-90 358 220)">Sort</text>
+    <text x="389" y="220" transform="rotate(-90 389 220)">RC</text>
+    <text x="420" y="220" transform="rotate(-90 420 220)">Search</text>
+    <text x="451" y="220" transform="rotate(-90 451 220)">Hist</text>
+    <text x="482" y="220" transform="rotate(-90 482 220)">Bilat</text>
+    <text x="549" y="220" transform="rotate(-90 549 220)" font-weight="600">Gmean</text>
+  </g>
+
+  <text x="314" y="294" text-anchor="middle" font-size="12.5" font-weight="600">GTX 280 vs Core i7-960 relative performance</text>
+</svg>

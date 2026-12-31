@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1a1a1a">
+  <rect width="640" height="310" fill="#fff"/>
+
+  <!-- CPU (left) -->
+  <g transform="translate(20,16)">
+    <!-- Row 1 cores -->
+    <rect x="0" y="0" width="96" height="44" rx="2" fill="#6ea83f" stroke="#4f7d2b" stroke-width="1"/>
+    <text x="48" y="26" text-anchor="middle" fill="#fff" font-weight="500">Core</text>
+    <rect x="96" y="0" width="46" height="66" rx="2" fill="#f5b800" stroke="#c79500" stroke-width="1"/>
+    <text x="119" y="37" text-anchor="middle" fill="#1a1a1a" font-size="10.5" font-weight="500">Control</text>
+    <rect x="0" y="44" width="96" height="22" rx="2" fill="#7c3fa0" stroke="#5c2c7a" stroke-width="1"/>
+    <text x="48" y="59" text-anchor="middle" fill="#fff" font-size="10">L1 Cache</text>
+
+    <rect x="148" y="0" width="96" height="44" rx="2" fill="#6ea83f" stroke="#4f7d2b" stroke-width="1"/>
+    <text x="196" y="26" text-anchor="middle" fill="#fff" font-weight="500">Core</text>
+    <rect x="244" y="0" width="46" height="66" rx="2" fill="#f5b800" stroke="#c79500" stroke-width="1"/>
+    <text x="267" y="37" text-anchor="middle" fill="#1a1a1a" font-size="10.5" font-weight="500">Control</text>
+    <rect x="148" y="44" width="96" height="22" rx="2" fill="#7c3fa0" stroke="#5c2c7a" stroke-width="1"/>
+    <text x="196" y="59" text-anchor="middle" fill="#fff" font-size="10">L1 Cache</text>
+
+    <!-- Row 2 cores -->
+    <rect x="0" y="72" width="96" height="44" rx="2" fill="#6ea83f" stroke="#4f7d2b" stroke-width="1"/>
+    <text x="48" y="98" text-anchor="middle" fill="#fff" font-weight="500">Core</text>
+    <rect x="96" y="72" width="46" height="66" rx="2" fill="#f5b800" stroke="#c79500" stroke-width="1"/>
+    <text x="119" y="109" text-anchor="middle" fill="#1a1a1a" font-size="10.5" font-weight="500">Control</text>
+    <rect x="0" y="116" width="96" height="22" rx="2" fill="#7c3fa0" stroke="#5c2c7a" stroke-width="1"/>
+    <text x="48" y="131" text-anchor="middle" fill="#fff" font-size="10">L1 Cache</text>
+
+    <rect x="148" y="72" width="96" height="44" rx="2" fill="#6ea83f" stroke="#4f7d2b" stroke-width="1"/>
+    <text x="196" y="98" text-anchor="middle" fill="#fff" font-weight="500">Core</text>
+    <rect x="244" y="72" width="46" height="66" rx="2" fill="#f5b800" stroke="#c79500" stroke-width="1"/>
+    <text x="267" y="109" text-anchor="middle" fill="#1a1a1a" font-size="10.5" font-weight="500">Control</text>
+    <rect x="148" y="116" width="96" height="22" rx="2" fill="#7c3fa0" stroke="#5c2c7a" stroke-width="1"/>
+    <text x="196" y="131" text-anchor="middle" fill="#fff" font-size="10">L1 Cache</text>
+
+    <!-- L2 & L3 caches -->
+    <rect x="0" y="144" width="142" height="28" rx="2" fill="#4f93d2" stroke="#366fa6" stroke-width="1"/>
+    <text x="71" y="162" text-anchor="middle" fill="#fff" font-size="11">L2 Cache</text>
+    <rect x="148" y="144" width="142" height="28" rx="2" fill="#4f93d2" stroke="#366fa6" stroke-width="1"/>
+    <text x="219" y="162" text-anchor="middle" fill="#fff" font-size="11">L2 Cache</text>
+    <rect x="0" y="178" width="290" height="36" rx="2" fill="#4f93d2" stroke="#366fa6" stroke-width="1"/>
+    <text x="145" y="200" text-anchor="middle" fill="#fff" font-size="12">L3 Cache</text>
+
+    <!-- DRAM -->
+    <rect x="0" y="220" width="290" height="44" rx="2" fill="#e67e22" stroke="#b86114" stroke-width="1"/>
+    <text x="145" y="246" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="500">DRAM</text>
+
+    <text x="145" y="284" text-anchor="middle" font-size="13" font-weight="600">CPU</text>
+  </g>
+
+  <!-- GPU (right) -->
+  <g transform="translate(330,16)">
+    <!-- 12 rows of small compute cells with narrow control & L1 on the left -->
+    <g id="gpu-rows" stroke="#4f7d2b" stroke-width="0.6">
+      <!-- Rows generated cleanly -->
+      <rect x="0" y="0" width="12" height="7" fill="#f5b800" stroke="#c79500"/><rect x="0" y="7" width="12" height="7" fill="#7c3fa0" stroke="#5c2c7a"/>
+      <rect x="12" y="0" width="278" height="14" fill="#6ea83f"/>
+      <rect x="0" y="15" width="12" height="7" fill="#f5b800" stroke="#c79500"/><rect x="0" y="22" width="12" height="7" fill="#7c3fa0" stroke="#5c2c7a"/>
+      <rect x="12" y="15" width="278" height="14" fill="#6ea83f"/>
+      <rect x="0" y="30" width="12" height="7" fill="#f5b800" stroke="#c79500"/><rect x="0" y="37" width="12" height="7" fill="#7c3fa0" stroke="#5c2c7a"/>
+      <rect x="12" y="30" width="278" height="14" fill="#6ea83f"/>
+      <rect x="0" y="45" width="12" height="7" fill="#f5b800" stroke="#c79500"/><rect x="0" y="52" width="12" height="7" fill="#7c3fa0" stroke="#5c2c7a"/>
+      <rect x="12" y="45" width="278" height="14" fill="#6ea83f"/>
+      <rect x="0" y="60" width="12" height="7" fill="#f5b800" stroke="#c79500"/><rect x="0" y="67" width="12" height="7" fill="#7c3fa0" stroke="#5c2c7a"/>
+      <rect x="12" y="60" width="278" height="14" fill="#6ea83f"/>
+      <rect x="0" y="75" width="12" height="7" fill="#f5b800" stroke="#c79500"/><rect x="0" y="82" width="12" height="7" fill="#7c3fa0" stroke="#5c2c7a"/>
+      <rect x="12" y="75" width="278" height="14" fill="#6ea83f"/>
+      <rect x="0" y="90" width="12" height="7" fill="#f5b800" stroke="#c79500"/><rect x="0" y="97" width="12" height="7" fill="#7c3fa0" stroke="#5c2c7a"/>
+      <rect x="12" y="90" width="278" height="14" fill="#6ea83f"/>
+      <rect x="0" y="105" width="12" height="7" fill="#f5b800" stroke="#c79500"/><rect x="0" y="112" width="12" height="7" fill="#7c3fa0" stroke="#5c2c7a"/>
+      <rect x="12" y="105" width="278" height="14" fill="#6ea83f"/>
+      <rect x="0" y="120" width="12" height="7" fill="#f5b800" stroke="#c79500"/><rect x="0" y="127" width="12" height="7" fill="#7c3fa0" stroke="#5c2c7a"/>
+      <rect x="12" y="120" width="278" height="14" fill="#6ea83f"/>
+      <rect x="0" y="135" width="12" height="7" fill="#f5b800" stroke="#c79500"/><rect x="0" y="142" width="12" height="7" fill="#7c3fa0" stroke="#5c2c7a"/>
+      <rect x="12" y="135" width="278" height="14" fill="#6ea83f"/>
+      <rect x="0" y="150" width="12" height="7" fill="#f5b800" stroke="#c79500"/><rect x="0" y="157" width="12" height="7" fill="#7c3fa0" stroke="#5c2c7a"/>
+      <rect x="12" y="150" width="278" height="14" fill="#6ea83f"/>
+    </g>
+    <!-- Vertical lane gridlines -->
+    <g stroke="#8bc35a" stroke-width="0.6">
+      <line x1="29" y1="0" x2="29" y2="164"/><line x1="46" y1="0" x2="46" y2="164"/>
+      <line x1="63" y1="0" x2="63" y2="164"/><line x1="80" y1="0" x2="80" y2="164"/>
+      <line x1="97" y1="0" x2="97" y2="164"/><line x1="114" y1="0" x2="114" y2="164"/>
+      <line x1="131" y1="0" x2="131" y2="164"/><line x1="148" y1="0" x2="148" y2="164"/>
+      <line x1="165" y1="0" x2="165" y2="164"/><line x1="182" y1="0" x2="182" y2="164"/>
+      <line x1="199" y1="0" x2="199" y2="164"/><line x1="216" y1="0" x2="216" y2="164"/>
+      <line x1="233" y1="0" x2="233" y2="164"/><line x1="250" y1="0" x2="250" y2="164"/>
+      <line x1="267" y1="0" x2="267" y2="164"/><line x1="284" y1="0" x2="284" y2="164"/>
+    </g>
+
+    <!-- Shared L2 Cache -->
+    <rect x="0" y="178" width="290" height="36" rx="2" fill="#4f93d2" stroke="#366fa6" stroke-width="1"/>
+    <text x="145" y="200" text-anchor="middle" fill="#fff" font-size="12">L2 Cache</text>
+
+    <!-- DRAM -->
+    <rect x="0" y="220" width="290" height="44" rx="2" fill="#e67e22" stroke="#b86114" stroke-width="1"/>
+    <text x="145" y="246" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="500">DRAM</text>
+
+    <text x="145" y="284" text-anchor="middle" font-size="13" font-weight="600">GPU</text>
+  </g>
+</svg>

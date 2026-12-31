@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 290" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#1a1a1a">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#1a1a1a"/>
+    </marker>
+    <marker id="tarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <rect width="430" height="290" fill="#fff"/>
+
+  <!-- Top: Volta independent scheduling without barrier -->
+  <g transform="translate(16,18)">
+    <rect x="0" y="0" width="40" height="82" rx="3" fill="#6ea83f"/>
+    <g fill="none" stroke="#1a1a1a" stroke-width="1.1" marker-end="url(#tarr)">
+      <path d="M4 9 Q18 6 34 9"/><path d="M4 19 Q18 22 34 19"/><path d="M4 29 Q18 26 34 29"/><path d="M4 39 Q18 42 34 39"/>
+      <path d="M4 49 Q18 46 34 49"/><path d="M4 59 Q18 62 34 59"/><path d="M4 69 Q18 66 34 69"/><path d="M4 77 Q18 80 34 77"/>
+    </g>
+    <rect x="42" y="0" width="18" height="82" rx="2" fill="#595959"/>
+    <text x="51" y="41" text-anchor="middle" fill="#fff" font-size="10" transform="rotate(-90 51 41)">diverge</text>
+
+    <!-- A; -->
+    <rect x="62" y="42" width="38" height="40" rx="3" fill="#6ea83f"/>
+    <text x="81" y="95" text-anchor="middle" font-weight="600">A;</text>
+    <!-- X; -->
+    <rect x="102" y="0" width="38" height="40" rx="3" fill="#6ea83f"/>
+    <text x="121" y="-5" text-anchor="middle" font-weight="600">X;</text>
+    <!-- B; -->
+    <rect x="142" y="42" width="38" height="40" rx="3" fill="#6ea83f"/>
+    <text x="161" y="95" text-anchor="middle" font-weight="600">B;</text>
+    <!-- Y; -->
+    <rect x="182" y="0" width="38" height="40" rx="3" fill="#6ea83f"/>
+    <text x="201" y="-5" text-anchor="middle" font-weight="600">Y;</text>
+    <!-- Z; bottom -->
+    <rect x="222" y="42" width="38" height="40" rx="3" fill="#6ea83f"/>
+    <text x="241" y="95" text-anchor="middle" font-weight="600">Z;</text>
+    <text x="280" y="66" text-anchor="middle" font-size="16" font-weight="700">···</text>
+    <!-- Z; top -->
+    <rect x="300" y="0" width="38" height="40" rx="3" fill="#6ea83f"/>
+    <text x="319" y="-5" text-anchor="middle" font-weight="600">Z;</text>
+
+    <line x1="0" y1="112" x2="342" y2="112" stroke="#1a1a1a" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="372" y="116" text-anchor="middle" font-weight="600">Time</text>
+  </g>
+
+  <!-- Bottom: With __syncwarp() barrier -->
+  <g transform="translate(16,158)">
+    <rect x="0" y="0" width="40" height="82" rx="3" fill="#6ea83f"/>
+    <g fill="none" stroke="#1a1a1a" stroke-width="1.1" marker-end="url(#tarr)">
+      <path d="M4 9 Q18 6 34 9"/><path d="M4 19 Q18 22 34 19"/><path d="M4 29 Q18 26 34 29"/><path d="M4 39 Q18 42 34 39"/>
+      <path d="M4 49 Q18 46 34 49"/><path d="M4 59 Q18 62 34 59"/><path d="M4 69 Q18 66 34 69"/><path d="M4 77 Q18 80 34 77"/>
+    </g>
+    <rect x="42" y="0" width="18" height="82" rx="2" fill="#595959"/>
+    <text x="51" y="41" text-anchor="middle" fill="#fff" font-size="10" transform="rotate(-90 51 41)">diverge</text>
+
+    <rect x="62" y="42" width="38" height="40" rx="3" fill="#6ea83f"/>
+    <text x="81" y="95" text-anchor="middle" font-weight="600">A;</text>
+    <rect x="102" y="0" width="38" height="40" rx="3" fill="#6ea83f"/>
+    <text x="121" y="-5" text-anchor="middle" font-weight="600">X;</text>
+    <rect x="142" y="42" width="38" height="40" rx="3" fill="#6ea83f"/>
+    <text x="161" y="95" text-anchor="middle" font-weight="600">B;</text>
+    <rect x="182" y="0" width="38" height="40" rx="3" fill="#6ea83f"/>
+    <text x="201" y="-5" text-anchor="middle" font-weight="600">Y;</text>
+    <rect x="222" y="42" width="38" height="40" rx="3" fill="#6ea83f"/>
+    <text x="241" y="95" text-anchor="middle" font-weight="600">Z;</text>
+    <rect x="262" y="0" width="38" height="40" rx="3" fill="#6ea83f"/>
+    <text x="281" y="-5" text-anchor="middle" font-weight="600">Z;</text>
+
+    <!-- sync blocks -->
+    <rect x="262" y="42" width="60" height="40" rx="2" fill="#f5b800"/>
+    <text x="292" y="66" text-anchor="middle" font-size="10.5" font-weight="600" transform="rotate(-90 292 62)">sync</text>
+    <rect x="302" y="0" width="20" height="40" rx="2" fill="#f5b800"/>
+    <text x="312" y="24" text-anchor="middle" font-size="10" font-weight="600" transform="rotate(-90 312 20)">sync</text>
+
+    <!-- Converged after sync -->
+    <rect x="324" y="0" width="40" height="82" rx="3" fill="#6ea83f"/>
+    <g fill="none" stroke="#1a1a1a" stroke-width="1.1" marker-end="url(#tarr)">
+      <path d="M328 9 Q342 6 358 9"/><path d="M328 19 Q342 22 358 19"/><path d="M328 29 Q342 26 358 29"/><path d="M328 39 Q342 42 358 39"/>
+      <path d="M328 49 Q342 46 358 49"/><path d="M328 59 Q342 62 358 59"/><path d="M328 69 Q342 66 358 69"/><path d="M328 77 Q342 80 358 77"/>
+    </g>
+
+    <line x1="0" y1="112" x2="366" y2="112" stroke="#1a1a1a" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="394" y="116" text-anchor="middle" font-weight="600">Time</text>
+  </g>
+</svg>

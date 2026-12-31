@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1a1a1a">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <rect width="560" height="440" fill="#fff"/>
+
+  <!-- Question box -->
+  <rect x="14" y="18" width="290" height="32" rx="3" fill="#fff" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="20" y="14" font-size="10.5" fill="#475569">Question</text>
+  <text x="24" y="38" font-size="12.5">When did the US break away from England?</text>
+
+  <!-- Model output box -->
+  <rect x="14" y="68" width="420" height="32" rx="3" fill="#fff" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="20" y="64" font-size="10.5" fill="#475569">Model output</text>
+  <text x="24" y="88" font-size="12">{statement 1} <tspan fill="#2563b0">[1][2]</tspan>. {statement 2} <tspan fill="#2563b0">[3]</tspan>. {statement 3} <tspan fill="#2563b0">[2][4][5]</tspan>.</text>
+
+  <!-- Citation Recall section -->
+  <rect x="14" y="118" width="110" height="20" rx="10" fill="#595959"/>
+  <text x="69" y="132" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="600">Citation Recall</text>
+  <text x="14" y="156" font-size="11.5" fill="#8b1e24">Recall = 1 if the concatenation of all cited passages fully supports the statement.</text>
+
+  <text x="18" y="184">{statement 1} <tspan fill="#2563b0">[1][2]</tspan> <tspan fill="#2e7d32" font-weight="700">✓</tspan></text>
+  <text x="18" y="206">{statement 2} <tspan fill="#2563b0">[3]</tspan> <tspan fill="#c62828" font-weight="700">✗</tspan></text>
+  <text x="18" y="228">{statement 3} <tspan fill="#2563b0">[2][4][5]</tspan> <tspan fill="#2e7d32" font-weight="700">✓</tspan></text>
+
+  <!-- NLI callout -->
+  <rect x="196" y="168" width="350" height="44" rx="3" fill="#f8fafc" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="208" y="186" font-size="11"><tspan font-weight="600">Premise:</tspan> passage <tspan fill="#2563b0">[1][2]</tspan></text>
+  <text x="208" y="202" font-size="11"><tspan font-weight="600">Hypothesis:</tspan> {statement 1}</text>
+  <line x1="346" y1="190" x2="366" y2="190" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+  <rect x="370" y="174" width="66" height="32" rx="4" fill="#d9f0d3" stroke="#2e7d32" stroke-width="1"/>
+  <text x="403" y="188" text-anchor="middle" font-size="10.5">NLI</text>
+  <text x="403" y="200" text-anchor="middle" font-size="10.5">model</text>
+  <line x1="438" y1="190" x2="458" y2="190" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arr)"/>
+  <text x="464" y="194" font-size="11" fill="#2e7d32" font-weight="600">“entailment”</text>
+
+  <rect x="14" y="242" width="290" height="24" fill="#fff" stroke="#1a1a1a" stroke-width="1"/>
+  <text x="24" y="258" font-size="11.5">For this question, <tspan font-weight="700">citation recall = 2 / 3 = 66%</tspan></text>
+
+  <!-- Citation Precision section -->
+  <rect x="14" y="282" width="124" height="20" rx="10" fill="#595959"/>
+  <text x="76" y="296" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="600">Citation Precision</text>
+  <text x="14" y="318" font-size="11.5" fill="#8b1e24">A citation is irrelevant if it does not support alone and removing it leaves combined support intact.</text>
+
+  <text x="18" y="340" font-size="11.5">{statement 1} <tspan fill="#2563b0">[1][2]</tspan> <tspan fill="#2e7d32" font-weight="700">✓</tspan>:   [1]<tspan fill="#c62828">✗</tspan> [2]<tspan fill="#c62828">✗</tspan> → <tspan fill="#8b1e24">P = 1</tspan>    |    [2]<tspan fill="#c62828">✗</tspan> [1]<tspan fill="#c62828">✗</tspan> → <tspan fill="#8b1e24">P = 1</tspan></text>
+  <text x="18" y="360" font-size="11.5">{statement 2} <tspan fill="#2563b0">[3]</tspan> <tspan fill="#c62828" font-weight="700">✗</tspan> → <tspan fill="#8b1e24">If recall = 0, then precision = 0</tspan></text>
+  <text x="18" y="380" font-size="11.5">{statement 3} <tspan fill="#2563b0">[2][4][5]</tspan> <tspan fill="#2e7d32" font-weight="700">✓</tspan>:</text>
+  <text x="36" y="396" font-size="11"><tspan fill="#2563b0">[2]</tspan><tspan fill="#c62828">✗</tspan> <tspan fill="#2563b0">[4][5]</tspan><tspan fill="#2e7d32">✓</tspan> → [2] irrelevant (<tspan fill="#8b1e24">P = 0</tspan>)   |   [4]<tspan fill="#c62828">✗</tspan> [2][5]<tspan fill="#c62828">✗</tspan> → <tspan fill="#8b1e24">P = 1</tspan>   |   [5]<tspan fill="#c62828">✗</tspan> [2][4]<tspan fill="#c62828">✗</tspan> → <tspan fill="#8b1e24">P = 1</tspan></text>
+
+  <rect x="14" y="408" width="308" height="24" fill="#fff" stroke="#1a1a1a" stroke-width="1"/>
+  <text x="24" y="424" font-size="11.5">For this question, <tspan font-weight="700">citation precision = 4 / 6 = 66%</tspan></text>
+</svg>

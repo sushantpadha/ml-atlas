@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 310" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1a1a1a">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#1a1a1a"/>
+    </marker>
+    <marker id="tarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <rect width="420" height="310" fill="#fff"/>
+
+  <!-- Code block -->
+  <rect x="86" y="10" width="248" height="122" rx="6" fill="#f1f3f5"/>
+  <g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12.5" fill="#1a1a1a">
+    <text x="102" y="30">if (threadIdx.x &lt; 4) {</text>
+    <text x="128" y="47">A;</text>
+    <text x="128" y="64">B;</text>
+    <text x="102" y="81">} else {</text>
+    <text x="128" y="98">X;</text>
+    <text x="128" y="115">Y;</text>
+    <text x="102" y="132">}</text>
+    <text x="102" y="149">Z;</text>
+  </g>
+
+  <!-- Timeline (8 lanes) -->
+  <!-- Converged start -->
+  <rect x="14" y="176" width="44" height="90" rx="3" fill="#6ea83f"/>
+  <g fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#tarr)">
+    <path d="M18 186 Q34 182 52 186"/><path d="M18 197 Q34 201 52 197"/>
+    <path d="M18 208 Q34 204 52 208"/><path d="M18 219 Q34 223 52 219"/>
+    <path d="M18 230 Q34 226 52 230"/><path d="M18 241 Q34 245 52 241"/>
+    <path d="M18 252 Q34 248 52 252"/><path d="M18 263 Q34 267 52 263"/>
+  </g>
+
+  <!-- Diverge bar -->
+  <rect x="60" y="176" width="20" height="90" rx="2" fill="#595959"/>
+  <text x="70" y="221" text-anchor="middle" fill="#fff" font-size="11" transform="rotate(-90 70 221)">diverge</text>
+
+  <!-- Branch A; B; (bottom 4 lanes) -->
+  <rect x="82" y="222" width="90" height="44" rx="3" fill="#6ea83f"/>
+  <g fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#tarr)">
+    <path d="M88 230 Q127 234 166 230"/><path d="M88 240 Q127 236 166 240"/>
+    <path d="M88 250 Q127 254 166 250"/><path d="M88 260 Q127 256 166 260"/>
+  </g>
+  <text x="127" y="280" text-anchor="middle" font-weight="600">A; B;</text>
+
+  <!-- Branch X; Y; (top 4 lanes) -->
+  <rect x="174" y="176" width="90" height="44" rx="3" fill="#6ea83f"/>
+  <g fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#tarr)">
+    <path d="M180 184 Q219 188 258 184"/><path d="M180 194 Q219 190 258 194"/>
+    <path d="M180 204 Q219 208 258 204"/><path d="M180 214 Q219 210 258 214"/>
+  </g>
+  <text x="219" y="170" text-anchor="middle" font-weight="600">X; Y;</text>
+
+  <!-- Reconverge bar -->
+  <rect x="266" y="176" width="20" height="90" rx="2" fill="#595959"/>
+  <text x="276" y="221" text-anchor="middle" fill="#fff" font-size="10.5" transform="rotate(-90 276 221)">reconverge</text>
+
+  <!-- Z; converged -->
+  <rect x="288" y="176" width="44" height="90" rx="3" fill="#6ea83f"/>
+  <g fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#tarr)">
+    <path d="M292 186 Q308 182 326 186"/><path d="M292 197 Q308 201 326 197"/>
+    <path d="M292 208 Q308 204 326 208"/><path d="M292 219 Q308 223 326 219"/>
+    <path d="M292 230 Q308 226 326 230"/><path d="M292 241 Q308 245 326 241"/>
+    <path d="M292 252 Q308 248 326 252"/><path d="M292 263 Q308 267 326 263"/>
+  </g>
+  <text x="310" y="280" text-anchor="middle" font-weight="600">Z;</text>
+
+  <!-- Time arrow -->
+  <line x1="14" y1="296" x2="352" y2="296" stroke="#1a1a1a" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="380" y="300" text-anchor="middle" font-size="12.5" font-weight="600">Time</text>
+</svg>

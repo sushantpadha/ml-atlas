@@ -27,8 +27,8 @@ A compiler can also avoid the branch by issuing the instructions of both paths t
 A block's threads are cut into warps by consecutive thread number, the first warp holding thread 0 ([CUDA C++ Programming Guide 12.9](https://docs.nvidia.com/cuda/archive/12.9.0/cuda-c-programming-guide/index.html#simt-architecture), section 5). In a one-dimensional block, thread $t$ is in warp $\lfloor t/32\rfloor$ at lane $t \bmod 32$. A block of $T$ threads occupies $\lceil T/32\rceil$ warps, so $100$ threads take $4$ warps and fill $100$ of $128$ lanes, or $78\%$. The last warp has 4 active lanes and 28 unused positions. A block size divisible by 32 avoids this source of unused capacity.
 
 <figure>
-<img src="figures/simt/lindholm-warp-scheduling.webp" alt="A scheduler sends one instruction at a time to all lanes of a chosen warp, and warps 8, 1 and 3 take turns." />
-<figcaption>Each row is one instruction issued to a whole warp, and the warps take turns in an order that their numbers do not fix. From Lindholm et al., <a href="https://doi.org/10.1109/MM.2008.31">NVIDIA Tesla, Figure 4</a>.</figcaption>
+<img src="figures/simt/lindholm-warp-scheduling.svg" alt="A scheduler sends one instruction at a time to all lanes of a chosen warp, and warps 8, 1 and 3 take turns." />
+<figcaption>Each row is one instruction issued to a whole warp, and the warps take turns in an order that their numbers do not fix. Redrawn after Lindholm et al., <a href="https://doi.org/10.1109/MM.2008.31">NVIDIA Tesla, Figure 4</a>.</figcaption>
 </figure>
 
 The unit of issue is therefore the warp. Which warp goes next, and how that hides memory latency, belongs to <Link id="warps" />.

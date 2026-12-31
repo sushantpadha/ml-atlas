@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="420" height="260" fill="#fff"/>
+  <text x="210" y="20" text-anchor="middle" font-size="13" font-weight="600">Backpropagated gradient distributions, layers 1–5 (schematic)</text>
+
+  <!-- Top panel: older rule (shrinking variance from layer 5 to layer 1) -->
+  <g transform="translate(50,36)">
+    <rect x="0" y="0" width="330" height="84" fill="#fafbfc" stroke="#1a1a1a" stroke-width="1.1"/>
+    <text x="8" y="15" font-size="10.5" font-weight="600" fill="#475569">Older rule (1/√n_in): shrinks from layer 5 → 1</text>
+    <!-- Layer 5 (wide, short) -->
+    <path d="M 30 80 Q 100 78, 165 50 Q 230 78, 300 80" fill="none" stroke="#94a3b8" stroke-width="2"/>
+    <!-- Layer 3 (medium) -->
+    <path d="M 90 80 Q 130 78, 165 36 Q 200 78, 240 80" fill="none" stroke="#475569" stroke-width="2"/>
+    <!-- Layer 1 (narrow, tall) -->
+    <path d="M 135 80 Q 152 76, 165 18 Q 178 76, 195 80" fill="none" stroke="#c2571a" stroke-width="2.2"/>
+    <text x="242" y="34" font-size="9.5" fill="#c2571a">layer 1 (narrow)</text>
+    <text x="242" y="64" font-size="9.5" fill="#64748b">layer 5 (wide)</text>
+  </g>
+
+  <!-- Bottom panel: normalized rule (aligned across layers 1-5) -->
+  <g transform="translate(50,140)">
+    <rect x="0" y="0" width="330" height="84" fill="#fafbfc" stroke="#1a1a1a" stroke-width="1.1"/>
+    <text x="8" y="15" font-size="10.5" font-weight="600" fill="#2563b0">Normalised rule (Glorot): layers 1–5 coincide</text>
+    <path d="M 55 80 Q 112 78, 165 26 Q 218 78, 275 80" fill="none" stroke="#2563b0" stroke-width="2.4"/>
+    <path d="M 58 80 Q 113 78, 165 29 Q 217 78, 272 80" fill="none" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="4 2"/>
+    <path d="M 52 80 Q 110 78, 165 24 Q 220 78, 278 80" fill="none" stroke="#1e40af" stroke-width="1.2" stroke-dasharray="2 2"/>
+    <text x="225" y="42" font-size="9.5" fill="#2563b0">layers 1–5 aligned</text>
+  </g>
+
+  <text x="215" y="246" text-anchor="middle" font-size="11">Backpropagated gradient value (centered at 0)</text>
+</svg>

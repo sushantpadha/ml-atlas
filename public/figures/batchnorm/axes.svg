@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 155" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#1a1a1a">
+  <rect width="460" height="155" fill="#fff"/>
+  <text x="230" y="18" text-anchor="middle" font-size="12.5" font-weight="600">Entries sharing mean and variance (N = batch B, C = channels/features, H×W = positions)</text>
+
+  <!-- Helper: 4 blocks, each showing 3 stacked channel slices along N x C -->
+  <!-- 1. Batch Norm -->
+  <g transform="translate(20,38)">
+    <rect x="0" y="0" width="84" height="72" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+    <!-- Highlight one channel across all N and positions -->
+    <rect x="18" y="0" width="16" height="72" fill="#2563b0" fill-opacity="0.75" stroke="#1e40af" stroke-width="0.8"/>
+    <g stroke="#cbd5e1" stroke-width="0.8">
+      <line x1="0" y1="24" x2="84" y2="24"/><line x1="0" y1="48" x2="84" y2="48"/>
+      <line x1="18" y1="0" x2="18" y2="72"/><line x1="34" y1="0" x2="34" y2="72"/>
+      <line x1="50" y1="0" x2="50" y2="72"/><line x1="66" y1="0" x2="66" y2="72"/>
+    </g>
+    <text x="42" y="90" text-anchor="middle" font-weight="600">Batch norm</text>
+    <text x="42" y="103" text-anchor="middle" font-size="9.5" fill="#555">(N, H×W) per C</text>
+  </g>
+
+  <!-- 2. Layer Norm -->
+  <g transform="translate(132,38)">
+    <rect x="0" y="0" width="84" height="72" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+    <!-- Highlight all C for one N -->
+    <rect x="0" y="24" width="84" height="24" fill="#2563b0" fill-opacity="0.75" stroke="#1e40af" stroke-width="0.8"/>
+    <g stroke="#cbd5e1" stroke-width="0.8">
+      <line x1="0" y1="24" x2="84" y2="24"/><line x1="0" y1="48" x2="84" y2="48"/>
+      <line x1="18" y1="0" x2="18" y2="72"/><line x1="34" y1="0" x2="34" y2="72"/>
+      <line x1="50" y1="0" x2="50" y2="72"/><line x1="66" y1="0" x2="66" y2="72"/>
+    </g>
+    <text x="42" y="90" text-anchor="middle" font-weight="600">Layer norm</text>
+    <text x="42" y="103" text-anchor="middle" font-size="9.5" fill="#555">(C, H×W) per N</text>
+  </g>
+
+  <!-- 3. Instance Norm -->
+  <g transform="translate(244,38)">
+    <rect x="0" y="0" width="84" height="72" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+    <!-- Highlight one C for one N -->
+    <rect x="18" y="24" width="16" height="24" fill="#2563b0" fill-opacity="0.75" stroke="#1e40af" stroke-width="0.8"/>
+    <g stroke="#cbd5e1" stroke-width="0.8">
+      <line x1="0" y1="24" x2="84" y2="24"/><line x1="0" y1="48" x2="84" y2="48"/>
+      <line x1="18" y1="0" x2="18" y2="72"/><line x1="34" y1="0" x2="34" y2="72"/>
+      <line x1="50" y1="0" x2="50" y2="72"/><line x1="66" y1="0" x2="66" y2="72"/>
+    </g>
+    <text x="42" y="90" text-anchor="middle" font-weight="600">Instance norm</text>
+    <text x="42" y="103" text-anchor="middle" font-size="9.5" fill="#555">(H×W) per (N, C)</text>
+  </g>
+
+  <!-- 4. Group Norm -->
+  <g transform="translate(356,38)">
+    <rect x="0" y="0" width="84" height="72" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+    <!-- Highlight a group of C for one N -->
+    <rect x="18" y="24" width="32" height="24" fill="#2563b0" fill-opacity="0.75" stroke="#1e40af" stroke-width="0.8"/>
+    <g stroke="#cbd5e1" stroke-width="0.8">
+      <line x1="0" y1="24" x2="84" y2="24"/><line x1="0" y1="48" x2="84" y2="48"/>
+      <line x1="18" y1="0" x2="18" y2="72"/><line x1="34" y1="0" x2="34" y2="72"/>
+      <line x1="50" y1="0" x2="50" y2="72"/><line x1="66" y1="0" x2="66" y2="72"/>
+    </g>
+    <text x="42" y="90" text-anchor="middle" font-weight="600">Group norm</text>
+    <text x="42" y="103" text-anchor="middle" font-size="9.5" fill="#555">(C/G, H×W) per N</text>
+  </g>
+
+  <!-- Axis legend -->
+  <text x="12" y="76" text-anchor="middle" font-size="9.5" fill="#555" transform="rotate(-90 12 76)">N (batch)</text>
+  <text x="62" y="34" text-anchor="middle" font-size="9.5" fill="#555">C (channels) →</text>
+</svg>

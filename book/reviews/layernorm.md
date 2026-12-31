@@ -11,3 +11,5 @@ Unverified (minor): PyTorch defaults were checked by the script for epsilon and 
 Where to look: links to `batchnorm` point to an unwritten chapter. Sources for Wu and He, Zhu et al. and Santurkar et al. are missing from `book/sources.json`. Both figures are credited quotations without obtained permission.
 
 Strict review for issue #9 (2026-12-30): read in full. The hidden questions now have their own "Check yourself" section. No claims changed.
+
+Figure provenance (issue #5, Part 2, 2026-12-31): Replaced `batchnorm/axes.webp` and `layernorm/token-lines.webp` with original SVG schematic diagrams (`batchnorm/axes.svg`, `layernorm/token-lines.svg`); old `.webp` files and 5 unreferenced `batchnorm/*.webp` assets (`batch-size`, `landscape`, `mnist-percentiles`, `noisy-bn`, `norm-equilibrium`) moved to Trash.

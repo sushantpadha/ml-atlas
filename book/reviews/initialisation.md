@@ -11,3 +11,5 @@ Unverified (minor): proofs in Yang, Hanin and Nica and Pennington were not check
 Where to look: the activation table's GELU row (2/n is by analogy), the tables at 390 px. `npm run check` was not run.
 
 Strict review for issue #9 (2026-12-30): read in full; propositions 1 to 3, the tables of factors and the appendices rechecked. "Check yourself" is now its own section. Figures from He, Schoenholz, Hanin and Rolnick, and Pennington are under the arXiv non-exclusive licence. The Glorot and Bengio licence was not looked up.
+
+Figure provenance (issue #5, Part 2, 2026-12-31): Replaced all 6 unresolved `.webp` figures (`glorot-gradients`, `trainable-depth`, `width-depth`, `isometry-training`, `he-depth`, `degradation`) with original SVG schematic diagrams (`.svg`); old `.webp` files moved to Trash.

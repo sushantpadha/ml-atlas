@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 250" font-family="IBM Plex Sans, system-ui, sans-serif" font-size="11" fill="#1a1a1a" role="img" aria-label="Teacher and student B by B similarity matrices">
+  <rect width="620" height="250" rx="4" fill="#ffffff"/>
+  <text x="156" y="26" text-anchor="middle" font-size="12" font-weight="600" fill="#2563b0">Teacher (frozen)</text>
+  <rect x="24" y="44" width="76" height="36" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="62" y="60" text-anchor="middle" font-size="10">B images</text>
+  <text x="62" y="73" text-anchor="middle" font-size="9" fill="#475569">encoder</text>
+  <rect x="24" y="102" width="76" height="36" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="62" y="118" text-anchor="middle" font-size="10">B captions</text>
+  <text x="62" y="131" text-anchor="middle" font-size="9" fill="#475569">encoder</text>
+  <line x1="100" y1="62" x2="130" y2="84" stroke="#64748b" stroke-width="1.3"/>
+  <line x1="100" y1="120" x2="130" y2="140" stroke="#64748b" stroke-width="1.3"/>
+  <rect x="136" y="48" width="128" height="128" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+  <rect x="136" y="80" width="128" height="32" fill="#dbeafe"/>
+  <rect x="168" y="48" width="32" height="128" fill="#dbeafe"/>
+  <rect x="138" y="50" width="28" height="28" rx="2" fill="#e2e8f0" opacity="0.85"/>
+  <rect x="170" y="82" width="28" height="28" rx="2" fill="#2563b0" opacity="0.85"/>
+  <rect x="202" y="114" width="28" height="28" rx="2" fill="#e2e8f0" opacity="0.85"/>
+  <rect x="234" y="146" width="28" height="28" rx="2" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="168" y1="48" x2="168" y2="176" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="136" y1="80" x2="264" y2="80" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="200" y1="48" x2="200" y2="176" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="136" y1="112" x2="264" y2="112" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="232" y1="48" x2="232" y2="176" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="136" y1="144" x2="264" y2="144" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="200.0" y="194" text-anchor="middle" font-size="10" fill="#334155">B x B similarity matrix</text>
+  <text x="200.0" y="208" text-anchor="middle" font-size="9.5" fill="#2563b0">softmax over whole row &amp; col</text>
+  <text x="464" y="26" text-anchor="middle" font-size="12" font-weight="600" fill="#c2410c">Student</text>
+  <rect x="332" y="44" width="76" height="36" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="370" y="60" text-anchor="middle" font-size="10">B images</text>
+  <text x="370" y="73" text-anchor="middle" font-size="9" fill="#475569">encoder</text>
+  <rect x="332" y="102" width="76" height="36" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="370" y="118" text-anchor="middle" font-size="10">B captions</text>
+  <text x="370" y="131" text-anchor="middle" font-size="9" fill="#475569">encoder</text>
+  <line x1="408" y1="62" x2="438" y2="84" stroke="#64748b" stroke-width="1.3"/>
+  <line x1="408" y1="120" x2="438" y2="140" stroke="#64748b" stroke-width="1.3"/>
+  <rect x="444" y="48" width="128" height="128" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+  <rect x="444" y="80" width="128" height="32" fill="#ffedd5"/>
+  <rect x="476" y="48" width="32" height="128" fill="#ffedd5"/>
+  <rect x="446" y="50" width="28" height="28" rx="2" fill="#e2e8f0" opacity="0.85"/>
+  <rect x="478" y="82" width="28" height="28" rx="2" fill="#c2410c" opacity="0.85"/>
+  <rect x="510" y="114" width="28" height="28" rx="2" fill="#e2e8f0" opacity="0.85"/>
+  <rect x="542" y="146" width="28" height="28" rx="2" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="476" y1="48" x2="476" y2="176" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="444" y1="80" x2="572" y2="80" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="508" y1="48" x2="508" y2="176" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="444" y1="112" x2="572" y2="112" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="540" y1="48" x2="540" y2="176" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="444" y1="144" x2="572" y2="144" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="508.0" y="194" text-anchor="middle" font-size="10" fill="#334155">B x B similarity matrix</text>
+  <text x="508.0" y="208" text-anchor="middle" font-size="9.5" fill="#c2410c">softmax over whole row &amp; col</text>
+  <line x1="274" y1="112" x2="318" y2="112" stroke="#475569" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <polygon points="318,112 311,108 311,116" fill="#475569"/>
+  <text x="296" y="102" text-anchor="middle" font-size="9.5" fill="#475569">KL</text>
+  <text x="310" y="232" text-anchor="middle" font-size="10" fill="#475569">Each highlighted row and column is normalised over all B pairs in the batch.</text>
+</svg>

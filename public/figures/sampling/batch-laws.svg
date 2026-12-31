@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" font-family="IBM Plex Sans, system-ui, sans-serif" font-size="11" fill="#1a1a1a" role="img" aria-label="Sampling batch laws and data construction probabilities">
+  <rect width="480" height="320" rx="4" fill="#ffffff"/>
+  <text x="255.0" y="18" text-anchor="middle" font-size="11.5" font-weight="600">Count of concept-b pairs in a batch of 2 from {a, a, a, b}</text>
+  <line x1="58" y1="124.0" x2="452" y2="124.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="50" y="128.0" text-anchor="end" font-size="10" fill="#475569">0.0</text>
+  <line x1="58" y1="94.5" x2="452" y2="94.5" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="50" y="98.5" text-anchor="end" font-size="10" fill="#475569">0.2</text>
+  <line x1="58" y1="64.9" x2="452" y2="64.9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="50" y="68.9" text-anchor="end" font-size="10" fill="#475569">0.4</text>
+  <line x1="58" y1="35.4" x2="452" y2="35.4" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="50" y="39.4" text-anchor="end" font-size="10" fill="#475569">0.6</text>
+  <line x1="58" y1="124" x2="452" y2="124" stroke="#334155" stroke-width="1.2"/>
+  <rect x="82.7" y="40.9" width="38" height="83.1" fill="#2563b0" rx="2"/>
+  <text x="101.7" y="36.9" text-anchor="middle" font-size="9.5" fill="#2563b0">9/16</text>
+  <rect x="126.7" y="50.2" width="38" height="73.8" fill="#c2410c" rx="2"/>
+  <text x="145.7" y="46.2" text-anchor="middle" font-size="9.5" fill="#c2410c">1/2</text>
+  <text x="123.7" y="138" text-anchor="middle" font-size="10">0</text>
+  <rect x="214.0" y="68.6" width="38" height="55.4" fill="#2563b0" rx="2"/>
+  <text x="233.0" y="64.6" text-anchor="middle" font-size="9.5" fill="#2563b0">6/16</text>
+  <rect x="258.0" y="50.2" width="38" height="73.8" fill="#c2410c" rx="2"/>
+  <text x="277.0" y="46.2" text-anchor="middle" font-size="9.5" fill="#c2410c">1/2</text>
+  <text x="255.0" y="138" text-anchor="middle" font-size="10">1</text>
+  <rect x="345.3" y="114.8" width="38" height="9.2" fill="#2563b0" rx="2"/>
+  <text x="364.3" y="110.8" text-anchor="middle" font-size="9.5" fill="#2563b0">1/16</text>
+  <rect x="389.3" y="124.0" width="38" height="0.0" fill="#c2410c" rx="2"/>
+  <text x="408.3" y="120.0" text-anchor="middle" font-size="9.5" fill="#c2410c">0</text>
+  <text x="386.3" y="138" text-anchor="middle" font-size="10">2</text>
+  <rect x="282" y="30" width="10" height="10" fill="#2563b0" rx="1"/>
+  <text x="296" y="39" font-size="9.5">with repl.</text>
+  <rect x="360" y="30" width="10" height="10" fill="#c2410c" rx="1"/>
+  <text x="374" y="39" font-size="9.5">without repl.</text>
+  <text x="255.0" y="174" text-anchor="middle" font-size="11.5" font-weight="600">Probability of concept b in one draw under three constructions</text>
+  <line x1="58" y1="278.0" x2="452" y2="278.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="50" y="282.0" text-anchor="end" font-size="10" fill="#475569">0.0</text>
+  <line x1="58" y1="256.1" x2="452" y2="256.1" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="50" y="260.1" text-anchor="end" font-size="10" fill="#475569">0.1</text>
+  <line x1="58" y1="234.2" x2="452" y2="234.2" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="50" y="238.2" text-anchor="end" font-size="10" fill="#475569">0.2</text>
+  <line x1="58" y1="212.3" x2="452" y2="212.3" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="50" y="216.3" text-anchor="end" font-size="10" fill="#475569">0.3</text>
+  <line x1="58" y1="190.4" x2="452" y2="190.4" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="50" y="194.4" text-anchor="end" font-size="10" fill="#475569">0.4</text>
+  <line x1="58" y1="278" x2="452" y2="278" stroke="#334155" stroke-width="1.2"/>
+  <rect x="95.7" y="223.2" width="56" height="54.8" fill="#0f766e" rx="2"/>
+  <text x="123.7" y="219.2" text-anchor="middle" font-size="10" fill="#0f766e" font-weight="600">1/4</text>
+  <text x="123.7" y="293" text-anchor="middle" font-size="10">Uniform pairs</text>
+  <rect x="227.0" y="205.0" width="56" height="73.0" fill="#0f766e" rx="2"/>
+  <text x="255.0" y="201.0" text-anchor="middle" font-size="10" fill="#0f766e" font-weight="600">1/3</text>
+  <text x="255.0" y="293" text-anchor="middle" font-size="10">Deduplicated</text>
+  <rect x="358.3" y="205.0" width="56" height="73.0" fill="#0f766e" rx="2"/>
+  <text x="386.3" y="201.0" text-anchor="middle" font-size="10" fill="#0f766e" font-weight="600">1/3</text>
+  <text x="386.3" y="293" text-anchor="middle" font-size="10">Concept-balanced</text>
+</svg>

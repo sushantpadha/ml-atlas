@@ -682,6 +682,235 @@ def die_averages_svg() -> str:
     return "".join(out)
 
 
+def fisher_equal_information_svg() -> str:
+    """Cauchy(0, 1) vs Normal(0, 2): both have Fisher information 1/2 about location."""
+    w, h = 440, 260
+    ml, mr, mt, mb = 52, 22, 28, 42
+    pw, ph = w - ml - mr, h - mt - mb
+    xmin, xmax = -5.5, 5.5
+    ymax = 0.36
+
+    def sx(x: float) -> float:
+        return ml + (x - xmin) / (xmax - xmin) * pw
+
+    def sy(y: float) -> float:
+        return mt + (1.0 - y / ymax) * ph
+
+    out = [_svg_open(w, h, "Cauchy(0,1) and Normal(0,2) densities with equal Fisher information 1/2")]
+
+    # Grid
+    for yv in (0.0, 0.1, 0.2, 0.3):
+        y = sy(yv)
+        stroke = "#d9dee5" if yv > 0 else "#444444"
+        out.append(f'  <line x1="{ml}" y1="{y:.1f}" x2="{w - mr}" y2="{y:.1f}" stroke="{stroke}" stroke-width="1"/>\n')
+        out.append(f'  <text x="{ml - 8}" y="{y + 4:.1f}" text-anchor="end" fill="#444444">{yv:.1f}</text>\n')
+    for xv in (-4, -2, 0, 2, 4):
+        x = sx(xv)
+        out.append(f'  <line x1="{x:.1f}" y1="{mt}" x2="{x:.1f}" y2="{h - mb}" stroke="#eef1f5" stroke-width="1"/>\n')
+        out.append(f'  <text x="{x:.1f}" y="{h - mb + 16}" text-anchor="middle" fill="#444444">{xv}</text>\n')
+
+    # Axes
+    out.append(f'  <line x1="{ml}" y1="{mt}" x2="{ml}" y2="{h - mb}" stroke="#444444" stroke-width="1.2"/>\n')
+    out.append(f'  <line x1="{ml}" y1="{h - mb}" x2="{w - mr}" y2="{h - mb}" stroke="#444444" stroke-width="1.2"/>\n')
+
+    n = 220
+    cauchy_pts = []
+    normal_pts = []
+    for i in range(n + 1):
+        x = xmin + (xmax - xmin) * i / n
+        fc = 1.0 / (math.pi * (1.0 + x * x))
+        fn = math.exp(-x * x / 4.0) / math.sqrt(4.0 * math.pi)
+        cauchy_pts.append(f"{sx(x):.2f},{sy(fc):.2f}")
+        normal_pts.append(f"{sx(x):.2f},{sy(fn):.2f}")
+
+    out.append(
+        f'  <polyline fill="none" stroke="#c2410c" stroke-width="2.2" stroke-dasharray="6 3" '
+        f'points="{" ".join(normal_pts)}"/>\n'
+    )
+    out.append(
+        f'  <polyline fill="none" stroke="#2563b0" stroke-width="2.3" points="{" ".join(cauchy_pts)}"/>\n'
+    )
+
+    # Legend
+    lx, ly = w - mr - 146, mt + 8
+    out.append(f'  <rect x="{lx}" y="{ly}" width="140" height="44" rx="3" fill="#ffffff" stroke="#d9dee5"/>\n')
+    out.append(f'  <line x1="{lx + 10}" y1="{ly + 15}" x2="{lx + 30}" y2="{ly + 15}" stroke="#2563b0" stroke-width="2.3"/>\n')
+    out.append(f'  <text x="{lx + 36}" y="{ly + 19}" font-size="10.5">A: Cauchy(0, 1)</text>\n')
+    out.append(f'  <line x1="{lx + 10}" y1="{ly + 32}" x2="{lx + 30}" y2="{ly + 32}" stroke="#c2410c" stroke-width="2.2" stroke-dasharray="6 3"/>\n')
+    out.append(f'  <text x="{lx + 36}" y="{ly + 36}" font-size="10.5">B: Normal(0, σ² = 2)</text>\n')
+
+    out.append(f'  <text x="{ml + pw / 2:.1f}" y="{mt - 10}" text-anchor="middle" font-size="12" font-weight="600">Equal Fisher information I(θ) = 1/2</text>\n')
+    out.append(f'  <text x="{ml + pw / 2:.1f}" y="{h - 10}" text-anchor="middle" font-size="11">x − θ</text>\n')
+    out.append(f'  <text x="15" y="{mt + ph / 2:.1f}" text-anchor="middle" font-size="11" transform="rotate(-90 15 {mt + ph / 2:.1f})">Density</text>\n')
+    out.append("</svg>\n")
+    return "".join(out)
+
+
+def bishop_mixture_singularity_svg() -> str:
+    """Two-Gaussian mixture likelihood singularity as one component collapses onto x_i."""
+    w, h = 440, 260
+    ml, mr, mt, mb = 44, 20, 28, 42
+    pw, ph = w - ml - mr, h - mt - mb
+    xmin, xmax = -3.4, 3.8
+    ymax = 1.65
+
+    def sx(x: float) -> float:
+        return ml + (x - xmin) / (xmax - xmin) * pw
+
+    def sy(y: float) -> float:
+        return mt + (1.0 - y / ymax) * ph
+
+    def gauss(x: float, mu: float, sig: float) -> float:
+        return math.exp(-0.5 * ((x - mu) / sig) ** 2) / (sig * math.sqrt(2.0 * math.pi))
+
+    out = [_svg_open(w, h, "Gaussian mixture with one broad component and one narrow spike on a single data point")]
+
+    # Baseline axis
+    out.append(f'  <line x1="{ml}" y1="{sy(0):.1f}" x2="{w - mr}" y2="{sy(0):.1f}" stroke="#444444" stroke-width="1.2"/>\n')
+    out.append(f'  <line x1="{ml}" y1="{mt}" x2="{ml}" y2="{sy(0):.1f}" stroke="#444444" stroke-width="1.2"/>\n')
+
+    # Broad component: 0.5 * N(0, 1.35^2)
+    n = 280
+    broad_pts = []
+    spike_pts = []
+    for i in range(n + 1):
+        x = xmin + (xmax - xmin) * i / n
+        fb = 0.5 * gauss(x, -0.3, 1.25)
+        fs = min(ymax * 0.98, 0.5 * gauss(x, 2.4, 0.11))
+        broad_pts.append(f"{sx(x):.2f},{sy(fb):.2f}")
+        spike_pts.append(f"{sx(x):.2f},{sy(fs):.2f}")
+
+    # Shaded areas
+    out.append(
+        f'  <polygon fill="#dbeafe" opacity="0.55" '
+        f'points="{sx(xmin):.2f},{sy(0):.2f} {" ".join(broad_pts)} {sx(xmax):.2f},{sy(0):.2f}"/>\n'
+    )
+    out.append(
+        f'  <polyline fill="none" stroke="#2563b0" stroke-width="2.1" points="{" ".join(broad_pts)}"/>\n'
+    )
+    out.append(
+        f'  <polyline fill="none" stroke="#c2410c" stroke-width="2.2" points="{" ".join(spike_pts)}"/>\n'
+    )
+
+    # Data points
+    pts_x = [-2.0, -1.3, -0.8, -0.4, 0.0, 0.4, 0.9, 1.3, 2.4]
+    for xi in pts_x:
+        color = "#c2410c" if abs(xi - 2.4) < 1e-6 else "#1a1a1a"
+        out.append(f'  <circle cx="{sx(xi):.1f}" cy="{sy(0):.1f}" r="4" fill="{color}"/>\n')
+
+    # Labels
+    out.append(f'  <text x="{sx(-0.3):.1f}" y="{sy(0.24):.1f}" text-anchor="middle" font-size="10.5" fill="#2563b0">broad component</text>\n')
+    out.append(f'  <text x="{sx(2.4):.1f}" y="{sy(1.48):.1f}" text-anchor="end" dx="-10" font-size="10.5" fill="#c2410c">σ → 0, peak ∝ 1/σ</text>\n')
+    out.append(f'  <text x="{sx(2.4):.1f}" y="{sy(0) + 18:.1f}" text-anchor="middle" font-size="10.5" fill="#c2410c">xᵢ</text>\n')
+    out.append(f'  <text x="{ml + pw / 2:.1f}" y="{mt - 10}" text-anchor="middle" font-size="12" font-weight="600">Mixture likelihood singularity</text>\n')
+    out.append(f'  <text x="{ml + pw / 2:.1f}" y="{h - 10}" text-anchor="middle" font-size="11">x</text>\n')
+    out.append(f'  <text x="16" y="{mt + ph / 2:.1f}" text-anchor="middle" font-size="11" transform="rotate(-90 16 {mt + ph / 2:.1f})">Density p(x)</text>\n')
+    out.append("</svg>\n")
+    return "".join(out)
+
+
+def blitzstein_correlation_svg() -> str:
+    """Four scatter panels: positive, negative, independent, and uncorrelated parabola."""
+    w, h = 440, 340
+    out = [_svg_open(w, h, "Four scatter plots showing positive, negative, independent, and uncorrelated dependent data")]
+
+    # Deterministic LCG for reproducible scatter draws
+    seed = 202604
+    def rand() -> float:
+        nonlocal seed
+        seed = (1103515245 * seed + 12345) & 0x7FFFFFFF
+        return seed / 0x7FFFFFFF
+
+    def randn() -> float:
+        u1 = max(1e-6, rand())
+        u2 = rand()
+        return math.sqrt(-2.0 * math.log(u1)) * math.cos(2.0 * math.pi * u2)
+
+    panels = [
+        (36, 30, "Positive (ρ ≈ +0.9)", "pos"),
+        (238, 30, "Negative (ρ ≈ −0.9)", "neg"),
+        (36, 188, "Independent (ρ ≈ 0)", "ind"),
+        (238, 188, "Y = X² (dependent, ρ = 0)", "par"),
+    ]
+    pw, ph = 172, 118
+
+    for px, py, title, kind in panels:
+        out.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="3" fill="#f8fafc" stroke="#cbd5e1"/>\n')
+        out.append(f'  <text x="{px + pw / 2:.1f}" y="{py - 8}" text-anchor="middle" font-size="11" font-weight="600">{title}</text>\n')
+
+        pts: list[tuple[float, float]] = []
+        if kind == "par":
+            for i in range(-14, 15):
+                x = i / 14.0
+                y = x * x
+                pts.append((x, y))
+        else:
+            for _ in range(42):
+                z1, z2 = randn(), randn()
+                if kind == "pos":
+                    x, y = z1, 0.9 * z1 + math.sqrt(1 - 0.81) * z2
+                elif kind == "neg":
+                    x, y = z1, -0.9 * z1 + math.sqrt(1 - 0.81) * z2
+                else:
+                    x, y = z1, z2
+                pts.append((max(-2.6, min(2.6, x)), max(-2.6, min(2.6, y))))
+
+        for x, y in pts:
+            if kind == "par":
+                cx = px + 14 + (x + 1.0) / 2.0 * (pw - 28)
+                cy = py + ph - 14 - y * (ph - 28)
+            else:
+                cx = px + 12 + (x + 2.6) / 5.2 * (pw - 24)
+                cy = py + ph - 12 - (y + 2.6) / 5.2 * (ph - 24)
+            color = "#c2410c" if kind == "par" else "#2563b0"
+            out.append(f'  <circle cx="{cx:.1f}" cy="{cy:.1f}" r="2.7" fill="{color}" opacity="0.82"/>\n')
+
+    out.append("</svg>\n")
+    return "".join(out)
+
+
+def blitzstein_within_between_svg() -> str:
+    """Schematic of within-group and between-group variance for three clusters X = 1, 2, 3."""
+    w, h = 440, 260
+    out = [_svg_open(w, h, "Three clusters labelled X=1, X=2, X=3 illustrating within-group and between-group variance")]
+
+    # Group specs: (label, cx, mean_y, point_offsets)
+    groups = [
+        ("X = 1", 92, 162, [(-16, -24), (-4, -10), (14, -16), (-12, 14), (8, 22), (16, 4), (-2, 0)]),
+        ("X = 2", 220, 102, [(-18, -18), (-2, -26), (16, -12), (-10, 12), (12, 18), (0, 2), (18, 8)]),
+        ("X = 3", 348, 126, [(-14, -22), (2, -16), (16, -8), (-16, 10), (6, 20), (18, 12), (-4, -2)]),
+    ]
+    overall_mean = (162 + 102 + 126) / 3.0
+
+    # Title
+    out.append(f'  <text x="{w / 2:.1f}" y="22" text-anchor="middle" font-size="12" font-weight="600">Law of total variance: within + between</text>\n')
+
+    # Overall mean dashed line
+    out.append(f'  <line x1="36" y1="{overall_mean:.1f}" x2="{w - 28}" y2="{overall_mean:.1f}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3"/>\n')
+    out.append(f'  <text x="32" y="{overall_mean + 4:.1f}" text-anchor="end" font-size="10" fill="#475569">E[Y]</text>\n')
+
+    for label, cx, my, offsets in groups:
+        # Cluster halo
+        out.append(f'  <ellipse cx="{cx}" cy="{my}" rx="34" ry="38" fill="#dbeafe" opacity="0.45" stroke="#2563b0" stroke-width="1.1" stroke-dasharray="3 2"/>\n')
+        # Between-group vertical arrow from overall mean to group mean
+        out.append(f'  <line x1="{cx}" y1="{overall_mean:.1f}" x2="{cx}" y2="{my:.1f}" stroke="#c2410c" stroke-width="2"/>\n')
+        # Group mean bar
+        out.append(f'  <line x1="{cx - 22}" y1="{my}" x2="{cx + 22}" y2="{my}" stroke="#0f766e" stroke-width="2.2"/>\n')
+        # Points
+        for dx, dy in offsets:
+            out.append(f'  <circle cx="{cx + dx}" cy="{my + dy}" r="3.4" fill="#2563b0"/>\n')
+        # Group label
+        out.append(f'  <text x="{cx}" y="218" text-anchor="middle" font-size="11" font-weight="600">{label}</text>\n')
+
+    # Bottom annotations
+    out.append('  <line x1="88" y1="240" x2="112" y2="240" stroke="#2563b0" stroke-width="1.6" stroke-dasharray="3 2"/>\n')
+    out.append('  <text x="118" y="244" font-size="10.5" fill="#1a1a1a">E[Var(Y | X)]  (within groups)</text>\n')
+    out.append('  <line x1="268" y1="240" x2="292" y2="240" stroke="#c2410c" stroke-width="2"/>\n')
+    out.append('  <text x="298" y="244" font-size="10.5" fill="#1a1a1a">Var(E[Y | X])  (between groups)</text>\n')
+    out.append("</svg>\n")
+    return "".join(out)
+
+
 def main() -> None:
     targets = {
         FIG / "entropy" / "shannon-binary-entropy.svg": binary_entropy_svg(),
@@ -696,6 +925,10 @@ def main() -> None:
         FIG / "random-variables" / "grinstead-square-uniform.svg": square_uniform_svg(),
         FIG / "mle" / "bishop-likelihood-heights.svg": likelihood_heights_svg(),
         FIG / "variance" / "grinstead-die-averages.svg": die_averages_svg(),
+        FIG / "mle" / "fisher-equal-information.svg": fisher_equal_information_svg(),
+        FIG / "mle" / "bishop-mixture-singularity.svg": bishop_mixture_singularity_svg(),
+        FIG / "variance" / "blitzstein-correlation.svg": blitzstein_correlation_svg(),
+        FIG / "variance" / "blitzstein-within-between.svg": blitzstein_within_between_svg(),
     }
     for path, content in targets.items():
         path.parent.mkdir(parents=True, exist_ok=True)

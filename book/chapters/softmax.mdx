@@ -298,7 +298,7 @@ The harbour example shows the size of the bias with $m=1$, label pier, and the e
 The effect persists in training. The figure below, from the same authors, uses $m=80$ on Penn Treebank and on a YouTube data set with 10,000 classes, and $m=160$ on one with 100,000. Their sampled logit $o_j$ is our $s_j$.
 
 <figure>
-<img src="figures/softmax/sampled-softmax-bias.webp" alt="Three plots of loss against training epoch. In each, the curve for uniform sampling levels off far above the curves for softmax and kernel-based sampling." />
+<img src="figures/softmax/sampled-softmax-bias.svg" alt="Three plots of loss against training epoch. In each, the curve for uniform sampling levels off far above the curves for softmax and kernel-based sampling." />
 <figcaption>Sampling negatives uniformly levels off far above softmax sampling, although each curve flattens at a similar speed. Blanc and Rendle, [Adaptive sampled softmax with kernel based sampling](https://arxiv.org/pdf/1712.00527), figure 4, PDF p. 7.</figcaption>
 </figure>
 
@@ -323,7 +323,7 @@ With a freely chosen output matrix and context representations, $d\ge K-1$ suffi
 The limit can be seen class by class. Suppose there is no bias and the row of class $y$ is a convex combination $w_y=\sum_j\lambda_jw_j$ of other rows. Then $s_y=\sum_j\lambda_js_j\le\max_js_j$ for every input, so class $y$ is never strictly the most probable ([Demeter, Kimmel and Downey 2020](https://aclanthology.org/2020.acl-main.198.pdf), theorem 1, bound its probability by that of a class in the hull). The smallest example has $d=1$ and rows $-1,0,1$. The middle class has probability $1/(1+2\cosh x)$, which never exceeds $1/3$. The figure shows the case of two features and four classes.
 
 <figure>
-<img src="figures/softmax/unargmaxable.webp" alt="A plane of two features divided into regions for three of four classes, beside four probability surfaces of which the fourth stays low everywhere." />
+<img src="figures/softmax/unargmaxable.svg" alt="A plane of two features divided into regions for three of four classes, beside four probability surfaces of which the fourth stays low everywhere." />
 <figcaption>Four classes, two features. Class 4's weight row lies inside the triangle of the others, so no input makes it the most probable. Grivas, Bogoychev and Lopez, [Low-rank softmax can have unargmaxable classes](https://arxiv.org/pdf/2203.06462), figure 1, PDF p. 1.</figcaption>
 </figure>
 
@@ -342,7 +342,7 @@ Rescaling changes how sharp the comparison is: in $\operatorname{softmax}(s/\tau
 One might hope that a network becomes uncertain far from its training inputs. [Hein, Andriushchenko and Bitterwolf (2019)](https://arxiv.org/pdf/1812.05720) show the opposite for ReLU networks, which are affine on each of finitely many polyhedral regions. Assume that in each region the affine map has no two identical rows. Then, for almost every $x$, scaling the input to $\alpha x$ with $\alpha$ large enough drives the largest share of $\operatorname{softmax}$ above $1-\varepsilon$ for any $\varepsilon>0$ (theorem 3.1).
 
 <figure>
-<img src="figures/softmax/relu-regions.webp" alt="A square of the plane cut into many coloured polygons, several of which extend outward without closing." />
+<img src="figures/softmax/relu-regions.svg" alt="A square of the plane cut into many coloured polygons, several of which extend outward without closing." />
 <figcaption>A ReLU network is affine on each region, and the outer regions run to infinity, where scores grow without bound along most rays. Hein, Andriushchenko and Bitterwolf, [Why ReLU networks yield high-confidence predictions far away](https://arxiv.org/pdf/1812.05720), figure 1, p. 3.</figcaption>
 </figure>
 
@@ -361,7 +361,7 @@ which is $9.105$ for $K=1000$ and $\varepsilon=0.1$. With these values they repo
 The effect on the representation is larger than the effect on accuracy. [Müller, Kornblith and Hinton (2019)](https://arxiv.org/pdf/1906.02629) projected the last-layer features of three classes onto a plane.
 
 <figure>
-<img src="figures/softmax/label-smoothing.webp" alt="Scatter plots of features from three classes. With label smoothing the training clusters are much tighter and arranged as a triangle." />
+<img src="figures/softmax/label-smoothing.svg" alt="Scatter plots of features from three classes. With label smoothing the training clusters are much tighter and arranged as a triangle." />
 <figcaption>Penultimate-layer features of three classes. With label smoothing (right) each training cluster tightens toward a corner of a triangle. Axis scales differ. Müller, Kornblith and Hinton, [When does label smoothing help?](https://arxiv.org/pdf/1906.02629), figure 1, top two rows.</figcaption>
 </figure>
 
@@ -372,7 +372,7 @@ Their accuracies change little. Inception-v4 on ImageNet reaches $80.9$ percent 
 Training far past zero error produces a more rigid structure. [Papyan, Han and Donoho (2020)](https://arxiv.org/pdf/2008.08186) measured, on three architectures and seven data sets, that the within-class variation of the last-layer features tends to zero, that the centred class means approach the vertices of a **simplex equiangular tight frame** (equal norms and pairwise cosine $-1/(K-1)$), that the classifier rows align with these means and that the decision becomes nearest class mean. They call this **neural collapse**. In the figure, small dots are features, blue sticks class means, red sticks classifier rows and green balls the ideal simplex.
 
 <figure>
-<img src="figures/softmax/neural-collapse.webp" alt="Four three-dimensional snapshots. Scattered features contract onto three symmetric points that coincide with the class means and classifier rows." />
+<img src="figures/softmax/neural-collapse.svg" alt="Four three-dimensional snapshots. Scattered features contract onto three symmetric points that coincide with the class means and classifier rows." />
 <figcaption>VGG13 on CIFAR-10, three classes, rotated for display, at epochs 2, 16, 65 and 350. By the last snapshot features have collapsed onto their means, and means and classifier rows form the same symmetric simplex. Papyan, Han and Donoho, [Prevalence of neural collapse](https://arxiv.org/pdf/2008.08186), figure 1, panels rearranged into a grid.</figcaption>
 </figure>
 

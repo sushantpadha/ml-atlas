@@ -82,7 +82,7 @@ $$
 The second term averages to zero over the random phase, so the expectation of the product is $k(x-x')$. Draw $D$ independent pairs $(\omega,b)$ and stack the values with a factor $1/\sqrt D$. Then $z(x)^\top z(x')$ is an average of $D$ unbiased estimates of the kernel. For the Gaussian kernel with $\sigma=1$ take $\omega\sim\mathcal N(0,I)$. For $e^{-\lVert\Delta\rVert_1}$ take independent Cauchy coordinates. The sinusoidal rows of <Link id="positions" /> share the underlying fact that a dot product of waves depends on the offset alone.
 
 <figure>
-<img src="figures/kernels/random-fourier.webp" alt="Points in a plane are projected on a line in a random direction, and the line is then wrapped onto a circle." />
+<img src="figures/kernels/random-fourier.svg" alt="Points in a plane are projected on a line in a random direction, and the line is then wrapped onto a circle." />
 <figcaption>One random feature: project on a random direction, then wrap the line around a circle. The label $\mathcal R^D$ in the diagram is the input space, of our dimension $d$. It is not the number of features $D$. The circle stands for a cosine and a sine together, a variant of the single cosine with a random phase used here. Rahimi and Recht, [Random features for large-scale kernel machines](https://people.eecs.berkeley.edu/~brecht/papers/07.rah.rec.nips.pdf), fig. 1, p. 3 (diagram only).</figcaption>
 </figure>
 

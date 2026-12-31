@@ -108,7 +108,7 @@ The first term is the kernel ridge regression predictor of <Link id="kernels" />
 The figure compares this prediction with trained networks of finite width. All the curves pass through the four training points. Between those points they differ from one initialisation to another, which is the effect of the second term of (5).
 
 <figure>
-<img src="figures/kernels/ntk-functions.webp" alt="Outputs of trained networks of two widths as functions of an angle, plotted against percentiles of the infinite-width prediction." />
+<img src="figures/kernels/ntk-functions.svg" alt="Outputs of trained networks of two widths as functions of an angle, plotted against percentiles of the infinite-width prediction." />
 <figcaption>Trained networks (dotted) scatter much as the infinite-width theory (blue) predicts. The legend's $n$ is the hidden width, and the blue lines are the 10th, 50th and 90th percentiles over initialisations. Depth 4, ReLU, inputs on the unit circle. Jacot, Gabriel and Hongler, [Neural tangent kernel](https://arxiv.org/pdf/1806.07572), fig. 2, p. 8.</figcaption>
 </figure>
 
@@ -123,7 +123,7 @@ The figure compares this prediction with trained networks of finite width. All t
 The authors tested whether this regime is a good one to train in by increasing $\alpha$ for a convolutional network. In the figure the solid line shows accuracy, and the dashed line measures how rarely the activations switch between their linear pieces.
 
 <figure>
-<img src="figures/kernels/lazy-scale.webp" alt="Train and test accuracy fall and the stability of activations rises to one hundred per cent as the output scale grows." />
+<img src="figures/kernels/lazy-scale.svg" alt="Train and test accuracy fall and the stability of activations rises to one hundred per cent as the output scale grows." />
 <figcaption>As the output scale $\alpha$ pushes training into the linear regime, activations stop switching and accuracy falls. CIFAR-10, VGG-11. Chizat, Oyallon and Bach, [On lazy training in differentiable programming](https://arxiv.org/pdf/1812.07956), fig. 3a, p. 9.</figcaption>
 </figure>
 
@@ -157,7 +157,7 @@ One experiment suggests where part of the gap comes from. [Fort and coauthors (2
 The experiments above show a gap on natural images without explaining it. A theoretical account identifies the property of the data on which the gap depends. [Ghorbani and coauthors (2020)](https://arxiv.org/pdf/2006.13409) show that if inputs are spread nearly equally in all directions and the target depends on only a few of them, methods in a fixed RKHS suffer the curse of dimensionality, while networks can find those directions. If the inputs themselves concentrate on the directions that matter, as image energy concentrates at low frequencies, the gap narrows. Their test removes this favourable structure gradually by adding high-frequency noise to Fashion-MNIST.
 
 <figure>
-<img src="figures/kernels/noise-kernel-network.webp" alt="Test accuracy against noise strength. All nonlinear methods start together, and the neural network declines more slowly than the kernel methods." />
+<img src="figures/kernels/noise-kernel-network.svg" alt="Test accuracy against noise strength. All nonlinear methods start together, and the neural network declines more slowly than the kernel methods." />
 <figcaption>Kernel methods match the network on clean images and fall behind it as noise makes the inputs more isotropic. NN is the network. RF and NT are random-feature and tangent-kernel models, trained with Adam at finite width or solved at infinite width by kernel ridge regression (KRR). The figure's $\tau$ is the noise strength. Ghorbani et al., [When do neural networks outperform kernel methods?](https://arxiv.org/pdf/2006.13409), fig. 1 (left), p. 5.</figcaption>
 </figure>
 

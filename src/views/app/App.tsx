@@ -142,7 +142,7 @@ export function App() {
     if (id === "map" && isView(urlView) && urlView !== storedView) {
       setStoredView(urlView);
     }
-    document.title = (n?.title ?? "ML Atlas") + " • " + parts.length + " parts";
+    document.title = (n?.title ?? "ML2") + " • " + parts.length + " parts";
     if (n && written(id))
       setProgress((now) => (now[id] ? now : { ...now, [id]: ["reading"] }));
   }, [pagePath]);

@@ -1,8 +1,8 @@
 <img src="assets/icon.svg" alt="" width="48" height="48">
 
-# ML Atlas
+# ML2
 
-ML Atlas is an interactive book about machine learning, organised as a map from mathematical foundations and classical methods to deep learning, transformers and GPU computing.
+ML2 is an interactive book about machine learning, organised as a map from mathematical foundations and classical methods to deep learning, transformers and GPU computing.
 
 It started as a way to learn the ideas behind a TinyCLIP reimplementation and see how they fit together. The goal is to understand why a method was needed, rederive it from a small example, and recognise the same idea in another setting. That also means being able to estimate what it costs to run and predict what breaks when an assumption changes.
 
@@ -27,4 +27,4 @@ Production builds cache the book after the first visit over localhost or HTTPS. 
 
 ## Work on the book
 
-Start with the [repository map](MAP.md) to find chapter plans, sources and code. The [chapter workflow](docs/workflow.md) explains how chapters are written and checked. The [writing guide](docs/style/writing.md) describes what each chapter should teach, and the [roadmap](https://github.com/sushantpadha/ml-atlas/issues/31) tracks upcoming work.
+Start with the [repository map](MAP.md) to find chapter plans, sources and code. The [chapter workflow](docs/workflow.md) explains how chapters are written and checked. The [writing guide](docs/style/writing.md) describes what each chapter should teach, and the [roadmap](https://github.com/sushantpadha/ml2/issues/31) tracks upcoming work.

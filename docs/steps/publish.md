@@ -14,7 +14,7 @@ The coordinating session does this for a batch, on `main`. It is the only step t
    Record the chapters with `npm run glossary -- --swept <id>...`, and commit `book/glossary-swept.txt` with the glossary.
 5. **Generate.** Run `npm run plans`.
 6. **Test.** Run `npm run check`. If it names a chapter link with no record, add the record it prints, after filling in its empty title. An empty title fails the check. Run `npm run browser` (390 px and 1440 px) once per 5 to 10 chapters, or after adding an interactive figure.
-7. **Push.** Commit, then `rtk git push atlas main`. Remove the merged worktrees and branches as `docs/workflow.md` says. Leave other people's untracked files alone.
+7. **Push.** Commit, then `rtk git push origin main`. Remove the merged worktrees and branches as `docs/workflow.md` says. Leave other people's untracked files alone.
 8. **Owner reads.** List four or five chapters for the owner to read. The owner sets `done`. Merge lasting feedback into the matching rule in `docs/style/` before drafting the next batch.
 
 ## Sources

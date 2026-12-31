@@ -4,7 +4,7 @@ The owner put corrections first. The reading order, chapter mergers and proof lo
 
 ## Reading order
 
-The [Parts 0 to 3 proposals](https://github.com/sushantpadha/ml-atlas/issues/10) predate the migration. Keep the changes already in the plans. The tour now puts `chain` and `backprop` before `activations` and `initialisation`, `variance` before `sgd`, and `monte-carlo` before `learned-masks`. The LLM path already puts `kv-cache` between `gpt` and `mqa`.
+The [Parts 0 to 3 proposals](https://github.com/sushantpadha/ml2/issues/10) predate the migration. Keep the changes already in the plans. The tour now puts `chain` and `backprop` before `activations` and `initialisation`, `variance` before `sgd`, and `monte-carlo` before `learned-masks`. The LLM path already puts `kv-cache` between `gpt` and `mqa`.
 
 - **Yes** Teach KL before InfoNCE and soft labels. Both use it before its current tour stop.
 - **Yes** Keep the worked example of kernel regression on the tour. Make the full theory of kernels optional.

@@ -113,7 +113,7 @@ export function Notebook({ notes, setNotes, progress, setProgress }: Props) {
           type="button"
           onClick={() =>
             download(
-              "ml-atlas-backup.json",
+              "ml2-backup.json",
               JSON.stringify({ version: 1, notes, progress }, null, 2),
               "application/json",
             )

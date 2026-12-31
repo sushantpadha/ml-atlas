@@ -1,6 +1,6 @@
 # Migration decisions
 
-The owner accepted the migration and all 15 decisions on 31 December 2026. The owner waived the second report in [#28](https://github.com/sushantpadha/ml-atlas/issues/28). [#12](https://github.com/sushantpadha/ml-atlas/issues/12) records the original plan.
+The owner accepted the migration and all 15 decisions on 31 December 2026. The owner waived the second report in [#28](https://github.com/sushantpadha/ml2/issues/28). [#12](https://github.com/sushantpadha/ml2/issues/12) records the original plan.
 
 | # | Decision | Why |
 | --- | --- | --- |

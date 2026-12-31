@@ -1,6 +1,6 @@
 # Retrieval-augmented generation
 
-Research pack for `rag`, Part 7. Scope comes from the [Part 7 proposal](https://github.com/sushantpadha/ml-atlas/issues/10#issuecomment-8198020651): one question over a tiny corpus, a lexical ranking against a dual encoder, one fixed generator under three evidence conditions, Lewis et al.'s latent-document model against text placed in a prompt, and the prefill cost of more passages. Multi-step decisions stay with `agents-tools`. This is a new page. Page numbers are PDF pages of the linked files. "Ours" marks a derivation or constructed example, and [rag-check.py](rag-check.py) recomputes its numbers.
+Research pack for `rag`, Part 7. Scope comes from the [Part 7 proposal](https://github.com/sushantpadha/ml2/issues/10#issuecomment-8198020651): one question over a tiny corpus, a lexical ranking against a dual encoder, one fixed generator under three evidence conditions, Lewis et al.'s latent-document model against text placed in a prompt, and the prefill cost of more passages. Multi-step decisions stay with `agents-tools`. This is a new page. Page numbers are PDF pages of the linked files. "Ours" marks a derivation or constructed example, and [rag-check.py](rag-check.py) recomputes its numbers.
 
 ## Graph entry
 

@@ -52,7 +52,7 @@ export default function WelcomeView() {
       <canvas
         ref={canvasRef}
         className="welcome-canvas"
-        aria-label="Interactive constellation of ML Atlas chapters responding to pointer attention"
+        aria-label="Interactive constellation of ML2 chapters responding to pointer attention"
       />
       <div className="welcome-scrim" aria-hidden="true" />
 

@@ -1,6 +1,6 @@
 # Figure audit (#5)
 
-Final reconciliation of shipped figure assets against [issue #5](https://github.com/sushantpadha/ml-atlas/issues/5) and [docs/style/figures.md](style/figures.md) on `atlas/main` (`558df6c`, after PR #52 merged).
+Final reconciliation of shipped figure assets against [issue #5](https://github.com/sushantpadha/ml2/issues/5) and [docs/style/figures.md](style/figures.md) on `origin/main` (`558df6c`, after PR #52 merged).
 
 Caption citations alone do not establish evergreen reuse rights; every retained third-party asset below is cross-checked against its primary-source record in `book/reviews/<chapter>.md` (where present).
 
@@ -16,10 +16,10 @@ Caption citations alone do not establish evergreen reuse rights; every retained 
 - Referenced `.svg` figures missing `<figcaption>`: **0** (**32** own-work `.svg` diagrams have no external source link because they are original schematics/plots)
 - Files over 300 KB: **0**
 
-Breakdown of the **19** remaining `.webp` files on `atlas/main` (`558df6c`):
+Breakdown of the **19** remaining `.webp` files on `origin/main` (`558df6c`):
 - **18** retained third-party `.webp` figures with primary-source CC BY 4.0 licence recorded in `book/reviews/<chapter>.md` and cited in `<figcaption>`
 - **1** retained own-work `.webp` figure (`mlp/xor-features.webp`, generated from project script; weights from Goodfellow et al. 2016 §6.1)
-- **0** unresolved figures on `atlas/main`
+- **0** unresolved figures on `origin/main`
 
 ## Remaining `.webp` assets (19)
 
@@ -74,7 +74,7 @@ Breakdown of the **19** remaining `.webp` files on `atlas/main` (`558df6c`):
 
 ## Replacement traceability
 
-From the baseline audit (`264` files: `217` `.webp`, `47` `.svg`) to `atlas/main` (`558df6c`: `218` files: `19` `.webp`, `199` `.svg`), all replacements and removals are recorded in `book/reviews/<chapter>.md` and in git history:
+From the baseline audit (`264` files: `217` `.webp`, `47` `.svg`) to `origin/main` (`558df6c`: `218` files: `19` `.webp`, `199` `.svg`), all replacements and removals are recorded in `book/reviews/<chapter>.md` and in git history:
 
 - `558df6c` — PR #52: Resolved last 5 non-optimizer Part 0 `.webp`s (3 replaced with scripted/qualitative SVGs via `checks/figures_part0_batch4.py`; 2 verified CC BY 4.0 and recorded in `book/reviews/`).
 - `011f949` — PR #53: Replaced 11 Part 0 optimizer `.webp`s (`adam`, `sgd`) with scripted SVGs; verified `sgd/steps-vs-batch.webp` (JMLR CC BY 4.0).

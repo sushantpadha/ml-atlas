@@ -32,7 +32,7 @@ export function Header({
   return (
     <header>
       <a className="brand" href="#/welcome">
-        ML Atlas
+        ML2
       </a>
       <nav aria-label="Primary">
         <a href="#/map" aria-current={current("map")}>

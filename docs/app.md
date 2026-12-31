@@ -25,7 +25,7 @@ The map is a prerequisite graph drawn as a stable left-to-right tree. Each node 
 - **Mega map.** A shared canvas constellation matching the welcome page with pan and zoom, soft pointer attention, two displayed link kinds (`Needs` and `Related`, merging the other seven while keeping the specific kind and explanation on the hover card). `src/core/graph.ts` keeps all eight kinds, and chapter Connections show `needs` and `sameIdea`. `coveredBy` is for planning, so the app does not show it.
 - **State.** Unread, reading, done, and "has my notes" are visible without relying on colour alone. Dotted borders mark unwritten chapters. Dashed borders mark drafts through Connect. Solid borders mark chapters that passed Review.
 - **Collapsing.** Any branch collapses and shows how many nodes it holds and how many are done. The other chapters keep their places.
-- **URLs.** `/` always opens the welcome page. Brand `ML Atlas` links home. Tabs are `Map`, `Reading`, `Glossary`, `Notation`, `Bibliography`, and `Notes`, highlighting one tab on every page except welcome. Map view, mega, part, selected node, and "How do I get there?" live in the URL.
+- **URLs.** `/` always opens the welcome page. Brand `ML2` links home. Tabs are `Map`, `Reading`, `Glossary`, `Notation`, `Bibliography`, and `Notes`, highlighting one tab on every page except welcome. Map view, mega, part, selected node, and "How do I get there?" live in the URL.
 
 ## The reader
 

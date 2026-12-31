@@ -1,6 +1,6 @@
 # Masked image modelling
 
-Research pack for `masked-image`, Part 4. Scope comes from the Part 4 proposal on [issue 10](https://github.com/sushantpadha/ml-atlas/issues/10#issuecomment-8198137943). Give the student a short optional page on masked autoencoders next to the SimCLR and DINO branch, with 196 patches and 49 visible tokens, the comparison with two crops trained to agree, and frozen evaluation reported apart from fine-tuning. This is a new page and the only page on the subject. Other parts should link to it and not repeat it. Page numbers are PDF pages of the linked files. "Ours" marks a derivation or constructed example, and [masked-image-check.py](masked-image-check.py) recomputes its numbers.
+Research pack for `masked-image`, Part 4. Scope comes from the Part 4 proposal on [issue 10](https://github.com/sushantpadha/ml2/issues/10#issuecomment-8198137943). Give the student a short optional page on masked autoencoders next to the SimCLR and DINO branch, with 196 patches and 49 visible tokens, the comparison with two crops trained to agree, and frozen evaluation reported apart from fine-tuning. This is a new page and the only page on the subject. Other parts should link to it and not repeat it. Page numbers are PDF pages of the linked files. "Ours" marks a derivation or constructed example, and [masked-image-check.py](masked-image-check.py) recomputes its numbers.
 
 ## Graph entry
 

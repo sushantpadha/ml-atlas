@@ -35,3 +35,5 @@ PASS. Every remaining claim is supported or listed below as minor and unverified
 - Figure licences: only the two Deletang figures are clearly reusable (CC BY 4.0). The Gneiting, Shannon and Hui and Belkin figures have no stated reuse licence, and cropping Murphy's CC-BY-NC-ND figure may count as a derivative. Keep them to private review until cleared.
 
 Strict review for issue #9 (2026-12-30): read in full. Murphy figure 6.3 (CC BY-NC-ND, cropped) is replaced by our own computed figure, with its numbers asserted in `checks/cross-entropy.py`. Bishop figure 10.3 confirmed as the model for the arrangement. Deletang et al. is CC BY 4.0.
+
+Figure audit (#5, 2026-12-31): 5 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission). See `docs/figure-audit.md`.

@@ -9,3 +9,5 @@ Opus caught the reversed line styles in figure 2. I inspected the crop, correcte
 The Sonnet dossier flagged contradictory USPS separability claims. I checked p. 149 of Boser et al. and p. 288 of Cortes and Vapnik and left the discrepancy open. I found no controlled hard versus soft comparison in either. I checked the built chapter at 390 and 1440 pixels and split two wide equations.
 
 Strict review (issue #9, 2026-12-30): meets the bar for argument and history. Added a core statement and the questions the chapter answers, and replaced loose titles with technical ones. The conditional label probability is now pi, since eta is the step size in the same chapter. Status moved from done to reviewed, because the text changed.
+
+Figure audit (#5, 2026-12-31): 3 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission). See `docs/figure-audit.md`.

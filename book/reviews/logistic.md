@@ -13,3 +13,5 @@ Not run: `npm run check` and the browser check (build excluded from this task).
 Where to look: the `calibration`, `dimension` and `coefficients` sections; page layout of the six figures and two tables.
 
 Strict review for issue #9 (2026-12-30): read in full. Rederived the theorem, the Newton form and the appendices. Three titles and the opening now name the technical content. Figures from Guo et al. and Sur and Candes are under the arXiv non-exclusive licence. The licences of the Bishop, Niculescu-Mizil and Caruana, and Ng and Jordan figures were not looked up.
+
+Figure audit (#5, 2026-12-31): 6 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 1 missing caption link (`<a href=...>` or Markdown `[text](url)`) in `<figcaption>` (`sur-candes-bias.webp`). See `docs/figure-audit.md`.

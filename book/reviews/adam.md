@@ -22,3 +22,5 @@ Unverified, minor. Hanson and Pratt 1988 was not opened and is credited as AdamW
 Where to look. Figures are crops from the source PDFs, for private review unless a licence is confirmed: `adam-vs-amsgrad` (Reddi fig. 1), `decay-grid` (Loshchilov and Hutter fig. 2), `warmup-gpt2` (Kosson fig. 1), `rare-classes` (Kunstner fig. 1c-d), `adaptive-generalisation` (Wilson fig. 1), `tuning-ranking` (Choi fig. 3).
 
 Strict review for issue #9 (2026-12-30): read in full, no changes to the text. All six figures come from papers under the arXiv non-exclusive licence, which grants readers no reuse right.
+
+Figure audit (#5, 2026-12-31): 6 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission). See `docs/figure-audit.md`.

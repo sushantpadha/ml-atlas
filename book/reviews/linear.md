@@ -11,3 +11,6 @@ Unverified (minor): Legendre's 1805 date and translation were not reopened (from
 Where to look: the chapter is well short of the full tier. The pack's survey (conditioning, misspecification, leverage, interpolation, five more figures) is unwritten and needs a writing pass.
 
 Strict review for issue #9 (2026-12-30): read in full. The hidden questions now have their own "Check yourself" section. No claims changed.
+
+Figure audit (issue #5 pilot):
+- `projection.svg`: original schematic replacing `projection.webp` (Christopher Bishop, PRML, fig. 3.2 — licence unchecked, copyrighted textbook figure). No third-party artwork remains.

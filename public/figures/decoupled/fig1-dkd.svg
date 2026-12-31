@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 260" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1a1a1a">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <rect width="380" height="260" fill="#fff"/>
+
+  <!-- Panel (a): Classical KD -->
+  <text x="16" y="22" font-size="12" font-weight="600">(a) Classical KD: one KL over all classes</text>
+  <rect x="16" y="34" width="122" height="30" rx="4" fill="#f7f7f5" stroke="#666"/>
+  <text x="77" y="53" text-anchor="middle" font-size="11">Teacher p = (pₜ, p_rest)</text>
+  <rect x="16" y="72" width="122" height="30" rx="4" fill="#f7f7f5" stroke="#666"/>
+  <text x="77" y="91" text-anchor="middle" font-size="11">Student q = (qₜ, q_rest)</text>
+
+  <line x1="138" y1="49" x2="178" y2="62" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
+  <line x1="138" y1="87" x2="178" y2="74" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
+
+  <rect x="180" y="48" width="180" height="40" rx="5" fill="#e8e8e4" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="270" y="65" text-anchor="middle" font-size="12" font-weight="600">KL(p ‖ q)</text>
+  <text x="270" y="80" text-anchor="middle" font-size="10" fill="#555">coupled: α = 1, β = 1 − pₜ</text>
+
+  <line x1="16" y1="118" x2="364" y2="118" stroke="#ccc" stroke-dasharray="4 3"/>
+
+  <!-- Panel (b): Decoupled KD -->
+  <text x="16" y="138" font-size="12" font-weight="600">(b) Decoupled KD: split into two losses</text>
+
+  <!-- TCKD branch -->
+  <rect x="16" y="152" width="144" height="38" rx="4" fill="#cfe0f5" stroke="#2563b0" stroke-width="1.2"/>
+  <text x="88" y="168" text-anchor="middle" font-size="11">Label vs rest</text>
+  <text x="88" y="182" text-anchor="middle" font-size="10" fill="#1e497d">[pₜ, 1−pₜ] vs [qₜ, 1−qₜ]</text>
+
+  <line x1="160" y1="171" x2="190" y2="171" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
+
+  <rect x="192" y="155" width="90" height="32" rx="4" fill="#cfe0f5" stroke="#2563b0" stroke-width="1.2"/>
+  <text x="237" y="175" text-anchor="middle" font-size="11" font-weight="600">α · TCKD</text>
+
+  <!-- NCKD branch -->
+  <rect x="16" y="202" width="144" height="38" rx="4" fill="#fde3c2" stroke="#c2571a" stroke-width="1.2"/>
+  <text x="88" y="218" text-anchor="middle" font-size="11">Wrong classes only</text>
+  <text x="88" y="232" text-anchor="middle" font-size="10" fill="#8a3d10">p̂ vs q̂ (renormalised)</text>
+
+  <line x1="160" y1="221" x2="190" y2="221" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
+
+  <rect x="192" y="205" width="90" height="32" rx="4" fill="#fde3c2" stroke="#c2571a" stroke-width="1.2"/>
+  <text x="237" y="225" text-anchor="middle" font-size="11" font-weight="600">β · NCKD</text>
+
+  <!-- Sum -->
+  <line x1="282" y1="171" x2="310" y2="190" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
+  <line x1="282" y1="221" x2="310" y2="202" stroke="#1a1a1a" stroke-width="1.3" marker-end="url(#arr)"/>
+
+  <rect x="312" y="180" width="52" height="32" rx="4" fill="#e8e8e4" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="338" y="200" text-anchor="middle" font-size="11" font-weight="600">DKD</text>
+</svg>

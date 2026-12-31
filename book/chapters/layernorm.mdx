@@ -27,8 +27,8 @@ be three examples. Layer normalisation of the first row uses $\mu=3$ and $\sigma
 In convolutional networks the name has a wider meaning. [Wu and He (2018)](https://arxiv.org/pdf/1803.08494#page=3) pool over channels and both spatial axes, whereas the transformer version pools over features only, separately at each position.
 
 <figure>
-<img src="figures/batchnorm/axes.webp" alt="Four cubes with axes for batch, channels and spatial positions, showing which entries share statistics under batch, layer, instance and group normalisation." />
-<figcaption>Blue cells share one mean and variance. Their N is our batch size B and C counts features. Wu and He, <a href="https://arxiv.org/pdf/1803.08494#page=3">Group Normalization</a>, fig. 2.</figcaption>
+<img src="figures/batchnorm/axes.svg" alt="Four grids with axes for batch N and channels C, with spatial positions H by W collapsed into each cell. Shaded blue regions show which entries share one mean and variance under batch norm, layer norm, instance norm and group norm." />
+<figcaption>Blue cells share one mean and variance. N is our batch size B and C counts features. Our schematic diagram after Wu and He, <a href="https://arxiv.org/pdf/1803.08494#page=3">Group Normalization</a>, fig. 2.</figcaption>
 </figure>
 
 </Section>
@@ -140,8 +140,8 @@ The proposition also shows what the norm does not control. Since each sublayer r
 Within one token and one forward pass, $\hat x_k=(x_k-\mu)/s$ is a line in $x_k$ with slope $1/s$. Is layer normalisation then a linear rescaling? It is not, because $\mu$ and $s$ are functions of $x$. As a map it is nonlinear, and across tokens the slopes differ. A token with a small spread therefore gets a steeper line than a token with a large one.
 
 <figure>
-<img src="figures/layernorm/token-lines.webp" alt="Two scatter plots of layer norm output against input in a vision transformer. Points of one colour, from one token, lie on a line, and the pooled points form an S shape." />
-<figcaption>Input (horizontal) against normalised output, before gain and offset, at two layer norms of a trained vision transformer. One colour is one token. Tokens with a wide range have shallow slopes, and together the points trace an S-shaped curve. Zhu et al., <a href="https://arxiv.org/pdf/2503.10622#page=4">Transformers without Normalization</a>, fig. 4, left panels.</figcaption>
+<img src="figures/layernorm/token-lines.svg" alt="Schematic plot of layer norm output against centered input for three tokens with different spreads. Each token lies on a straight line whose slope is inversely proportional to its spread, and a dashed curve illustrates the pooled S-shape." />
+<figcaption>Input (horizontal) against normalised output, before gain and offset. Each colour represents one token: tokens with a wide spread have shallow slopes, and together the points trace an S-shaped curve. Our schematic diagram after Zhu et al., <a href="https://arxiv.org/pdf/2503.10622#page=4">Transformers without Normalization</a>, fig. 4.</figcaption>
 </figure>
 
 For each token the output also forgets $\mu$ and, up to $\epsilon$, $\sigma$. Two rows that differ by a positive scale and a shift produce the same result, so later layers can learn these two numbers only from the unnormalised path, such as the residual stream. The token's features are now coupled, since changing one feature changes all the normalised values, but different tokens remain uncoupled.

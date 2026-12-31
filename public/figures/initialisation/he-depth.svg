@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="420" height="250" fill="#fff"/>
+  <text x="210" y="19" text-anchor="middle" font-size="13" font-weight="600">ReLU initialisation at 22 and 30 layers (schematic)</text>
+
+  <!-- Top panel: 22 layers -->
+  <g transform="translate(56,34)">
+    <rect x="0" y="0" width="330" height="84" fill="#fafbfc" stroke="#1a1a1a" stroke-width="1.1"/>
+    <text x="8" y="15" font-size="10.5" font-weight="600">22 layers</text>
+    <path d="M 10 14 Q 40 52, 110 66 L 320 72" fill="none" stroke="#c2571a" stroke-width="2.2"/>
+    <path d="M 10 14 Q 70 40, 145 58 L 320 68" fill="none" stroke="#2563b0" stroke-width="2.0" stroke-dasharray="5 3"/>
+    <text x="210" y="54" font-size="9.5" fill="#2563b0">variance 1/n</text>
+    <text x="210" y="69" font-size="9.5" fill="#c2571a">variance 2/n (faster)</text>
+  </g>
+
+  <!-- Bottom panel: 30 layers -->
+  <g transform="translate(56,136)">
+    <rect x="0" y="0" width="330" height="84" fill="#fafbfc" stroke="#1a1a1a" stroke-width="1.1"/>
+    <text x="8" y="15" font-size="10.5" font-weight="600">30 layers</text>
+    <path d="M 10 14 Q 80 34, 150 64 L 320 72" fill="none" stroke="#c2571a" stroke-width="2.2"/>
+    <line x1="10" y1="16" x2="320" y2="18" stroke="#2563b0" stroke-width="2.0" stroke-dasharray="5 3"/>
+    <text x="210" y="32" font-size="9.5" fill="#2563b0">variance 1/n (stalls)</text>
+    <text x="210" y="64" font-size="9.5" fill="#c2571a">variance 2/n (trains)</text>
+  </g>
+
+  <text x="221" y="239" text-anchor="middle" font-size="11">Epoch</text>
+  <text x="22" y="126" text-anchor="middle" font-size="11" transform="rotate(-90 22 126)">Top-1 error</text>
+</svg>

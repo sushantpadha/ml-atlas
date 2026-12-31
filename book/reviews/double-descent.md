@@ -11,3 +11,5 @@ Unverified (minor): Nakkiran-Venkat-Kakade-Ma monotonicity is read from the abst
 Where to look: `why`, the new figure at 390 px (no browser check, no build).
 
 Strict review for issue #9 (2026-12-30): read in full. Added the missing core statement and questions, and a "Check yourself" section.
+
+- Figure provenance (#5): replaced `generalisation/double-descent.webp` with an original schematic SVG.

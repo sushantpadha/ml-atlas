@@ -24,7 +24,7 @@ Which subsets can be cut consistently, how do a fixed rule and a learned one cho
 To copy weights we must first decide which layers or channels to keep, and the two towers tolerate different cuts. The plots below remove one layer at a time. Without any one text layer except the first, top-1 stays near 0.6. Without one image layer it falls to between 0 and 0.5, depending on the layer.
 
 <figure>
-<img src="figures/inheritance/tinyclip-fig4.webp" alt="Per-layer cosine similarity and accuracy after removing that layer, uneven for the image encoder and nearly flat for the text encoder" />
+<img src="figures/inheritance/tinyclip-fig4.svg" alt="Per-layer cosine similarity and accuracy after removing that layer, uneven for the image encoder and nearly flat for the text encoder" />
 <figcaption>Compare the solid blue lines. The dashed line is the cosine similarity between a layer's input and output embeddings, and the solid line the zero-shot top-1, as a fraction, with that layer removed. The model is OpenCLIP ViT-B/32. From Wu et al., <a href="https://arxiv.org/pdf/2309.12314">TinyCLIP: CLIP Distillation via Affinity Mimicking and Weight Inheritance, Figure 4</a>.</figcaption>
 </figure>
 

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 205" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#1a1a1a">
+  <rect width="460" height="205" fill="#fff"/>
+  <text x="230" y="18" text-anchor="middle" font-size="11.5" font-weight="600">Head pruning without retraining: plateau then sharp drop</text>
+  <line x1="60" y1="150" x2="410" y2="150" stroke="#1a1a1a" stroke-width="1"/>
+  <line x1="60" y1="40" x2="60" y2="150" stroke="#1a1a1a" stroke-width="1"/>
+  <text x="235" y="169" text-anchor="middle" font-size="9" fill="#475569">Percentage of heads pruned (0% → 100%)</text>
+  <text x="22" y="95" text-anchor="middle" font-size="9" fill="#475569" transform="rotate(-90 22 95)">Relative quality</text>
+  <!-- Importance score order (solid blue) -->
+  <path d="M 65 55 L 135 56 Q 175 58 205 62 Q 255 68 305 95 Q 355 128 400 144" fill="none" stroke="#2563b0" stroke-width="2.2"/>
+  <!-- Single-head ablation order (dashed green) -->
+  <path d="M 65 55 Q 115 62 165 78 Q 225 102 290 128 Q 350 142 400 147" fill="none" stroke="#15803d" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <!-- Threshold markers -->
+  <line x1="135" y1="48" x2="135" y2="150" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="135" y="160" text-anchor="middle" font-size="8" fill="#475569">20% (NMT)</text>
+  <line x1="205" y1="48" x2="205" y2="150" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="205" y="160" text-anchor="middle" font-size="8" fill="#475569">40% (BERT)</text>
+  <text x="405" y="48" text-anchor="end" font-size="9" fill="#2563b0">— importance score Iₘ</text>
+  <text x="405" y="62" text-anchor="end" font-size="9" fill="#15803d">-- single-head ablation</text>
+  <text x="230" y="186" text-anchor="middle" font-size="8.5" fill="#64748b">Qualitative schematic of Michel et al. (2019) Fig. 3 with reported plateau thresholds (§4.2, §5).</text>
+  <text x="230" y="198" text-anchor="middle" font-size="8.5" fill="#64748b">Not extracted per-point BLEU or accuracy series.</text>
+</svg>

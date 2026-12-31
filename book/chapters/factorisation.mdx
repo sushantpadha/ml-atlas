@@ -125,7 +125,7 @@ Whichever method is used, fit on calibration samples and use fresh samples to me
 For convolutions they used different decompositions and did measure time, with examples of $2$ to $2.5$ times speedup of an individual layer at under $1\%$ loss of classification performance (pp. 6-7).
 
 <figure>
-<img src="figures/factorisation/denton14-fig3-speedup-loss.webp" alt="Speedup on a CPU against percentage loss in performance for the first convolutional layer, for several numbers of intermediate channels. Fewer channels are faster and lose more. A data-dependent distance and then fine-tuning move the points toward less loss." />
+<img src="figures/factorisation/denton14-fig3-speedup-loss.svg" alt="Speedup on a CPU against percentage loss in performance for the first convolutional layer, for several numbers of intermediate channels. Fewer channels are faster and lose more. A data-dependent distance and then fine-tuning move the points toward less loss." />
 <figcaption>Measured CPU speedup against loss of accuracy for the first layer. Fewer intermediate channels $C'$, their counterpart of $r$, run faster. Compare the three points at $C'=8$: the data metric, and then fine-tuning, reduce the loss. Denton et al., <a href="https://arxiv.org/pdf/1404.0736#page=7">Figure 3, left, p. 7</a>.</figcaption>
 </figure>
 

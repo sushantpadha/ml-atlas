@@ -78,7 +78,7 @@ The loop above fixes how many weights survive in the whole network. Han and coll
 Retraining also moves the surviving weights. In the first fully connected layer of AlexNet, pruning removes the weights nearest zero. After retraining the survivors form two modes, one on each side, and some have moved back toward zero.
 
 <figure>
-<img src="figures/magnitude/weights.webp" alt="Histogram of weights with one sharp peak at zero above, and two separate peaks on either side of zero after pruning and retraining" />
+<img src="figures/magnitude/weights.svg" alt="Histogram of weights with one sharp peak at zero above, and two separate peaks on either side of zero after pruning and retraining" />
 <figcaption>Look at the centre of each histogram and at the two count scales, which differ by a factor of ten. The horizontal axis is our $w_i$, for one layer. From Han et al., <a href="https://arxiv.org/pdf/1506.02626">Learning both Weights and Connections, Figure 7</a>, panels stacked.</figcaption>
 </figure>
 

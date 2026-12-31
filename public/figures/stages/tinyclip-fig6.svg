@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 205" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#1a1a1a">
+  <rect width="460" height="205" fill="#fff"/>
+  <text x="230" y="18" text-anchor="middle" font-size="11.5" font-weight="600">Staged distillation vs training from scratch (qualitative)</text>
+  <line x1="60" y1="150" x2="410" y2="150" stroke="#1a1a1a" stroke-width="1"/>
+  <line x1="60" y1="40" x2="60" y2="150" stroke="#1a1a1a" stroke-width="1"/>
+  <text x="235" y="169" text-anchor="middle" font-size="9" fill="#475569">Training GPU days →</text>
+  <text x="22" y="95" text-anchor="middle" font-size="9" fill="#475569" transform="rotate(-90 22 95)">Zero-shot accuracy</text>
+  <!-- Stage 1 (dashed blue) -->
+  <path d="M 65 142 Q 95 78 155 62" fill="none" stroke="#2563b0" stroke-width="2" stroke-dasharray="5 3"/>
+  <!-- Stage 2 (solid blue) -->
+  <path d="M 155 62 Q 190 54 245 50" fill="none" stroke="#2563b0" stroke-width="2.4"/>
+  <!-- OpenCLIP from scratch (gray) -->
+  <path d="M 65 146 Q 160 112 280 78 Q 345 64 400 56" fill="none" stroke="#94a3b8" stroke-width="2"/>
+  <text x="155" y="54" text-anchor="middle" font-size="8.5" fill="#2563b0">stage 1 → 2</text>
+  <text x="395" y="48" text-anchor="end" font-size="9" fill="#2563b0">— TinyCLIP (distilled)</text>
+  <text x="395" y="70" text-anchor="end" font-size="9" fill="#64748b">— OpenCLIP (from scratch)</text>
+  <text x="230" y="186" text-anchor="middle" font-size="8.5" fill="#64748b">Qualitative schematic of Wu et al. (2023) Fig. 6 (distillation vs scratch baseline).</text>
+  <text x="230" y="198" text-anchor="middle" font-size="8.5" fill="#64748b">Not extracted GPU-day series.</text>
+</svg>

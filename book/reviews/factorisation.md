@@ -4,3 +4,5 @@ PASS. The chapter distinguishes a low-rank replacement from a low-rank update an
 - Restored the activation counterexample, rectangular break-even counts, equal-spectrum example, and classification counterexample from the pre-cut chapter. The Python check now verifies the classification example. Restored the held-out relative error with a positive-denominator condition and separated SVD-LLM's whitening from its sequential parameter update.
 - The historical sequence, published quality and throughput evidence, and original tables survived the cut. Sainath et al. is supported by the abstract. Figure 3 throughput values are approximate readings from the plot recorded in the source pack. The timing table is limited to one CPU thread and one synthetic layer. Timings were not repeated for this review.
 - See `book/chapters/factorisation.mdx` and `checks/factorisation.py`.
+
+- Replaced `figures/factorisation/denton14-fig3-speedup-loss.webp` with original qualitative SVG `figures/factorisation/denton14-fig3-speedup-loss.svg` (Denton et al. 2014 Fig. 3 left; 2–2.5× layer speedup at <1% loss; no extracted series fabricated).

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 205" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#1a1a1a">
+  <rect width="460" height="205" fill="#fff"/>
+  <text x="230" y="18" text-anchor="middle" font-size="11.5" font-weight="600">TinyCLIP automatic student: kept capacity (Table 9 averages)</text>
+  <!-- Image tower panel -->
+  <text x="125" y="40" text-anchor="middle" font-size="10" font-weight="600" fill="#1e293b">Image tower (12 blocks)</text>
+  <text x="30" y="64" font-size="9" fill="#475569">Width</text>
+  <rect x="85" y="53" width="120" height="14" rx="2" fill="#e2e8f0"/>
+  <rect x="85" y="53" width="84" height="14" rx="2" fill="#2563b0"/>
+  <text x="174" y="64" font-size="9" fill="#1a1a1a">537 / 768</text>
+  <text x="30" y="90" font-size="9" fill="#475569">Heads</text>
+  <rect x="85" y="79" width="120" height="14" rx="2" fill="#e2e8f0"/>
+  <rect x="85" y="79" width="93" height="14" rx="2" fill="#ea580c"/>
+  <text x="183" y="90" font-size="9" fill="#1a1a1a">9.3 / 12</text>
+  <text x="30" y="116" font-size="9" fill="#475569">FFN</text>
+  <rect x="85" y="105" width="120" height="14" rx="2" fill="#e2e8f0"/>
+  <rect x="85" y="105" width="80" height="14" rx="2" fill="#15803d"/>
+  <text x="170" y="116" font-size="9" fill="#1a1a1a">2044.7</text>
+
+  <!-- Text tower panel -->
+  <text x="345" y="40" text-anchor="middle" font-size="10" font-weight="600" fill="#1e293b">Text tower (12 blocks)</text>
+  <text x="250" y="64" font-size="9" fill="#475569">Width</text>
+  <rect x="305" y="53" width="120" height="14" rx="2" fill="#e2e8f0"/>
+  <rect x="305" y="53" width="119" height="14" rx="2" fill="#2563b0"/>
+  <text x="370" y="64" font-size="9" fill="#fff">508 / 512</text>
+  <text x="250" y="90" font-size="9" fill="#475569">Heads</text>
+  <rect x="305" y="79" width="120" height="14" rx="2" fill="#e2e8f0"/>
+  <rect x="305" y="79" width="75" height="14" rx="2" fill="#ea580c"/>
+  <text x="385" y="90" font-size="9" fill="#1a1a1a">5.0 / 8</text>
+  <text x="250" y="116" font-size="9" fill="#475569">FFN</text>
+  <rect x="305" y="105" width="120" height="14" rx="2" fill="#e2e8f0"/>
+  <rect x="305" y="105" width="44" height="14" rx="2" fill="#15803d"/>
+  <text x="354" y="116" font-size="9" fill="#1a1a1a">749.4</text>
+
+  <text x="230" y="148" text-anchor="middle" font-size="9" fill="#475569">Block matrix weights kept: ~41.7M / 84.9M (image) + ~16.9M / 37.7M (text) ≈ 47.8%.</text>
+  <text x="230" y="176" text-anchor="middle" font-size="8.5" fill="#64748b">Bars plot summary averages from Wu et al. (2023) supplement Table 9 (cf. supp Fig. 8).</text>
+  <text x="230" y="190" text-anchor="middle" font-size="8.5" fill="#64748b">Per-block counts are not fabricated.</text>
+</svg>

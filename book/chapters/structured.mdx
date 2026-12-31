@@ -185,7 +185,7 @@ They evaluate the derivative with all gates at one and divide each layer's score
 Michel et al. removed heads in increasing order of $I_m$ without retraining. They could drop up to $20\%$ of heads in their translation model and $40\%$ in BERT without noticeable loss, followed by a sharp decline. Their encoder-decoder attention was more sensitive. Keeping one head in layer 6 of that attention cost $13.56$ BLEU. [Michel et al. (2019), Table 2 and sections 4.2 and 5](https://arxiv.org/pdf/1905.10650).
 
 <figure>
-<img src="figures/structured/heads.webp" alt="Two plots of quality against percentage of heads pruned. The solid importance-score curve stays flat longer than the dashed curve, then both fall" />
+<img src="figures/structured/heads.svg" alt="Two plots of quality against percentage of heads pruned. The solid importance-score curve stays flat longer than the dashed curve, then both fall" />
 <figcaption>Follow the solid blue curves, which prune in order of our $I_m$, their $I_h$, and find where each leaves its plateau. Dashed green orders heads by the measured effect of masking each one alone. Translation BLEU is above and BERT accuracy below. From Michel, Levy and Neubig, <a href="https://arxiv.org/pdf/1905.10650">Are Sixteen Heads Really Better than One?, Figure 3</a>, panels stacked.</figcaption>
 </figure>
 
@@ -209,7 +209,7 @@ The automatic TinyCLIP ViT-45M/32 model illustrates what a pooled budget can buy
 The image tower loses 231 residual coordinates and retains most of its heads. The text tower loses just four coordinates and prunes more deeply in the local dimensions. At fixed residual and head widths, the count in (1) is linear in the number of heads and channels, so the averages suffice for the total matrix count up to their rounding. With $d_h=64$, the image blocks keep about $12(4\cdot537\cdot64\cdot9.3+2\cdot537\cdot2044.7)=41.7$ million weights out of $84.9$ million. The text blocks keep about $16.9$ million out of $37.7$ million. The two towers together retain about $47.8\%$ of the block matrix weights. Including the other counted parameters, TinyCLIP reports 63 million out of 126 million, excluding the text token embedding table. [Wu et al. (2023), section 4.1 and Table 1](https://arxiv.org/pdf/2309.12314#page=5).
 
 <figure>
-<img src="figures/structured/tinyclip-kept.webp" alt="Image and text transformer panels showing the heads and channels retained in each block and the common residual width" />
+<img src="figures/structured/tinyclip-kept.svg" alt="Image and text transformer panels showing the heads and channels retained in each block and the common residual width" />
 <figcaption>Blue marks residual width, orange head counts and green feed-forward channels. The image tower above keeps more of its later heads. The text tower below keeps nearly its entire residual width while cutting more local units. Wu et al. (2023), <a href="https://openaccess.thecvf.com/content/ICCV2023/supplemental/Wu_TinyCLIP_CLIP_Distillation_ICCV_2023_supplemental.pdf">supplement Figure 8</a>, panels stacked.</figcaption>
 </figure>
 
@@ -325,7 +325,7 @@ Near a stationary point take $g\approx0$. For one deletion, $\delta=-w_i e_i$ wi
 For weights $0.1$ and $1.0$ and curvatures $100$ and $0.1$, the costs are $0.5$ and $0.05$. The diagonal criterion deletes the larger weight first. To check the effect of dropping cross terms, take $w=(1,1)$ and a quadratic loss about $w$ with diagonal curvatures both one. The sum of single-deletion costs is one. If $H_{12}=H_{21}=-0.9$, the joint cost is $0.1$. With $H_{12}=H_{21}=0.9$ it is $1.9$. The same two single-deletion scores therefore allow very different joint costs.
 
 <figure>
-<img src="figures/structured/obd-magnitude.webp" alt="Mean squared error in decibels against the number of surviving parameters, for magnitude and curvature-based pruning" />
+<img src="figures/structured/obd-magnitude.svg" alt="Mean squared error in decibels against the number of surviving parameters, for magnitude and curvature-based pruning" />
 <figcaption>Read from right to left as parameters are removed. The curvature order's error rises later than the magnitude order's. The paper calls the weights $u$ and we call them $w$. LeCun, Denker and Solla (1989), <a href="https://proceedings.neurips.cc/paper/1989/file/6c9882bbac1c7093bd25041881277658-Paper.pdf#page=5">Figure 1(a)</a>.</figcaption>
 </figure>
 

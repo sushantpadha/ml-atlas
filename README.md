@@ -25,6 +25,12 @@ Run `npm run check` to verify the types, graph, citations, generated plans, chap
 
 Production builds cache the book after the first visit over localhost or HTTPS. Reading progress and notes are stored in the browser for that origin. Export a JSON backup before clearing site data.
 
+## Deploy to GitHub Pages
+
+Bump the minor version for a major content update or a UI/UX overhaul with `npm version minor --no-git-tag-version`. For a UI fix, use `npm version patch --no-git-tag-version`.
+
+Commit the version change with the update and push `main`. With Chrome installed, the Python environment set up as above, and GitHub CLI signed in, run `npm run deploy` from a clean `main`. It installs the locked dependencies and runs the pre-commit hook, project checks, unit tests and browser tests before it starts the Pages workflow for the checked commit. Use `npm run deploy -- --check` to run the local checks without starting a deployment.
+
 ## Work on the book
 
 Start with the [repository map](MAP.md) to find chapter plans, sources and code. The [chapter workflow](docs/workflow.md) explains how chapters are written and checked. The [writing guide](docs/style/writing.md) describes what each chapter should teach, and the [roadmap](https://github.com/sushantpadha/ml2/issues/31) tracks upcoming work.

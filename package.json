@@ -1,11 +1,13 @@
 {
   "name": "ml2",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
     "dev": "vite",
     "build": "vite build",
+    "deploy": "sh tools/deploy.sh",
     "plans": "tsx tools/plans.ts",
     "bib:check": "tsx tools/bibliography.ts",
     "glossary": "tsx tools/glossary.ts",

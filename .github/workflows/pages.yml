@@ -2,6 +2,11 @@ name: Deploy to GitHub Pages
 
 on:
   workflow_dispatch:
+    inputs:
+      checked_sha:
+        description: Commit that passed the local release checks
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -14,6 +19,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Verify the checked commit
+        if: inputs.checked_sha != ''
+        env:
+          CHECKED_SHA: ${{ inputs.checked_sha }}
+        run: |
+          if [ "$GITHUB_SHA" != "$CHECKED_SHA" ]; then
+            echo "main changed after the local release checks. Run npm run deploy again." >&2
+            exit 1
+          fi
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:

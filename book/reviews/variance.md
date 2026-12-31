@@ -21,3 +21,5 @@ Figure audit (#5, 2026-12-31): 4 referenced `.webp` figure(s) unresolved (licenc
 Figure audit update (#5, Batch 2): replaced `variance/grinstead-die-averages.webp` with original exact-convolution plot `grinstead-die-averages.svg` (`checks/figures_part0.py`).
 
 Figure audit update (#5, Batch 3): replaced `variance/blitzstein-correlation.webp` (deterministic 4-panel scatter plot) and `variance/blitzstein-within-between.webp` (illustrative 3-cluster variance decomposition) with original scripted SVGs (`checks/figures_part0.py`).
+
+Figure audit update (#5, Batch 4): verified exact primary arXiv license for `variance/bouthillier-standard-error.webp` (`https://arxiv.org/abs/2103.03098`, CC BY 4.0); kept with attribution and license in caption.

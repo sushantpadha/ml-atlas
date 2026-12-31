@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 215" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#1a1a1a">
+  <rect width="460" height="215" fill="#fff"/>
+  <text x="230" y="18" text-anchor="middle" font-size="11.5" font-weight="600">LibriSpeech acoustic-model accuracy by epoch (qualitative)</text>
+  <line x1="60" y1="154" x2="415" y2="154" stroke="#1a1a1a" stroke-width="1"/>
+  <line x1="60" y1="36" x2="60" y2="154" stroke="#1a1a1a" stroke-width="1"/>
+  <text x="238" y="173" text-anchor="middle" font-size="9" fill="#475569">Training epochs (early → late →)</text>
+  <text x="22" y="95" text-anchor="middle" font-size="9" fill="#475569" transform="rotate(-90 22 95)">Classifier accuracy</text>
+  <text x="115" y="165" text-anchor="middle" font-size="8" fill="#64748b">~5</text>
+  <text x="180" y="165" text-anchor="middle" font-size="8" fill="#64748b">~10</text>
+  <text x="295" y="165" text-anchor="middle" font-size="8" fill="#64748b">~20</text>
+  <text x="400" y="165" text-anchor="middle" font-size="8" fill="#64748b">~30</text>
+  <!-- Cross-entropy: rises quickly within ~10 epochs -->
+  <path d="M 60 152 Q 86 78 130 58 Q 200 49 295 47" fill="none" stroke="#2563b0" stroke-width="2.2"/>
+  <!-- Rescaled square loss: rises more slowly, reaches similar level by ~30 epochs -->
+  <path d="M 60 152 Q 110 105 180 68 Q 260 51 400 47" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="260" y="112" font-size="8.8" fill="#2563b0">— cross-entropy</text>
+  <text x="260" y="128" font-size="8.8" fill="#ea580c">-- rescaled square loss</text>
+  <text x="230" y="193" text-anchor="middle" font-size="8.5" fill="#64748b">Qualitative schematic of Hui and Belkin (2021) Fig. 2(b) (1000 classes).</text>
+  <text x="230" y="205" text-anchor="middle" font-size="8.5" fill="#64748b">Not extracted per-epoch measurements.</text>
+</svg>

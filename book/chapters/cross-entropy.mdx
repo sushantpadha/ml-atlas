@@ -445,7 +445,7 @@ The last row is the objection to a naive reading. A decoder needs the model, and
 
 <figure>
 <img src="figures/cross-entropy/deletang-model-size.webp" alt="Three curves of adjusted compression rate against model size. The minimum moves to a larger model as the dataset grows from enwik7 to enwik9." />
-<figcaption>Compressed size plus model size, relative to raw size, against model size. Each dataset size (enwik7, 8, 9) has its own best model, larger for more data. Deletang et al. (2024), [figure 2](https://arxiv.org/pdf/2309.10668#page=7).</figcaption>
+<figcaption>Compressed size plus model size, relative to raw size, against model size. Each dataset size (enwik7, 8, 9) has its own best model, larger for more data. Deletang et al. (2024), [figure 2](https://arxiv.org/pdf/2309.10668#page=7), CC BY 4.0.</figcaption>
 </figure>
 
 Language modelling often reports the same quantity as **perplexity**, the exponential of the mean log loss per token. Computing with bits and raising two to that power gives the same number ([Murphy, equations 6.19-6.23](https://probml.github.io/pml-book/book1.html)). A uniform forecast over $K$ tokens has perplexity $K$, and for the pair $p,q$ of <Ref id="decomposition" /> the perplexity of $q$ is $5.11$ against a floor of $2.83$. In expectation a sequence model cannot go below the exponential of the entropy rate of the source ([Murphy, PDF p. 242](https://probml.github.io/pml-book/book1.html)). Perplexities computed with different tokenisations are not comparable.
@@ -457,8 +457,8 @@ Propriety does not decide which loss yields the most accurate classifier. [Hui a
 The conditions matter. The results average five random seeds. Squared loss was applied to the network outputs without a softmax, with the learning rate tuned again, and for problems with 42 or more classes it was rescaled by two extra constants $k$ and $M$, set to $15$ and $30$ for ImageNet and Librispeech ([p. 8](https://arxiv.org/pdf/2006.07322#page=8)). Training could also converge more slowly when there were many classes ([pp. 7-8](https://arxiv.org/pdf/2006.07322#page=7)).
 
 <figure>
-<img src="figures/cross-entropy/hui-belkin-librispeech.webp" alt="Two accuracy curves over epochs. The cross-entropy curve rises within about ten epochs, the square loss curve rises more slowly and reaches a similar level after thirty." />
-<figcaption>Acoustic-model accuracy by epoch on Librispeech (1000 classes, rescaled square loss): square loss rises more slowly and needs more epochs than cross-entropy. Hui and Belkin (2021), [figure 2(b)](https://arxiv.org/pdf/2006.07322#page=8).</figcaption>
+<img src="figures/cross-entropy/hui-belkin-librispeech.svg" alt="Qualitative schematic of two accuracy curves over epochs on LibriSpeech. The cross-entropy curve rises quickly within about ten epochs, while the rescaled square loss curve rises more slowly and reaches a similar level around thirty epochs." />
+<figcaption>Qualitative schematic of acoustic-model accuracy by epoch on Librispeech (1000 classes, rescaled square loss): square loss rises more slowly and needs more epochs than cross-entropy. After Hui and Belkin (2021), [figure 2(b)](https://arxiv.org/pdf/2006.07322#page=8) (not extracted per-epoch measurements).</figcaption>
 </figure>
 
 The vertical axis is the accuracy of the classifier inside the speech system, which is not the word error rate quoted above.

@@ -17,3 +17,5 @@ Where to look: "Correlated and finite-population averages".
 Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.
 
 Figure audit (#5, 2026-12-31): 4 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission). See `docs/figure-audit.md`.
+
+Figure audit update (#5, Batch 2): replaced `variance/grinstead-die-averages.webp` with original exact-convolution plot `grinstead-die-averages.svg` (`checks/figures_part0.py`).

@@ -17,3 +17,5 @@ Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claim
 Figure audit (#5, 2026-12-31): 2 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 1 missing caption link (`<a href=...>` or Markdown `[text](url)`) in `<figcaption>` (`relu-pushforward.webp`). See `docs/figure-audit.md`.
 
 Figure audit update (#5, Batch 1): replaced `random-variables/relu-pushforward.webp` with original schematic `relu-pushforward.svg` (`checks/figures_part0.py`).
+
+Figure audit update (#5, Batch 2): replaced `random-variables/grinstead-square-uniform.webp` with original scripted plot `grinstead-square-uniform.svg` (`checks/figures_part0.py`).

@@ -34,3 +34,5 @@ PASS. Every remaining claim is supported or listed below as minor and unverified
 Strict review for issue #9 (2026-12-30): read in full against STYLE.md. No claims changed.
 
 Figure audit (#5, 2026-12-31): 5 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 1 unreferenced `.webp` file(s) in `public/figures/mle/` (`bishop-variance-bias.webp`). See `docs/figure-audit.md`.
+
+Figure audit update (#5, Batch 2): replaced `mle/bishop-likelihood-heights.webp` with original scripted plot `bishop-likelihood-heights.svg` (`checks/figures_part0.py`, illustrative data points).

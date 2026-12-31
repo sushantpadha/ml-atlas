@@ -17,3 +17,5 @@ Strict review for issue #9 (2026-12-30): read in full. Murphy figure 6.4 (CC BY-
 Figure audit (#5, 2026-12-31): 3 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 2 unreferenced `.webp` file(s) in `public/figures/entropy/` (`mackay-surprisal-entropy.webp`, `shannon51-english-bounds.webp`). See `docs/figure-audit.md`.
 
 Figure audit update (#5, Batch 1): replaced `entropy/shannon-binary-entropy.webp` with original computed `shannon-binary-entropy.svg` (`checks/figures_part0.py`); removed unreferenced `mackay-surprisal-entropy.webp` and `shannon51-english-bounds.webp`.
+
+Figure audit update (#5, Batch 2): replaced `entropy/shannon-grouping.webp` with original diagram `shannon-grouping.svg` (`checks/figures_part0.py`).

@@ -432,7 +432,7 @@ def expectation_grouping_svg() -> str:
     for cx, cy, v in vals_left:
         out.append(f'  <circle cx="{cx}" cy="{cy}" r="14" fill="{fills[v]}" stroke="{colors[v]}" stroke-width="1.5"/>\n')
         out.append(f'  <text x="{cx}" y="{cy + 4}" text-anchor="middle" font-weight="600" fill="{colors[v]}">{v}</text>\n')
-    out.append('  <text x="108" y="204" text-anchor="middle" fill="#444444">E[X] = Σ ω X(ω) P({ω})</text>\n')
+    out.append('  <text x="108" y="204" text-anchor="middle" fill="#444444">E[X] = Σ<tspan baseline-shift="sub" font-size="8">ω</tspan> X(ω) P({ω})</text>\n')
 
     # Arrow between panels
     out.append('  <line x1="202" y1="112" x2="238" y2="112" stroke="#444444" stroke-width="1.5"/>\n')

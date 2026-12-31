@@ -1,32 +1,44 @@
 # Figure audit (#5)
 
-Audit of all shipped figure assets against [issue #5](https://github.com/sushantpadha/ml-atlas/issues/5) and [docs/style/figures.md](style/figures.md), generated on 2026-12-31 from `atlas/main` (`096dfaf`), counting both HTML `<a href=...>` and Markdown `[text](url)` links inside `<figcaption>`.
+Audit of all shipped figure assets against [issue #5](https://github.com/sushantpadha/ml-atlas/issues/5) and [docs/style/figures.md](style/figures.md), extended through Parts 2–8 (including Part 7) on 2026-12-31 from `atlas/main` (`7d3f0ec`), counting both HTML `<a href=...>` and Markdown `[text](url)` links inside `<figcaption>`.
 
-The five pilot entries owned by PR #35 (`atlas/pr-35`, `e6910f5`: `affinity/tinyclip-fig2.webp`, `block/encoder-2017.webp`, `clip/clip-fig1-training.webp`, `decoupled/fig1-dkd.webp`, `linear/projection.webp`) are planned incoming `.webp` -> `.svg` replacements and are **not edited** here, keeping PR #36 independently applicable after PR #35.
+All five pilot replacements from PR #35 (`134b725`) are now merged into `atlas/main` as `.svg` own-work diagrams:
+- `affinity/tinyclip-fig2.svg` (Part 5, replaces `.webp`)
+- `block/encoder-2017.svg` (Part 3, replaces `.webp`)
+- `clip/clip-fig1-training.svg` (Part 4, replaces `.webp`)
+- `decoupled/fig1-dkd.svg` (Part 5, replaces `.webp`)
+- `linear/projection.svg` (Part 1, replaces `.webp`)
+
+The Parts 0–1 detailed review section below is left untouched for the other worker.
 
 ## Summary
 
-- `public/figures/`: **264** files (**222** `.webp` source figures, **42** `.svg` own-work diagrams) on `atlas/main` (`096dfaf`); **217** `.webp` and **47** `.svg` after PR #35 (`e6910f5`) replaces the five pilot `.webp` files with `.svg`
+- `public/figures/`: **264** files (**217** `.webp` source figures, **47** `.svg` own-work diagrams) on `atlas/main` (`7d3f0ec`)
 - `src/figures/`: **7** interactive TSX components (all own-work, all imported)
 - Other `public/` assets: `favicon.svg` (site icon) and `site.webmanifest` (not chapter figures)
 - Unreferenced `.webp` files in `public/figures/`: **46** (not cited in any `book/chapters/*.mdx` or `src/` file)
 - Referenced figures missing `alt` text: **0**
-- Referenced `.webp` figures missing caption link (`<a href=...>` or Markdown `[text](url)`) in `<figcaption>`: **13** (corrected from 78, which missed Markdown links)
+- Referenced `.webp` figures missing caption link (`<a href=...>` or Markdown `[text](url)`) in `<figcaption>`: **13**
 - `.webp` files over 300 KB: **0**
+- Parts 2–8 (including Part 7) permissions status:
+  - **PERMITTED** (explicit CC BY 4.0 cited in caption): **3**
+  - **OWN WORK** (`.svg`, incl. 4 merged pilots in Parts 3–5): **46**
+  - **UNRESOLVED** (verify licence or replace; includes 1 CC BY-NC-SA 4.0): **104**
+  - **UNREFERENCED** (`.webp` candidates for removal): **31**
 
 ## Inventory by part
 
 | Part | Folders | `.webp` | `.svg` | Unreferenced `.webp` | Referenced `.webp` without caption link | Audit status |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Part 0 | 11 | 48 | 0 | 8 | 10 | Reviewed below (non-pilot) |
-| Part 1 | 6 | 32 | 0 | 7 | 1 | Reviewed below (non-pilot; 31 `.webp`, 1 `.svg` after PR #35) |
-| Part 2 | 5 | 19 | 0 | 5 | 1 | Queued |
-| Part 3 | 5 | 28 | 0 | 6 | 0 | Queued (27 `.webp`, 1 `.svg` after PR #35) |
-| Part 4 | 14 | 33 | 13 | 3 | 0 | Queued (32 `.webp`, 14 `.svg` after PR #35) |
-| Part 5 | 27 | 48 | 22 | 16 | 0 | Queued (46 `.webp`, 24 `.svg` after PR #35) |
-| Part 6 | 5 | 7 | 0 | 0 | 1 | Queued |
-| Part 7 | 2 | 5 | 0 | 1 | 0 | Queued |
-| Part 8 | 7 | 2 | 7 | 0 | 0 | Queued |
+| Part 0 | 11 | 48 | 0 | 8 | 10 | Reviewed below (other worker) |
+| Part 1 | 6 | 31 | 1 | 7 | 1 | Reviewed below (other worker; `linear/projection.svg` merged in PR #35) |
+| Part 2 | 5 | 19 | 0 | 5 | 1 | Reviewed below (14 unresolved, 5 unref) |
+| Part 3 | 5 | 27 | 1 | 6 | 0 | Reviewed below (3 CC BY 4.0, 18 unresolved, 6 unref, 1 SVG pilot) |
+| Part 4 | 14 | 32 | 14 | 3 | 0 | Reviewed below (29 unresolved, 3 unref, 14 SVG incl. 1 pilot) |
+| Part 5 | 27 | 46 | 24 | 16 | 0 | Reviewed below (30 unresolved, 16 unref, 24 SVG incl. 2 pilots) |
+| Part 6 | 5 | 7 | 0 | 0 | 1 | Reviewed below (7 unresolved) |
+| Part 7 | 2 | 5 | 0 | 1 | 0 | Reviewed below (4 unresolved, 1 unref) |
+| Part 8 | 7 | 2 | 7 | 0 | 0 | Reviewed below (2 unresolved, 7 SVG) |
 
 ## Interactive figures (`src/figures/`)
 
@@ -185,11 +197,235 @@ All `.webp` files in Parts 0 and 1 are cropped source figures without a recorded
 | `svm` | `svm/margin.webp` | 23.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
 | `svm` | `svm/quadratic.webp` | 177.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
 
-## Rollout queue (remaining parts)
+## Detailed review: Parts 2–8 (including Part 7)
 
-Following issue #5's rollout order:
-1. Parts 2 and 3 (47 `.webp` files across 10 folders)
-2. Part 4, including `dino`, `deit` and `mobileclip` (33 `.webp`, 13 `.svg`)
-3. Parts 5 and 8 (50 `.webp`, 29 `.svg`; excluding pilot entries in PR #35)
-4. Part 6 (7 `.webp` across 5 folders)
-5. Part 7 (5 `.webp` across 2 folders)
+All `.webp` files in Parts 2–8 were checked against `book/chapters/*.mdx` and `src/`. Three ACL Anthology figures in `gpt` explicitly cite CC BY 4.0 in their `<figcaption>` and are marked **PERMITTED**. One figure in `soft-labels` (`soft-labels/menon-teacher-depth.webp`) cites CC BY-NC-SA 4.0 and is marked **UNRESOLVED** for permissive reuse. All remaining referenced `.webp` figures lack an explicit permissive reuse licence record and are marked **UNRESOLVED — verify licence or replace**. All `.svg` files are own-work diagrams (including the 4 merged pilots in Parts 3–5 from PR #35 `134b725`).
+
+### Part 2
+
+| Chapter | File | Type | Size | In chapter | Caption link | Status |
+| --- | --- | --- | ---: | --- | --- | --- |
+| `backprop` | `backprop/baydin-graph.webp` | `.webp` | 8.0 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `backprop` | `backprop/baydin-time.webp` | `.webp` | 25.3 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `backprop` | `backprop/chen-memory.webp` | `.webp` | 18.5 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `backprop` | `backprop/rhw-symmetry.webp` | `.webp` | 20.0 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `backprop` | `backprop/werbos-table.webp` | `.webp` | 71.9 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `batchnorm` | `batchnorm/axes.webp` | `.webp` | 76.7 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `batchnorm` | `batchnorm/batch-size.webp` | `.webp` | 40.7 KB | No | — | UNREFERENCED — remove |
+| `batchnorm` | `batchnorm/landscape.webp` | `.webp` | 70.6 KB | No | — | UNREFERENCED — remove |
+| `batchnorm` | `batchnorm/mnist-percentiles.webp` | `.webp` | 24.0 KB | No | — | UNREFERENCED — remove |
+| `batchnorm` | `batchnorm/noisy-bn.webp` | `.webp` | 95.6 KB | No | — | UNREFERENCED — remove |
+| `batchnorm` | `batchnorm/norm-equilibrium.webp` | `.webp` | 53.6 KB | No | — | UNREFERENCED — remove |
+| `initialisation` | `initialisation/degradation.webp` | `.webp` | 61.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `initialisation` | `initialisation/glorot-gradients.webp` | `.webp` | 56.5 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `initialisation` | `initialisation/he-depth.webp` | `.webp` | 47.0 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `initialisation` | `initialisation/isometry-training.webp` | `.webp` | 69.0 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `initialisation` | `initialisation/trainable-depth.webp` | `.webp` | 47.9 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `initialisation` | `initialisation/width-depth.webp` | `.webp` | 38.5 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `layernorm` | `layernorm/token-lines.webp` | `.webp` | 23.0 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `mlp` | `mlp/xor-features.webp` | `.webp` | 15.2 KB | Yes | No (fix) | UNRESOLVED — add caption link; verify licence or replace |
+
+### Part 3
+
+| Chapter | File | Type | Size | In chapter | Caption link | Status |
+| --- | --- | --- | ---: | --- | --- | --- |
+| `attention` | `attention/alignment.webp` | `.webp` | 13.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `attention` | `attention/dispersion.webp` | `.webp` | 16.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `attention` | `attention/head.webp` | `.webp` | 6.5 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `attention` | `attention/length.webp` | `.webp` | 24.5 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `block` | `block/dong-residual.webp` | `.webp` | 54.6 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `block` | `block/encoder-2017.svg` | `.svg` | 3.0 KB | Yes | Yes | OWN WORK — merged pilot replacement (PR #35 `134b725`) |
+| `block` | `block/geva-memory.webp` | `.webp` | 25.6 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `block` | `block/michel-pruning.webp` | `.webp` | 31.5 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `block` | `block/prenorm-gradients.webp` | `.webp` | 51.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `block` | `block/prenorm-layers.webp` | `.webp` | 13.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `gpt` | `gpt/beam-probability.webp` | `.webp` | 22.5 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `gpt` | `gpt/empty-translation.webp` | `.webp` | 14.6 KB | Yes | Yes | PERMITTED — CC BY 4.0 cited in caption |
+| `gpt` | `gpt/masked-vs-causal.webp` | `.webp` | 17.8 KB | Yes | Yes | PERMITTED — CC BY 4.0 cited in caption |
+| `gpt` | `gpt/neural-lm.webp` | `.webp` | 27.1 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `gpt` | `gpt/shot-settings.webp` | `.webp` | 34.4 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `gpt` | `gpt/termination.webp` | `.webp` | 26.1 KB | Yes | Yes | PERMITTED — CC BY 4.0 cited in caption |
+| `positions` | `positions/alibi-bias.webp` | `.webp` | 8.0 KB | No | — | UNREFERENCED — remove |
+| `positions` | `positions/alibi-extrapolation.webp` | `.webp` | 53.0 KB | No | — | UNREFERENCED — remove |
+| `positions` | `positions/interpolation.webp` | `.webp` | 64.3 KB | No | — | UNREFERENCED — remove |
+| `positions` | `positions/nope-probe.webp` | `.webp` | 36.0 KB | No | — | UNREFERENCED — remove |
+| `positions` | `positions/rope-bound.webp` | `.webp` | 16.8 KB | No | — | UNREFERENCED — remove |
+| `positions` | `positions/tasks.webp` | `.webp` | 69.8 KB | No | — | UNREFERENCED — remove |
+| `vit` | `vit/augreg.webp` | `.webp` | 29.9 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `vit` | `vit/data-size.webp` | `.webp` | 48.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `vit` | `vit/learned-heads.webp` | `.webp` | 29.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `vit` | `vit/position-similarity.webp` | `.webp` | 15.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `vit` | `vit/shifted-windows.webp` | `.webp` | 23.4 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `vit` | `vit/vit-model.webp` | `.webp` | 37.5 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+
+### Part 4
+
+| Chapter | File | Type | Size | In chapter | Caption link | Status |
+| --- | --- | --- | ---: | --- | --- | --- |
+| `clip` | `clip/cherti-fig1-compute.webp` | `.webp` | 18.1 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `clip` | `clip/clip-fig1-training.svg` | `.svg` | 4.9 KB | Yes | Yes | OWN WORK — merged pilot replacement (PR #35 `134b725`) |
+| `clip` | `clip/clip-fig13-shift.webp` | `.webp` | 33.9 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `clip` | `clip/clip-fig2-efficiency.webp` | `.webp` | 34.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `clip` | `clip/fang-fig1-robustness.webp` | `.webp` | 48.9 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `clip` | `clip/grid.svg` | `.svg` | 2.4 KB | Yes | No | OWN WORK — SVG diagram |
+| `clip` | `clip/udandarao-fig2-frequency.webp` | `.webp` | 39.6 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `dino` | `dino/edges.svg` | `.svg` | 2.1 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `dino` | `dino/fig1-attention.webp` | `.webp` | 131.5 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `dino` | `dino/fig2-self-distillation.webp` | `.webp` | 18.1 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `infonce` | `infonce/adversarial.webp` | `.webp` | 15.0 KB | No | — | UNREFERENCED — remove |
+| `infonce` | `infonce/bias-batch.webp` | `.webp` | 91.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `infonce` | `infonce/horizon.webp` | `.webp` | 13.4 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `infonce` | `infonce/invertible.webp` | `.webp` | 15.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `infonce` | `infonce/moco-negatives.webp` | `.webp` | 29.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `infonce` | `infonce/posterior.svg` | `.svg` | 1.4 KB | Yes | No | OWN WORK — SVG diagram |
+| `infonce` | `infonce/prediction.webp` | `.webp` | 39.0 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `masked-image` | `masked-image/mae-architecture.webp` | `.webp` | 18.6 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `masked-image` | `masked-image/mae-mask-ratio.webp` | `.webp` | 25.9 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `masked-image` | `masked-image/mae-reconstruction.webp` | `.webp` | 39.6 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `masked-image` | `masked-image/mae-vs-supervised.webp` | `.webp` | 21.0 KB | No | — | UNREFERENCED — remove |
+| `masked-image` | `masked-image/simmim-masking-variants.webp` | `.webp` | 60.0 KB | No | — | UNREFERENCED — remove |
+| `metrics` | `metrics/gallery.svg` | `.svg` | 1.7 KB | Yes | No | OWN WORK — SVG diagram |
+| `metrics` | `metrics/scan-fig5-captions.webp` | `.webp` | 37.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `moco` | `moco/moco-fig1-dictionary.webp` | `.webp` | 11.0 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `moco` | `moco/moco-fig2-mechanisms.webp` | `.webp` | 15.9 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `moco` | `moco/queue.svg` | `.svg` | 4.5 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `noise` | `noise/debiased-fig1.webp` | `.webp` | 31.6 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `noise` | `noise/gradients.svg` | `.svg` | 1.9 KB | Yes | No | OWN WORK — SVG diagram |
+| `representation` | `representation/pairing.svg` | `.svg` | 1.1 KB | Yes | No | OWN WORK — SVG diagram |
+| `representation` | `representation/simclr-fig8-heads.webp` | `.webp` | 15.7 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `siglip` | `siglip/chunks.svg` | `.svg` | 3.7 KB | Yes | No | OWN WORK — SVG diagram |
+| `siglip` | `siglip/siglip-fig1.webp` | `.webp` | 37.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `siglip` | `siglip/siglip-fig2-batch.webp` | `.webp` | 20.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `simclr` | `simclr/mask.svg` | `.svg` | 5.7 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `simclr` | `simclr/simclr-fig2-framework.webp` | `.webp` | 14.1 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `simclr` | `simclr/simclr-fig4-augmentations.webp` | `.webp` | 82.0 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `simclr` | `simclr/simclr-fig6-histograms.webp` | `.webp` | 18.1 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `temperature` | `temperature/gradient-norm.svg` | `.svg` | 5.7 KB | Yes | No | OWN WORK — SVG diagram |
+| `temperature` | `temperature/ratio.webp` | `.webp` | 17.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `triplet` | `triplet/facenet-fig3.webp` | `.webp` | 13.0 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `triplet` | `triplet/hinge.svg` | `.svg` | 1.2 KB | Yes | No | OWN WORK — SVG diagram |
+| `vlm` | `vlm/llava-fig1.webp` | `.webp` | 30.6 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `vlm` | `vlm/masks.svg` | `.svg` | 4.6 KB | Yes | No | OWN WORK — SVG diagram |
+| `zero-shot` | `zero-shot/clip-fig1-zero-shot.webp` | `.webp` | 25.1 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `zero-shot` | `zero-shot/prompt-mean.svg` | `.svg` | 1.9 KB | Yes | No | OWN WORK — SVG diagram |
+
+### Part 5
+
+| Chapter | File | Type | Size | In chapter | Caption link | Status |
+| --- | --- | --- | ---: | --- | --- | --- |
+| `affinity` | `affinity/clipkd-fig1ab.webp` | `.webp` | 119.4 KB | No | — | UNREFERENCED — remove |
+| `affinity` | `affinity/mobileclip-fig3.webp` | `.webp` | 53.2 KB | No | — | UNREFERENCED — remove |
+| `affinity` | `affinity/tinyclip-fig2.svg` | `.svg` | 5.6 KB | Yes | Yes | OWN WORK — merged pilot replacement (PR #35 `134b725`) |
+| `affinity` | `affinity/tinyclip-fig6.webp` | `.webp` | 24.6 KB | No | — | UNREFERENCED — remove |
+| `affinity` | `affinity/tinyclip-inheritance.webp` | `.webp` | 37.6 KB | No | — | UNREFERENCED — remove |
+| `affinity` | `affinity/tinyclip-temperature.webp` | `.webp` | 11.5 KB | No | — | UNREFERENCED — remove |
+| `affinity` | `affinity/two-softmaxes.svg` | `.svg` | 9.8 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `clip-kd` | `clip-kd/crd-fd.webp` | `.webp` | 119.4 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `clip-kd` | `clip-kd/scores-and-design.svg` | `.svg` | 3.2 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `crd` | `crd/fig1a-compression.webp` | `.webp` | 26.7 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `crd` | `crd/posterior.svg` | `.svg` | 4.5 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `decoupled` | `decoupled/fig1-dkd.svg` | `.svg` | 3.2 KB | Yes | Yes | OWN WORK — merged pilot replacement (PR #35 `134b725`) |
+| `decoupled` | `decoupled/weights.svg` | `.svg` | 1.4 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `deit` | `deit/fig2-token.webp` | `.webp` | 26.6 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `factorisation` | `factorisation/denton14-fig1-decomposition.webp` | `.webp` | 21.4 KB | No | — | UNREFERENCED — remove |
+| `factorisation` | `factorisation/denton14-fig3-speedup-loss.webp` | `.webp` | 30.6 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `factorisation` | `factorisation/lora-fig1-reparametrisation.webp` | `.webp` | 13.1 KB | No | — | UNREFERENCED — remove |
+| `factorisation` | `factorisation/svd-llm-fig2-whitening.webp` | `.webp` | 26.8 KB | No | — | UNREFERENCED — remove |
+| `factorisation` | `factorisation/svd-llm-fig3-throughput.webp` | `.webp` | 44.5 KB | No | — | UNREFERENCED — remove |
+| `families` | `families/rotated-triangle.svg` | `.svg` | 1.5 KB | Yes | No | OWN WORK — SVG diagram |
+| `families` | `families/survey-fig3.webp` | `.webp` | 87.4 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `fitnets` | `fitnets/fig1-stages.webp` | `.webp` | 61.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `formats` | `formats/grid-at-one.svg` | `.svg` | 1.2 KB | Yes | No | OWN WORK — SVG diagram |
+| `formats` | `formats/mixed.webp` | `.webp` | 37.9 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `inheritance` | `inheritance/slices.svg` | `.svg` | 5.8 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `inheritance` | `inheritance/tinyclip-fig3.webp` | `.webp` | 37.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `inheritance` | `inheritance/tinyclip-fig4.webp` | `.webp` | 22.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `learned-masks` | `learned-masks/gate.svg` | `.svg` | 8.0 KB | Yes | No | OWN WORK — SVG diagram |
+| `learned-masks` | `learned-masks/hard-concrete.webp` | `.webp` | 34.5 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `lottery` | `lottery/fork.svg` | `.svg` | 1.7 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `lottery` | `lottery/tickets.webp` | `.webp` | 99.6 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `magnitude` | `magnitude/paths.svg` | `.svg` | 7.7 KB | Yes | No | OWN WORK — SVG diagram |
+| `magnitude` | `magnitude/synapses.webp` | `.webp` | 39.6 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `magnitude` | `magnitude/weights.webp` | `.webp` | 24.9 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `mobileclip` | `mobileclip/reinforced.webp` | `.webp` | 53.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `mobileclip` | `mobileclip/two-batches.svg` | `.svg` | 3.1 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `on-policy` | `on-policy/minillm-fig3.webp` | `.webp` | 29.3 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `on-policy` | `on-policy/visited.svg` | `.svg` | 1.5 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `patient` | `patient/fig2-designs.webp` | `.webp` | 133.1 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `ptq` | `ptq/clip-sweep.svg` | `.svg` | 25.6 KB | Yes | No | OWN WORK — SVG diagram |
+| `ptq` | `ptq/grids.webp` | `.webp` | 30.7 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `qat` | `qat/simulated.webp` | `.webp` | 51.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `qat` | `qat/staircase.svg` | `.svg` | 2.7 KB | Yes | No | OWN WORK — SVG diagram |
+| `qat` | `qat/ste.webp` | `.webp` | 27.1 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `redundancy` | `redundancy/macs.svg` | `.svg` | 3.1 KB | Yes | No | OWN WORK — SVG diagram |
+| `relational` | `relational/fig1-relational.webp` | `.webp` | 49.1 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `relational` | `relational/triangles.svg` | `.svg` | 1.5 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `reverse-kl` | `reverse-kl/minillm-fig2.webp` | `.webp` | 28.3 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `sequence-kd` | `sequence-kd/fig1-levels.webp` | `.webp` | 48.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `sequence-kd` | `sequence-kd/tree.svg` | `.svg` | 1.2 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `soft-labels` | `soft-labels/bucila-compression.webp` | `.webp` | 22.7 KB | No | — | UNREFERENCED — remove |
+| `soft-labels` | `soft-labels/dkd-decomposition.webp` | `.webp` | 45.8 KB | No | — | UNREFERENCED — remove |
+| `soft-labels` | `soft-labels/menon-teacher-depth.webp` | `.webp` | 60.6 KB | Yes | Yes | UNRESOLVED (CC BY-NC-SA 4.0) — replace for permissive reuse |
+| `soft-labels` | `soft-labels/muller-clusters.webp` | `.webp` | 28.8 KB | No | — | UNREFERENCED — remove |
+| `soft-labels` | `soft-labels/muller-distillation.webp` | `.webp` | 23.0 KB | No | — | UNREFERENCED — remove |
+| `soft-labels` | `soft-labels/stanton-fidelity.webp` | `.webp` | 38.2 KB | No | — | UNREFERENCED — remove |
+| `soft-labels` | `soft-labels/wrong-classes.svg` | `.svg` | 2.6 KB | Yes | No | OWN WORK — SVG diagram |
+| `stages` | `stages/schedule.svg` | `.svg` | 2.6 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `stages` | `stages/tinyclip-fig6.webp` | `.webp` | 24.6 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `structured` | `structured/cuts.svg` | `.svg` | 1.2 KB | Yes | No | OWN WORK — SVG diagram |
+| `structured` | `structured/hard-concrete.webp` | `.webp` | 27.2 KB | No | — | UNREFERENCED — remove |
+| `structured` | `structured/heads.webp` | `.webp` | 45.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `structured` | `structured/lottery-reinit.webp` | `.webp` | 43.9 KB | No | — | UNREFERENCED — remove |
+| `structured` | `structured/obd-magnitude.webp` | `.webp` | 19.0 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `structured` | `structured/tinyclip-kept.webp` | `.webp` | 26.7 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `structured` | `structured/units-removed.webp` | `.webp` | 31.5 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `traces` | `traces/fig2-two-tasks.webp` | `.webp` | 36.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `traces` | `traces/graphs.svg` | `.svg` | 1.9 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `transfer` | `transfer/channel-swap.svg` | `.svg` | 4.9 KB | Yes | No | OWN WORK — SVG diagram |
+| `transfer` | `transfer/fig1-attention.webp` | `.webp` | 51.8 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+
+### Part 6
+
+| Chapter | File | Type | Size | In chapter | Caption link | Status |
+| --- | --- | --- | ---: | --- | --- | --- |
+| `cpu-gpu` | `cpu-gpu/lee-kernel-ratios.webp` | `.webp` | 15.6 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `cpu-gpu` | `cpu-gpu/nvidia-transistor-budget.webp` | `.webp` | 19.0 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `flashattention` | `flashattention/tiling.webp` | `.webp` | 57.3 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `simt` | `simt/lindholm-warp-scheduling.webp` | `.webp` | 32.9 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `throughput` | `throughput/caqa-latency-lags-bandwidth.webp` | `.webp` | 35.7 KB | Yes | No (fix) | UNRESOLVED — add caption link; verify licence or replace |
+| `warps` | `warps/volta-independent-scheduling.webp` | `.webp` | 54.2 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `warps` | `warps/volta-serialised-branches.webp` | `.webp` | 27.9 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+
+### Part 7
+
+| Chapter | File | Type | Size | In chapter | Caption link | Status |
+| --- | --- | --- | ---: | --- | --- | --- |
+| `lora` | `lora/parallel.webp` | `.webp` | 15.4 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `rag` | `rag/gao23-fig3-citation-recall-precision.webp` | `.webp` | 91.9 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `rag` | `rag/karpukhin20-fig1-topk-by-train-size.webp` | `.webp` | 42.0 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `rag` | `rag/lewis20-fig3-left-nq-em-by-k.webp` | `.webp` | 11.3 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `rag` | `rag/liu23-fig5-20-docs-position.webp` | `.webp` | 35.5 KB | No | — | UNREFERENCED — remove |
+
+### Part 8
+
+| Chapter | File | Type | Size | In chapter | Caption link | Status |
+| --- | --- | --- | ---: | --- | --- | --- |
+| `a0` | `a0/checkpoints.svg` | `.svg` | 1.3 KB | Yes | No | OWN WORK — SVG diagram |
+| `a1` | `a1/audit.svg` | `.svg` | 1.8 KB | Yes | No | OWN WORK — SVG diagram |
+| `data` | `data/relevance.svg` | `.svg` | 0.9 KB | Yes | No | OWN WORK — SVG diagram |
+| `experiment` | `experiment/worksheet.svg` | `.svg` | 4.2 KB | Yes | No | OWN WORK — SVG diagram |
+| `paper` | `paper/comparisons.svg` | `.svg` | 1.5 KB | Yes | Yes | OWN WORK — SVG diagram |
+| `paper` | `paper/tinyclip-fig1.webp` | `.webp` | 30.0 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `paper` | `paper/tinyclip-supp-fig7.webp` | `.webp` | 18.4 KB | Yes | Yes | UNRESOLVED — verify licence or replace |
+| `repository` | `repository/gather.svg` | `.svg` | 3.3 KB | Yes | No | OWN WORK — SVG diagram |
+| `results` | `results/tradeoff.svg` | `.svg` | 0.7 KB | Yes | No | OWN WORK — SVG diagram |
+
+
+## Rollout queue (next replacement batches)
+
+Remaining unresolved referenced `.webp` figures in Parts 2–8 (**104** total; plus **31** unreferenced `.webp` removals):
+1. **Batch A — Parts 2 & 3**: **32** unresolved referenced `.webp` (**14** Part 2, **18** Part 3; fix missing caption link on `mlp/xor-features.webp`), remove **11** unreferenced `.webp`. (`gpt` has 3 CC BY 4.0 figures already permitted; `block/encoder-2017.svg` merged in PR #35.)
+2. **Batch B — Part 4**: **29** unresolved referenced `.webp`, remove **3** unreferenced `.webp`. (`clip/clip-fig1-training.svg` merged in PR #35.)
+3. **Batch C — Parts 5 & 8**: **32** unresolved referenced `.webp` (**30** Part 5 incl. CC BY-NC-SA 4.0 `soft-labels/menon-teacher-depth.webp`, **2** Part 8), remove **16** unreferenced `.webp`. (`affinity/tinyclip-fig2.svg` and `decoupled/fig1-dkd.svg` merged in PR #35.)
+4. **Batch D — Part 6**: **7** unresolved referenced `.webp` (fix missing caption link on `throughput/caqa-latency-lags-bandwidth.webp`).
+5. **Batch E — Part 7**: **4** unresolved referenced `.webp`, remove **1** unreferenced `.webp` (`rag/liu23-fig5-20-docs-position.webp`).

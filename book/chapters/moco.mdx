@@ -21,8 +21,8 @@ Even a stored negative contributes to this gradient. Gradients flow into the que
 The two panels below set this against the end-to-end arrangement that SimCLR uses, where both sides receive gradients and every key comes from the current batch.
 
 <figure>
-<img src="figures/moco/moco-fig2-mechanisms.webp" alt="End-to-end training with gradients into both encoders, above MoCo with a gradient into the query encoder only and a momentum encoder for keys" />
-<figcaption>Compare where the grey gradient arrows go. The paper's encoder and momentum encoder are our $f_q$ and $f_k$. These are panels (a) and (c), stacked; panel (b), a memory bank, is omitted. From He et al., <a href="https://arxiv.org/pdf/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning, Figure 2</a>.</figcaption>
+<img src="figures/moco/moco-fig2-mechanisms.svg" alt="Original schematic comparing end-to-end training, where gradients flow to both encoders, with MoCo, where gradients flow only to the query encoder and a momentum encoder produces queued keys" />
+<figcaption>Compare where the dashed grey gradient arrows go. The query encoder is $f_q$ and the momentum key encoder is $f_k$. Original schematic after He et al., <a href="https://arxiv.org/pdf/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning, Figure 2</a> (panels a and c; memory bank omitted).</figcaption>
 </figure>
 
 > **Momentum contrast.** Compare each query with its positive key and with a first-in, first-out queue of $K$ earlier keys. Train the query encoder by gradient descent, and let the key encoder follow it as an exponential moving average.
@@ -38,8 +38,8 @@ The store is a first-in, first-out queue. After each step the $B$ new keys acros
 The whole model then has one trained path for the query and a second path that fills the queue.
 
 <figure>
-<img src="figures/moco/moco-fig1-dictionary.webp" alt="A query passes through an encoder and many keys through a momentum encoder into a queue, and their similarity feeds a contrastive loss" />
-<figcaption>The right half is the store of keys, which the paper calls a dictionary. The query encoder is our $f_q$ and the momentum encoder our $f_k$, explained in the next section. From He et al., <a href="https://arxiv.org/pdf/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning, Figure 1</a>.</figcaption>
+<img src="figures/moco/moco-fig1-dictionary.svg" alt="Original schematic of MoCo dynamic dictionary lookup: a query passes through a trained encoder, keys pass through a momentum encoder into a queue, and their similarity feeds an InfoNCE loss" />
+<figcaption>The right half is the store of keys, which the paper calls a dictionary. The query encoder is $f_q$ and the momentum encoder is $f_k$, explained in the next section. Original schematic after He et al., <a href="https://arxiv.org/pdf/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning, Figure 1</a>.</figcaption>
 </figure>
 
 <figure>

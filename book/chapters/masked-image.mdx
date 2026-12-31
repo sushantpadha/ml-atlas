@@ -21,8 +21,8 @@ Where do the hidden positions return, and when does predicting them reward the e
 A $224\times224$ image cut into patches of side $16$ gives $14\cdot14=196$ patches, each of $16\cdot16\cdot3=768$ pixel values. Take the large vision transformer, ViT-L, with width $1024$ and $24$ blocks ([Dosovitskiy et al., Table 1](https://arxiv.org/pdf/2010.11929#page=5)), and mask $147$ of the $196$.
 
 <figure>
-<img src="figures/masked-image/mae-architecture.webp" alt="An image with most patches greyed out. The visible patches go through a large encoder. Mask tokens are inserted among the encoded patches and a smaller decoder predicts the image." />
-<figcaption>The encoder receives only visible patches. Mask tokens enter before the decoder, which predicts pixels. He et al., <a href="https://arxiv.org/pdf/2111.06377#page=1">Figure 1, p. 1</a>.</figcaption>
+<img src="figures/masked-image/mae-architecture.svg" alt="Original schematic of MAE: 25 percent visible patches pass through a large ViT encoder, mask tokens and positions are inserted, and a smaller decoder predicts the masked patches under MSE loss" />
+<figcaption>The encoder receives only visible patches. Mask tokens enter before the decoder, which predicts pixels. Original schematic after He et al., <a href="https://arxiv.org/pdf/2111.06377#page=1">Figure 1, p. 1</a>.</figcaption>
 </figure>
 
 1. Embed the patches and add positions, giving $196\times1024$.

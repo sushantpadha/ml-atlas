@@ -11,3 +11,5 @@ Source figures: `fig1-attention.webp` (Figure 1, rearranged) and `fig2-self-dist
 Second opinion (Astra, 2026-12-29), checked and corrected: the teacher-quality claim is a plausible reason, not a necessary condition.
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones. Added the main ImageNet results (section 4.1, Table 2), which the page had omitted. Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure provenance (issue #5, Part 4 batch 1, 2026-12-31): Verified Caron et al. (2021, arXiv:2104.14294) is licensed under CC BY 4.0; retained `fig1-attention.webp` and `fig2-self-distillation.webp` with explicit CC BY 4.0 attribution in captions.

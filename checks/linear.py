@@ -64,3 +64,115 @@ Y = lambda m: f"{190 - 20 * m:.0f}"
 fig = {"y0": Y(0.5), "y1": Y(3), "y2": Y(5.5), "y3": Y(8), "t0": Y(1), "t1": Y(2), "t2": Y(6)}
 page = open("book/chapters/linear.mdx").read()
 assert all(p in page for p in fig.values())
+
+# Reproducible orthogonal projection schematic (public/figures/linear/projection.svg).
+import sys
+from pathlib import Path
+
+def build_projection_svg() -> str:
+    # Two linearly independent columns in R^3 spanning the z=0 plane, and a target y above it.
+    P = torch.tensor([[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]], dtype=torch.double)
+    y_vec = torch.tensor([1.55, 0.95, 1.75], dtype=torch.double)
+    w_proj = torch.linalg.lstsq(P, y_vec[:, None]).solution[:, 0]
+    y_hat = P @ w_proj
+    resid = y_vec - y_hat
+    close(P.T @ resid, [0.0, 0.0])
+
+    # Oblique 3D -> 2D projection.
+    ox, oy, scale = 96.0, 190.0, 74.0
+    def proj(v):
+        x, y, z = float(v[0]), float(v[1]), float(v[2])
+        return ox + scale * (x + 0.52 * y), oy - scale * (0.82 * z + 0.34 * y)
+
+    def pt(v):
+        px, py = proj(v)
+        return f"{px:.1f},{py:.1f}"
+
+    plane_corners = [
+        torch.tensor([-0.6, -0.3, 0.0], dtype=torch.double),
+        torch.tensor([2.35, -0.3, 0.0], dtype=torch.double),
+        torch.tensor([2.35, 1.65, 0.0], dtype=torch.double),
+        torch.tensor([-0.6, 1.65, 0.0], dtype=torch.double),
+    ]
+    zero = torch.zeros(3, dtype=torch.double)
+    x1_end = torch.tensor([1.0, 0.0, 0.0], dtype=torch.double)
+    x2_end = torch.tensor([0.0, 1.0, 0.0], dtype=torch.double)
+
+    # True right-angle marker at y_hat in the span of (-y_hat, resid).
+    u_dir = -y_hat / torch.linalg.norm(y_hat)
+    v_dir = resid / torch.linalg.norm(resid)
+    s = 0.16
+    ra1 = y_hat + s * u_dir
+    ra2 = ra1 + s * v_dir
+    ra3 = y_hat + s * v_dir
+
+    px0, py0 = proj(zero)
+    px_y, py_y = proj(y_vec)
+    px_h, py_h = proj(y_hat)
+    px_x1, py_x1 = proj(x1_end)
+    px_x2, py_x2 = proj(x2_end)
+    px_lbl, py_lbl = proj(torch.tensor([2.05, 1.25, 0.0], dtype=torch.double))
+    px_ym, py_ym = proj(0.55 * y_vec)
+    px_hm, py_hm = proj(0.62 * y_hat)
+    px_rm, py_rm = proj(y_hat + 0.52 * resid)
+
+    return "\n".join([
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1a1a1a">',
+        '  <defs>',
+        '    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">',
+        '      <path d="M0 1 L10 5 L0 9 z" fill="#1a1a1a"/>',
+        '    </marker>',
+        '    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">',
+        '      <path d="M0 1 L10 5 L0 9 z" fill="#2563b0"/>',
+        '    </marker>',
+        '  </defs>',
+        '  <rect width="360" height="250" fill="#fff"/>',
+        '',
+        '  <!-- Column-space plane col(X) -->',
+        f'  <polygon points="{" ".join(pt(c) for c in plane_corners)}" fill="#f0f4f8" stroke="#666" stroke-width="1.2"/>',
+        f'  <text x="{px_lbl:.1f}" y="{py_lbl:.1f}" text-anchor="middle" font-size="12" fill="#555">col(X)</text>',
+        '',
+        '  <!-- Basis vectors x1, x2 -->',
+        f'  <line x1="{px0:.1f}" y1="{py0:.1f}" x2="{px_x1:.1f}" y2="{py_x1:.1f}" stroke="#555" stroke-width="1.4" marker-end="url(#arr)"/>',
+        f'  <text x="{px_x1 - 4:.1f}" y="{py_x1 + 14:.1f}" font-size="11" fill="#555">x₁</text>',
+        f'  <line x1="{px0:.1f}" y1="{py0:.1f}" x2="{px_x2:.1f}" y2="{py_x2:.1f}" stroke="#555" stroke-width="1.4" marker-end="url(#arr)"/>',
+        f'  <text x="{px_x2 - 18:.1f}" y="{py_x2 + 2:.1f}" font-size="11" fill="#555">x₂</text>',
+        '',
+        '  <!-- Origin dot -->',
+        f'  <circle cx="{px0:.1f}" cy="{py0:.1f}" r="3" fill="#1a1a1a"/>',
+        f'  <text x="{px0 - 14:.1f}" y="{py0 + 8:.1f}" font-size="11">0</text>',
+        '',
+        '  <!-- Target vector y -->',
+        f'  <line x1="{px0:.1f}" y1="{py0:.1f}" x2="{px_y:.1f}" y2="{py_y:.1f}" stroke="#1a1a1a" stroke-width="2" marker-end="url(#arr)"/>',
+        f'  <text x="{px_ym - 14:.1f}" y="{py_ym - 4:.1f}" font-size="13" font-weight="600">y</text>',
+        '',
+        '  <!-- Projection vector y_hat = Xw -->',
+        f'  <line x1="{px0:.1f}" y1="{py0:.1f}" x2="{px_h:.1f}" y2="{py_h:.1f}" stroke="#2563b0" stroke-width="2" marker-end="url(#arr-b)"/>',
+        f'  <text x="{px_hm + 6:.1f}" y="{py_hm + 16:.1f}" font-size="12" font-weight="600" fill="#2563b0">ŷ = Xw</text>',
+        '',
+        '  <!-- Residual segment y - Xw (orthogonal to col(X), dashed) -->',
+        f'  <line x1="{px_h:.1f}" y1="{py_h:.1f}" x2="{px_y:.1f}" y2="{py_y:.1f}" stroke="#c2571a" stroke-width="1.8" stroke-dasharray="5 3"/>',
+        f'  <text x="{px_rm + 10:.1f}" y="{py_rm:.1f}" font-size="12" fill="#c2571a">y − Xw</text>',
+        f'  <text x="{px_rm + 10:.1f}" y="{py_rm + 14:.1f}" font-size="10" fill="#c2571a">(residual)</text>',
+        '',
+        '  <!-- Projected right-angle marker at foot -->',
+        f'  <polyline points="{pt(ra1)} {pt(ra2)} {pt(ra3)}" fill="none" stroke="#1a1a1a" stroke-width="1.2"/>',
+        '',
+        '  <!-- Foot and target dots -->',
+        f'  <circle cx="{px_h:.1f}" cy="{py_h:.1f}" r="3" fill="#2563b0"/>',
+        f'  <circle cx="{px_y:.1f}" cy="{py_y:.1f}" r="3" fill="#1a1a1a"/>',
+        '',
+        '  <!-- Caption summary inside SVG -->',
+        '  <text x="180" y="232" text-anchor="middle" font-size="11" fill="#555">Xᵀ(y − Xw) = 0  ⟺  residual orthogonal to every column</text>',
+        '</svg>',
+        '',
+    ])
+
+svg_path = Path("public/figures/linear/projection.svg")
+svg_text = build_projection_svg()
+if "--write" in sys.argv:
+    svg_path.write_text(svg_text, encoding="utf-8")
+else:
+    assert svg_path.read_text(encoding="utf-8") == svg_text, (
+        "public/figures/linear/projection.svg is out of date; run checks/linear.py --write"
+    )

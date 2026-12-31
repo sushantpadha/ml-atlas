@@ -120,7 +120,7 @@ What we may not do is move $g$ outside. In general $\mathbb{E}g(X)\ne g(\mathbb{
 
 Jensen's inequality is therefore linearity plus one inequality. It is named for Jensen's 1906 paper, which treated the midpoint form ([Boyd and Vandenberghe](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf), PDF p. 92). For a numerical case take $g(x)=x^2-3x+3$ and $X\in\{1,3\}$ with equal probability. Then $\mathbb{E}X=2$ and $g(2)=1$, while $\mathbb{E}g(X)=(1+3)/2=2$.
 
-<figure><img src="figures/expectation/jensen.webp" alt="A convex parabola with the chord between its points at 1 and 3; the chord's midpoint at height 2 lies above the curve's value of 1 at x equal to 2." /><figcaption>The midpoint of the chord is E g(X) = 2 and sits above g(EX) = 1. Durrett, <a href="https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf">Probability: Theory and Examples</a>, Figure 1.6.</figcaption></figure>
+<figure><img src="figures/expectation/jensen.svg" alt="A convex parabola with the chord between its points at 1 and 3; the chord's midpoint at height 2 lies above the curve's value of 1 at x equal to 2." /><figcaption>Our computed plot showing Jensen's inequality: the midpoint of the chord is E g(X) = 2 and sits above g(EX) = 1. After Durrett, <a href="https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf">Probability: Theory and Examples</a>, Figure 1.6.</figcaption></figure>
 
 Two special cases recur: $\lvert\mathbb{E}X\rvert\le\mathbb{E}\lvert X\rvert$ and $(\mathbb{E}X)^2\le\mathbb{E}X^2$. The gap in the second is the <Link id="variance">variance</Link>.
 

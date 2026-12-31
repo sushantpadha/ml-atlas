@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="420" height="240" fill="#fff"/>
+  <text x="210" y="20" text-anchor="middle" font-size="13" font-weight="600">Trainable depth peaks near critical weight variance (schematic)</text>
+
+  <!-- Plot frame -->
+  <rect x="60" y="38" width="320" height="154" fill="#fee2e2" stroke="#1a1a1a" stroke-width="1.2"/>
+
+  <!-- High-accuracy trainable region peaking around sigma_w^2 ~ 1.75 -->
+  <path d="M 105 192 Q 155 150, 195 54 Q 210 40, 225 54 Q 265 150, 315 192 Z" fill="#2563b0" fill-opacity="0.28"/>
+  <path d="M 135 192 Q 170 140, 198 68 Q 210 52, 222 68 Q 250 140, 285 192 Z" fill="#2563b0" fill-opacity="0.38"/>
+
+  <!-- Dashed depth-scale boundary curves -->
+  <path d="M 105 192 Q 155 150, 195 54" fill="none" stroke="#1e3a8a" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <path d="M 315 192 Q 265 150, 225 54" fill="none" stroke="#1e3a8a" stroke-width="1.8" stroke-dasharray="5 3"/>
+
+  <!-- Critical line -->
+  <line x1="210" y1="38" x2="210" y2="192" stroke="#c2571a" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <text x="210" y="206" text-anchor="middle" font-size="10" fill="#c2571a">σ_w² ≈ 1.75</text>
+
+  <!-- Phase labels -->
+  <text x="108" y="88" text-anchor="middle" font-size="10" fill="#991b1b">ordered</text>
+  <text x="108" y="101" text-anchor="middle" font-size="9.5" fill="#991b1b">(vanishing)</text>
+  <text x="312" y="88" text-anchor="middle" font-size="10" fill="#991b1b">chaotic</text>
+  <text x="312" y="101" text-anchor="middle" font-size="9.5" fill="#991b1b">(exploding)</text>
+  <text x="210" y="150" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e3a8a">trainable</text>
+
+  <!-- Axes labels -->
+  <text x="220" y="226" text-anchor="middle" font-size="11">Weight variance σ_w²</text>
+  <text x="24" y="115" text-anchor="middle" font-size="11" transform="rotate(-90 24 115)">Depth L</text>
+</svg>

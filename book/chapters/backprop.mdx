@@ -31,8 +31,8 @@ The general algorithm for an arbitrary sequence of elementary operations appears
 [Werbos's 1974 thesis](https://gwern.net/doc/ai/nn/1974-werbos.pdf), written to fit statistical models in the social sciences, defines the derivatives that the method computes, under the name of ordered derivatives, and computes them by sweeping an ordered table of operations from the top downwards. Networks appear only in brief remarks. By his [later account](https://www.werbos.com/AD2004.pdf#page=7), Harvard would not accept neural networks as a major part of the work. [Schmidhuber](https://arxiv.org/pdf/1404.7828#page=11) dates the first application of the efficient method to networks to a 1981 paper by Werbos, qualified with "to my knowledge".
 
 <figure>
-<img src="figures/backprop/werbos-table.webp" alt="A table of thirteen variables of an economic model. Each row gives a variable, its number, the operation that produces it, and the numbers of the two variables that the operation reads. Givens and parameters occupy the bottom rows and the model's prediction the top row." />
-<figcaption>A formula broken into a table of operations, each with the addresses of its operands. Sweeping the table from the output row towards the inputs gives all the derivatives. Werbos (1974), [table II-1](https://gwern.net/doc/ai/nn/1974-werbos.pdf).</figcaption>
+<img src="figures/backprop/werbos-table.svg" alt="Schematic operation table (tape) for f(x1, x2) = ln x1 + x1 x2 - sin x2. Givens occupy the bottom rows and the output the top row; each row lists its operation and operand row indices. A downward arrow shows the reverse sweep from top to bottom." />
+<figcaption>A formula decomposed into a table of operations with operand indices, illustrating the tape layout. Sweeping from the output row towards the inputs accumulates all derivatives. Our schematic diagram after Werbos (1974), [table II-1](https://gwern.net/doc/ai/nn/1974-werbos.pdf).</figcaption>
 </figure>
 
 Meanwhile the method was entering compilers and complexity theory. [Speelpenning (1980)](https://www.osti.gov/servlets/purl/5254402) built a compiler that takes a program for a function and produces a program for its gradient, running in a constant multiple of the original time, independent of the number of inputs. [Baur and Strassen (1983)](https://web.vu.lt/mif/s.jukna/tropical/Baur-Strassen.pdf) proved the corresponding bound for arithmetic circuits and used it to obtain lower bounds in complexity theory.
@@ -55,7 +55,7 @@ A program with loops and branches also fits this description, one input at a tim
 
 <figure>
 <img src="figures/backprop/baydin-graph.webp" alt="A directed graph with two inputs and one output. The first input feeds a logarithm node and a product node. The second input feeds the product node and a sine node. A sum node and a difference node combine the three results." />
-<figcaption>The graph of f(x1, x2) = ln x1 + x1 x2 - sin x2. The two nodes that copy the inputs, here numbered -1 and 0, each have two consumers, so the derivative with respect to each is a sum of two terms. Baydin et al. (2018), [figure 4](https://arxiv.org/pdf/1502.05767).</figcaption>
+<figcaption>The graph of f(x1, x2) = ln x1 + x1 x2 - sin x2. The two nodes that copy the inputs, here numbered -1 and 0, each have two consumers, so the derivative with respect to each is a sum of two terms. Baydin et al. (2018), [figure 4](https://arxiv.org/pdf/1502.05767) (CC BY 4.0).</figcaption>
 </figure>
 
 If every value that reaches the output were used at most once, the subgraph of those values would be a tree, with exactly one route from each of its inputs to the output. Reuse is what makes the graph differ from a tree. In the general case the chain rule gives
@@ -318,8 +318,8 @@ The price in time follows from the count of the previous section. For layers dom
 Their experiments show the difference in growth. On a residual network of 1,000 layers with batch 32, their allocation plan for feature maps falls from 48 GB to 7 GB. These figures come from static planning of the feature maps and are not the total memory of a GPU.
 
 <figure>
-<img src="figures/backprop/chen-memory.webp" alt="Log-log plot of feature-map memory against the number of layers. Four strategies that keep every needed value grow in parallel straight lines. The segmented plan lies far below them and grows much more slowly." />
-<figcaption>Feature-map memory of residual networks against depth. Sharing buffers and dropping cheap results lower the lines but leave memory linear in depth; the segment plan changes the slope. Chen et al. (2016), [figure 5a](https://arxiv.org/pdf/1604.06174#page=9).</figcaption>
+<img src="figures/backprop/chen-memory.svg" alt="Schematic log-log plot of feature-map memory against the number of layers. Three non-checkpointed strategies grow as parallel linear O(n) lines. Segmented checkpointing grows at half the slope, O(sqrt(n)), far below them." />
+<figcaption>Feature-map memory scaling with depth. Sharing buffers and dropping cheap results lower the lines but leave memory linear in depth, while segmented checkpointing changes the slope to O(√n). Our schematic diagram after Chen et al. (2016), [figure 5a](https://arxiv.org/pdf/1604.06174#page=9).</figcaption>
 </figure>
 
 The square root assumes that every layer stores the same amount. When layers differ, the boundaries should be placed where the stored tensor is small and the segments balanced by size rather than count; the paper gives a greedy procedure with a memory budget for this. It is also worth keeping the outputs that are expensive to recompute, such as convolutions, and recomputing cheap ones, such as activations. <Link id="checkpointing" /> works out the case of a transformer, where the natural boundary lies between blocks.
@@ -362,7 +362,7 @@ The reverse-mode ratio stays near 2 while the other two grow with $p$.
 
 <figure>
 <img src="figures/backprop/baydin-time.webp" alt="Time to evaluate a function and its gradient against the number of inputs, on linear and logarithmic axes. Numerical differences rise fastest, forward mode next, and reverse mode stays a small constant factor above the function itself." />
-<figcaption>Running time against the number of inputs, linear scale above and logarithmic below. Reverse mode (downward triangles) stays at about twice the function (squares); central differences (diamonds) do not. Baydin et al. (2018), [figure 5](https://arxiv.org/pdf/1502.05767#page=16).</figcaption>
+<figcaption>Running time against the number of inputs, linear scale above and logarithmic below. Reverse mode (downward triangles) stays at about twice the function (squares); central differences (diamonds) do not. Baydin et al. (2018), [figure 5](https://arxiv.org/pdf/1502.05767#page=16) (CC BY 4.0).</figcaption>
 </figure>
 
 We also timed a network of the kind discussed above on a laptop CPU: 16 layers of a $1024\times1024$ linear map followed by $\tanh$, batch 256, single precision, PyTorch with 8 threads, medians of 15 runs. The machine was carrying other load, so only ratios are meaningful.
@@ -387,8 +387,8 @@ The central error falls as $h^2$ until rounding in the two nearly equal losses t
 **Learned representations in the 1986 experiments.** Rumelhart, Hinton and Williams trained small networks to detect whether a binary string of length 6 is mirror symmetric. Two hidden units sufficed, after 1,425 passes through all 64 patterns. The weights they found are opposite in sign about the middle, so that a symmetric input sends zero net input to both hidden units.
 
 <figure>
-<img src="figures/backprop/rhw-symmetry.webp" alt="A network with six input units, two hidden units and one output unit. Each hidden unit has weights on the inputs that are equal in size and opposite in sign at mirror positions, in proportions of about one, two and four." />
-<figcaption>The learned solution to mirror symmetry. The weights on each hidden unit are antisymmetric about the middle, with sizes in ratios of about 1:2:4, so that no two different halves can cancel. Rumelhart, Hinton and Williams (1986), [figure 1](https://doi.org/10.1038/323533a0).</figcaption>
+<img src="figures/backprop/rhw-symmetry.svg" alt="Schematic network with six input units, two hidden units and one output unit. Input weights to each hidden unit are equal in magnitude and opposite in sign at mirror positions, in ratios 1:2:4." />
+<figcaption>The learned solution to mirror symmetry. The weights on each hidden unit are antisymmetric about the middle, with sizes in ratios of about 1:2:4, so that no two different halves can cancel. Our schematic diagram after Rumelhart, Hinton and Williams (1986), [figure 1](https://doi.org/10.1038/323533a0).</figcaption>
 </figure>
 
 A second task trained on 100 of 104 facts about two family trees, and the network answered the remaining four correctly, with hidden units that encoded nationality, generation and branch. These are small demonstrations that learned internal representations can be meaningful. Four held-out facts do not measure generalisation, and the authors did not claim that gradient descent finds a global minimum, only that they rarely met bad ones.

@@ -9,3 +9,5 @@ Final edit: unslop and technical-writing passes done.
 Checks: `checks/deit.py` verifies the worked logits, the one-half optimum of a single head and which parameters each loss reaches.
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure permissions update (issue #5, Batch C): replaced `fig2-token.webp` with original schematic SVG `fig2-token.svg` after Touvron et al. (2021), Figure 2. No third-party artwork remains.

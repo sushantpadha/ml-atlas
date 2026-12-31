@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 260" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="460" height="260" fill="#fff"/>
+  <text x="230" y="20" text-anchor="middle" font-size="12.5" font-weight="600">Qualitative effect of teacher depth (CIFAR-100, ResNet-8 student)</text>
+
+  <!-- Shared depth-14 guide -->
+  <line x1="205" y1="36" x2="205" y2="216" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+  <!-- Panel 1: Top-1 accuracy -->
+  <rect x="64" y="38" width="368" height="50" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="56" y="66" text-anchor="end" font-size="9.5" fill="#475569">Top-1</text>
+  <text x="56" y="77" text-anchor="end" font-size="9.5" fill="#475569">acc.</text>
+  <!-- Teacher rises monotonically -->
+  <path d="M84 80 C150 66, 260 52, 408 45" fill="none" stroke="#2563b0" stroke-width="2"/>
+  <text x="410" y="55" text-anchor="end" font-size="9" fill="#2563b0" font-weight="600">teacher (rises)</text>
+  <!-- Student peaks at depth 14 -->
+  <path d="M84 79 C130 62, 175 56, 205 56 C245 56, 320 68, 408 82" fill="none" stroke="#dc2626" stroke-width="2"/>
+  <circle cx="205" cy="56" r="3.5" fill="#dc2626"/>
+  <text x="212" y="53" font-size="9" fill="#dc2626" font-weight="600">student peak</text>
+
+  <!-- Panel 2: Teacher log loss -->
+  <rect x="64" y="102" width="368" height="50" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="56" y="128" text-anchor="end" font-size="9.5" fill="#475569">Log</text>
+  <text x="56" y="139" text-anchor="end" font-size="9.5" fill="#475569">loss</text>
+  <!-- Teacher log loss bottoms out at depth 14 -->
+  <path d="M84 114 C135 138, 175 144, 205 144 C250 144, 320 124, 408 109" fill="none" stroke="#2563b0" stroke-width="2"/>
+  <circle cx="205" cy="144" r="3.5" fill="#2563b0"/>
+  <text x="214" y="146" font-size="9" fill="#2563b0" font-weight="600">minimum at depth 14</text>
+
+  <!-- Panel 3: Teacher calibration (ECE) -->
+  <rect x="64" y="166" width="368" height="46" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="56" y="191" text-anchor="end" font-size="9.5" fill="#475569">ECE</text>
+  <path d="M84 202 C140 198, 175 196, 205 194 C265 188, 330 180, 408 174" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <text x="404" y="204" text-anchor="end" font-size="9" fill="#475569">higher miscalibration in deeper teachers</text>
+
+  <!-- X axis -->
+  <text x="205" y="229" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a1a1a">depth 14</text>
+  <text x="248" y="242" text-anchor="middle" font-size="10" fill="#475569">Increasing teacher depth (schematic, no digitised axis values)</text>
+  <text x="230" y="255" text-anchor="middle" font-size="9" fill="#64748b">Original schematic after Menon et al. (2020), Figure 1 (CIFAR-100, ResNet-8 student).</text>
+</svg>

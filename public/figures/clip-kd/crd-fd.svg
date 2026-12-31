@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#1a1a1a">
+  <rect width="460" height="220" fill="#fff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1L7 4L0 7z" fill="#1a1a1a"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1L7 4L0 7z" fill="#2563b0"/>
+    </marker>
+  </defs>
+
+  <text x="230" y="19" text-anchor="middle" font-size="12.5" font-weight="600">Where CLIP-KD attaches CRD vs. FD</text>
+
+  <!-- Left panel: CRD -->
+  <rect x="14" y="30" width="208" height="160" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="118" y="48" text-anchor="middle" font-size="11" font-weight="600">CRD (similarity distributions)</text>
+
+  <rect x="28" y="64" width="66" height="30" rx="4" fill="#eff6ff" stroke="#2563b0" stroke-width="1.2"/>
+  <text x="61" y="83" text-anchor="middle" font-size="10" fill="#2563b0" font-weight="600">Teacher</text>
+
+  <rect x="28" y="120" width="66" height="30" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="61" y="139" text-anchor="middle" font-size="10" font-weight="600">Student</text>
+
+  <line x1="94" y1="79" x2="122" y2="79" stroke="#2563b0" stroke-width="1.2" marker-end="url(#arrow-blue)"/>
+  <line x1="94" y1="135" x2="122" y2="135" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <rect x="124" y="64" width="84" height="30" rx="4" fill="#dbeafe" stroke="#2563b0" stroke-width="1.2"/>
+  <text x="166" y="77" text-anchor="middle" font-size="9.5">softmax p_T, q_T</text>
+  <text x="166" y="88" text-anchor="middle" font-size="8.5" fill="#475569">I2T &amp; T2I rows</text>
+
+  <rect x="124" y="120" width="84" height="30" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.2"/>
+  <text x="166" y="133" text-anchor="middle" font-size="9.5">softmax p_S, q_S</text>
+  <text x="166" y="144" text-anchor="middle" font-size="8.5" fill="#475569">I2T &amp; T2I rows</text>
+
+  <line x1="166" y1="94" x2="166" y2="120" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 2"/>
+  <rect x="135" y="99" width="62" height="16" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1"/>
+  <text x="166" y="110" text-anchor="middle" font-size="9" font-weight="600" fill="#dc2626">KL loss</text>
+
+  <text x="118" y="176" text-anchor="middle" font-size="9.2" fill="#475569">Rotation-invariant at equal τ</text>
+
+  <!-- Right panel: FD -->
+  <rect x="238" y="30" width="208" height="160" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="342" y="48" text-anchor="middle" font-size="11" font-weight="600">FD (paired embeddings)</text>
+
+  <rect x="252" y="64" width="66" height="30" rx="4" fill="#eff6ff" stroke="#2563b0" stroke-width="1.2"/>
+  <text x="285" y="83" text-anchor="middle" font-size="10" fill="#2563b0" font-weight="600">Teacher</text>
+
+  <rect x="252" y="120" width="66" height="30" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.2"/>
+  <text x="285" y="139" text-anchor="middle" font-size="10" font-weight="600">Student</text>
+
+  <line x1="318" y1="79" x2="346" y2="79" stroke="#2563b0" stroke-width="1.2" marker-end="url(#arrow-blue)"/>
+  <line x1="318" y1="135" x2="346" y2="135" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <rect x="348" y="64" width="84" height="30" rx="4" fill="#dbeafe" stroke="#2563b0" stroke-width="1.2"/>
+  <text x="390" y="77" text-anchor="middle" font-size="9.5">unit vectors</text>
+  <text x="390" y="88" text-anchor="middle" font-size="8.5" fill="#475569">v_T, s_T</text>
+
+  <rect x="348" y="120" width="84" height="30" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.2"/>
+  <text x="390" y="133" text-anchor="middle" font-size="9.5">unit vectors</text>
+  <text x="390" y="144" text-anchor="middle" font-size="8.5" fill="#475569">v_S, s_S</text>
+
+  <line x1="390" y1="94" x2="390" y2="120" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 2"/>
+  <rect x="359" y="99" width="62" height="16" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1"/>
+  <text x="390" y="110" text-anchor="middle" font-size="9" font-weight="600" fill="#dc2626">MSE loss</text>
+
+  <text x="342" y="176" text-anchor="middle" font-size="9.2" fill="#475569">Requires shared coordinates</text>
+
+  <text x="230" y="209" text-anchor="middle" font-size="9.5" fill="#475569">Original schematic after Yang et al. (2023), CLIP-KD Figure 1(a) and (b).</text>
+</svg>

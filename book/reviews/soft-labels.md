@@ -28,3 +28,5 @@ PASS: every remaining claim is supported by a source, a derivation or `checks/so
 - `menon-teacher-depth.webp` is CC BY-NC-SA 4.0 according to the source pack; the licence page was not reopened.
 
 Strict review (issue #9, 2026-12-30): marked the last stub as an appendix. No change to the argument.
+
+Figure permissions update (issue #5, Batch C): replaced CC BY-NC-SA 4.0 `menon-teacher-depth.webp` with original qualitative SVG `menon-teacher-depth.svg` (no digitised axis values) and removed 5 confirmed-unused `.webp` files in `public/figures/soft-labels/`. No third-party artwork remains.

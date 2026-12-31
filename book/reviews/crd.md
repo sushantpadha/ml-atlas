@@ -11,3 +11,5 @@ Checks: `checks/crd.py` verifies the pointwise maximiser numerically, the worked
 Source figure: `fig1a-compression.webp`, Figure 1a, from https://arxiv.org/abs/1910.10699. Licence: CC BY-NC-SA 4.0.
 
 Strict review (issue #9, 2026-12-30): added an abstract, a core statement and a check section, and replaced loose titles with technical ones.  Status moved from done to reviewed, because the sign-off covered the old text.
+
+Figure permissions update (issue #5, Batch C): replaced CC BY-NC-SA 4.0 `fig1a-compression.webp` with original schematic SVG `fig1a-compression.svg` after Tian et al. (2020), Figure 1a. No third-party artwork remains.

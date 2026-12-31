@@ -38,3 +38,5 @@ Figure audit (#5, 2026-12-31): 5 referenced `.webp` figure(s) unresolved (licenc
 Figure audit update (#5, Batch 2): replaced `mle/bishop-likelihood-heights.webp` with original scripted plot `bishop-likelihood-heights.svg` (`checks/figures_part0.py`, illustrative data points).
 
 Figure audit update (#5, Batch 3): replaced `mle/fisher-equal-information.webp` (exact Cauchy(0,1) vs Normal(0,2) densities) and `mle/bishop-mixture-singularity.webp` (illustrative two-Gaussian mixture singularity) with original scripted SVGs (`checks/figures_part0.py`).
+
+Figure audit update (#5, Batch 4): replaced `mle/buja-regressor-distribution.webp` (exact population OLS fits under two Gaussian input densities) and `mle/kunstner-empirical-fisher.webp` (synthetic linear least-squares GD/NGD/EF vector fields and paths) with original scripted SVGs (`checks/figures_part0_batch4.py`). Superseded `.webp` files removed.

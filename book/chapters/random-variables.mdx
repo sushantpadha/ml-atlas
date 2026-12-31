@@ -163,7 +163,7 @@ $$
 
 The CDF jumps by $1/2$ at zero and then rises linearly. From it we read, for example, $P(Y\le1/2)=3/4$ and $P(0\lt Y\le1/2)=1/4$.
 
-<figure><img src="figures/random-variables/relu-pushforward.webp" alt="Three panels: the ReLU map on the interval from minus one to one, the CDF of the output with a jump of one half at zero, and the law of the output as a mass of one half at zero with a density of one half up to one." /><figcaption>A uniform input on [-1, 1] passed through max(0, x). The CDF jumps by 1/2 at zero. The bottom panel shows a probability mass (the stem) and a density (the dashed line) on one axis, although the two have different units.</figcaption></figure>
+<figure><img src="figures/random-variables/relu-pushforward.svg" alt="Three panels: the ReLU map on the interval from minus one to one, the CDF of the output with a jump of one half at zero, and the law of the output as a mass of one half at zero with a density of one half up to one." /><figcaption>Our schematic of a uniform input on [-1, 1] passed through max(0, x). The CDF jumps by 1/2 at zero. The third panel shows a probability mass (the stem) and a density (the dashed line) on one axis, although the two have different units.</figcaption></figure>
 
 The law of $Y$ cannot have a density, because a density would force $P(Y=0)=0$. It also cannot be given by a pmf, because the only value with positive probability is 0 and its mass is $1/2$, not one. It is instead a **mixed** law,
 

@@ -7,3 +7,5 @@ Read only through the pack: Lemarechal on Cauchy, Martens section 6, Baydin et a
 Figures: `finite-difference.webp` is figure 3 of a JMLR article (CC BY 4.0, see the paper's first page). The Boyd and Vandenberghe figure in `public/figures/gradients` is not used; its licence is unconfirmed, so the norm figure is our own.
 
 Figure audit (#5, 2026-12-31): 1 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 5 unreferenced `.webp` file(s) in `public/figures/gradients/` (`checkpoint-memory.webp`, `cliff.webp`, `forward-gradient.webp`, `gradient-cost.webp`, `steepest-norms.webp`). See `docs/figure-audit.md`.
+
+Figure audit update (#5, Batch 1): replaced `gradients/finite-difference.webp` with original IEEE-754 computed `finite-difference.svg` (`checks/figures_part0.py`); removed 5 unreferenced `.webp` files in `public/figures/gradients/`.

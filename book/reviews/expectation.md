@@ -15,3 +15,5 @@ Where to look: "Where linearity stops", the summary table.
 Strict review for issue #9 (2026-12-30): read in full against STYLE.md. Two titles now name their content. No claims changed.
 
 Figure audit (#5, 2026-12-31): 4 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission). See `docs/figure-audit.md`.
+
+Figure audit update (#5, Batch 1): replaced `expectation/jensen.webp` with original computed `jensen.svg` (`checks/figures_part0.py`).

@@ -36,8 +36,8 @@ $$
 ([Ross, 8th ed., section 10.3](https://www.pearson.com/en-us/subject-catalog/p/first-course-in-probability-a/P200000006334)). For the law $(0.5,0.3,0.2)$ on $\{1,2,3\}$ the cumulative sums are $0.5$, $0.8$ and $1$. The numbers $u=0.12$, $0.50$, $0.61$ and $0.93$ give the values 1, 1, 2 and 3.
 
 <figure>
-<img src="figures/sampling/inverse-cdf.webp" alt="Step function of the cumulative distribution with jumps at 1, 2 and 3. An arrow enters at height 0.61 and descends at the jump located at 2." />
-<figcaption>The distribution function of the law (0.5, 0.3, 0.2). Entering at height u = 0.61 and reading off the first value whose distribution function reaches it gives X = 2. Each value collects an interval of u as long as its probability.</figcaption>
+<img src="figures/sampling/inverse-cdf.svg" alt="Step function of the cumulative distribution with jumps at 1, 2 and 3. An arrow enters at height 0.61 and descends at the jump located at 2." />
+<figcaption>Our schematic of the distribution function of the law (0.5, 0.3, 0.2). Entering at height u = 0.61 and reading off the first value whose distribution function reaches it gives X = 2. Each value collects an interval of u as long as its probability.</figcaption>
 </figure>
 
 The figure suggests that the recipe has nothing to do with discreteness. It reads the distribution function backwards: given a height $u$, it returns the first point at which the function reaches that height. For an arbitrary distribution function $F$ define the **quantile function**

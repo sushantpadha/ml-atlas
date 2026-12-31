@@ -14,4 +14,4 @@ Where to look: sections `batch-size`, `evidence`, `limits`.
 
 Strict review for issue #9 (2026-12-30): read in full. The CC BY 4.0 licence of the Shallue et al. figure holds for the JMLR version, which the caption now links. The arXiv copy has a non-exclusive licence only. The Bottou, Goyal, McCandlish and Lessard figures are arXiv non-exclusive.
 
-Figure audit (#5, 2026-12-31): 6 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 5 missing `<a href=...>` link in `<figcaption>`. See `docs/figure-audit.md`.
+Figure audit (#5, 2026-12-31): 6 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 5 missing caption link (`<a href=...>` or Markdown `[text](url)`) in `<figcaption>`. See `docs/figure-audit.md`.

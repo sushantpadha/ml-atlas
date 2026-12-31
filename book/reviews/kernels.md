@@ -14,4 +14,4 @@ Figures (`public/figures/kernels/`):
 
 Strict review (issue #9, 2026-12-30): meets the bar. Recomputed the three-item table, both ridge examples, the indefinite case and the closure rules by hand. The only change is one symbol: the polynomial degree was p in the text and q in the table, and is now p.
 
-Figure audit (#5, 2026-12-31): 5 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 5 missing `<a href=...>` link in `<figcaption>`; 1 unreferenced `.webp` file(s) in `public/figures/kernels/` (`ntk-embeddings.webp`). See `docs/figure-audit.md`.
+Figure audit (#5, 2026-12-31): 5 referenced `.webp` figure(s) unresolved (licence unchecked; replace or verify permission); 1 unreferenced `.webp` file(s) in `public/figures/kernels/` (`ntk-embeddings.webp`). See `docs/figure-audit.md`.
